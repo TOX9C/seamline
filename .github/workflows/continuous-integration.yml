@@ -1,5 +1,5 @@
 # All-in-one continuous integration (CI) workflow.
-# Runs on all platforms (Windows, macOS, and Linux)
+# Builds the two shipped targets: Windows x64 and macOS arm64
 # for all events (pull request, release, and schedule).
 
 name: Continuous Integration
@@ -24,13 +24,13 @@ jobs:
   # Quality gate to allow PR merge, used in the branch protection rules.
   ci-passed:
     runs-on: ubuntu-latest
-    needs: [main-build, test-results, unix, flatpak]
+    needs: [main-build, test-results]
     if: always()
 
     steps:
       - name: Check all steps passed
         run: |
-          if [[ ${{needs.main-build.result}} == 'success' && ${{needs.test-results.result}} == 'success' && ${{needs.unix.result}} == 'success' && ${{needs.flatpak.result}} == 'success' ]]; then
+          if [[ ${{needs.main-build.result}} == 'success' && ${{needs.test-results.result}} == 'success' ]]; then
             echo "✅ CI passed" > $GITHUB_STEP_SUMMARY
           else
             exit 1
@@ -100,130 +100,11 @@ jobs:
             arch: "amd64"
             qt-version: 6.12
 
-          - name: "windows-2022-arm64"
-            runs-on: "windows-11-arm"
-            timeout: 30
-            config-args: "-G Ninja"
-            vcpkg-triplet: arm64-windows
-            arch: "arm64"
-            qt-version: 6.12
-
           - name: "macos-arm64"
             runs-on: macos-15
             timeout: 20
             qt-version: 6.12
             config-args: '-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14'
-
-          - name: "macos-x64"
-            runs-on: macos-15-intel
-            timeout: 30
-            qt-version: 6.9.3
-            config-args: '-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12 -DCMAKE_OSX_SYSROOT=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk'
-
-          - name: "debian-x86_64"
-            runs-on: ubuntu-latest
-            container: debian:stable-slim
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "debian-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: debian:stable-slim
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "debian-testing-x86_64"
-            runs-on: ubuntu-latest
-            container: debian:testing-slim
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "debian-testing-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: debian:testing-slim
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "fedora-stable-x86_64"
-            runs-on: ubuntu-latest
-            container: fedora:latest
-            like: "fedora"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "fedora-stable-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: fedora:latest
-            like: "fedora"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "fedora-rawhide-x86_64"
-            runs-on: ubuntu-latest
-            container: fedora:rawhide
-            like: "fedora"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "fedora-rawhide-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: fedora:rawhide
-            like: "fedora"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "opensuse-x86_64"
-            runs-on: ubuntu-latest
-            container: opensuse/tumbleweed:latest
-            like: "suse"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "opensuse-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: opensuse/tumbleweed:latest
-            like: "suse"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "archlinux-x86_64"
-            runs-on: ubuntu-latest
-            container: archlinux:latest
-            like: "arch"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_DEV_DOCS=ON"
-
-          - name: "ubuntu-latest-x86_64"
-            runs-on: ubuntu-latest
-            container: ubuntu:latest
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "ubuntu-latest-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: ubuntu:latest
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "ubuntu-devel-x86_64"
-            runs-on: ubuntu-latest
-            container: ubuntu:devel
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
-
-          - name: "ubuntu-devel-arm64"
-            runs-on: ubuntu-24.04-arm
-            container: ubuntu:devel
-            like: "debian"
-            timeout: 20
-            config-args: "-G Ninja -DCMAKE_INSTALL_PREFIX=/usr"
     steps:
       # Make sure the container has git before we do anything else
       - name: Install Git on Container
@@ -341,89 +222,6 @@ jobs:
         with:
           name: package-${{ env.PACKAGE_PREFIX }}-${{ matrix.target.name }}
           path: ${{github.workspace}}/build/seamline[-_]*.*
-
-  # Technically, "unix" is a misnomer, but we use it here to mean "Unix-like BSD-derived".
-  unix:
-    needs: lint-clang
-    name: unix-${{ matrix.distro.name }}
-    runs-on: ${{ vars.CI_UNIX_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: 20
-
-    strategy:
-      fail-fast: false
-
-      matrix:
-        distro:
-          - name: freebsd
-
-    steps:
-      # Fancy checkout gets all the tags
-      # it also makes sure we can use git --describe correctly
-      - name: Fancy Checkout
-        uses: sithlord48/fancy-checkout@v2
-      - name: Build on FreeBSD
-        if: ${{ matrix.distro.name == 'freebsd' }}
-        uses: vmactions/freebsd-vm@v1
-        with:
-          usesh: true
-
-          # Workaround for unreliable pkg: Pin to a stable release.
-          # vmactions/freebsd-vm@v1 gets latest FreeBSD, which sometimes has a broken ports catalog.
-          release: "14.4"
-
-          run: |
-            pkg install -y cmake ninja gmake gcc12 openssl libXrandr libXinerama \
-            libX11 libXtst libxkbfile qt6-base qt6-tools libxkbcommon pkgconf libei libportal
-            ${{env.CMAKE_CONFIGURE}} -G Ninja
-            cmake --build build -j16
-  flatpak:
-    needs: lint-clang
-    name: flatpak-${{matrix.flatpak.arch}}
-    runs-on: ${{matrix.flatpak.runs-on}}
-    timeout-minutes: 60
-    container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.10
-      options: --privileged
-    strategy:
-      fail-fast: false
-      matrix:
-        flatpak:
-          - runs-on: ubuntu-latest
-            arch: x86_64
-          - runs-on: ubuntu-24.04-arm
-            arch: aarch64
-    steps:
-      - name: Check out repository
-        uses: sithlord48/fancy-checkout@v2
-
-      - run: git config --global protocol.file.allow always
-
-      - name: Get version
-        uses: ./.github/actions/get-version
-
-      - name: Lint AppStream
-        run: flatpak-builder-lint appstream deploy/linux/io.github.tox9c.seamline.metainfo.xml
-
-      - name: Lint manifest
-        run: flatpak-builder-lint manifest deploy/linux/flatpak/io.github.tox9c.seamline.yml
-
-      - name: Build
-        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
-        with:
-          bundle: seamline-${{env.DESKFLOW_PACKAGE_VERSION}}-linux-${{matrix.flatpak.arch}}.flatpak
-          manifest-path: deploy/linux/flatpak/io.github.tox9c.seamline.yml
-          cache-key: flatpak-builder-${{matrix.flatpak.arch}}-2.0
-          arch: ${{matrix.flatpak.arch}}
-          upload-artifact: false
-
-      - name: Validate build
-        run: flatpak-builder-lint --exceptions --user-exceptions deploy/linux/flatpak/ci-build-lint-exceptions.json repo repo
-
-      - name: Upload
-        uses: actions/upload-artifact@v7
-        with:
-          name: package-${{ env.PACKAGE_PREFIX }}-flatpak-${{matrix.flatpak.arch}}
-          path: ${{github.workspace}}/seamline[-_]*.flatpak
 
   continuous-release:
     needs: ci-passed
