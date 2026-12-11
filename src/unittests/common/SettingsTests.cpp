@@ -130,6 +130,7 @@ void SettingsTests::migrateDeskflowProfile()
   legacy.setValue("internalConfig/screens/2/display", 2);
   legacy.setValue(Settings::Server::ExternalConfigFile, oldServer);
   legacy.setValue(Settings::Security::Certificate, oldDir + "/tls/deskflow.pem");
+  legacy.setValue(Settings::Gui::AutoUpdateCheck, false);
   legacy.sync();
 
   const QMap<QString, QByteArray> files{
@@ -150,6 +151,8 @@ void SettingsTests::migrateDeskflowProfile()
   QCOMPARE(migrated.value("internalConfig/screens/2/display").toInt(), 2);
   QCOMPARE(migrated.value(Settings::Server::ExternalConfigFile).toString(), newDir + "/seamline-server.conf");
   QCOMPARE(migrated.value(Settings::Security::Certificate).toString(), newDir + "/tls/seamline.pem");
+  // Deskflow's update check pointed at deskflow.org; Seamline's own updater starts enabled
+  QVERIFY(!migrated.contains(Settings::Gui::AutoUpdateCheck));
   QCOMPARE(legacy.value(Settings::Server::ExternalConfigFile).toString(), oldServer);
   for (const auto [relative, bytes] : files.asKeyValueRange()) {
     auto migratedRelative = relative;

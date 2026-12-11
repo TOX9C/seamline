@@ -133,6 +133,7 @@ bool Settings::migrateDeskflowProfile(
   if (legacy.value(Log::File).toString() == QDir::home().filePath("deskflow.log"))
     migrated.remove(Log::File);
   migrated.remove("gui/updateCheckUrl");
+  migrated.remove(Gui::AutoUpdateCheck);
   if (migrated.allKeys().isEmpty())
     migrated.setValue(Core::ComputerName, cleanComputerName(QSysInfo::machineHostName()));
   migrated.sync();
