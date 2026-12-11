@@ -8,6 +8,8 @@ set(OSX_BUNDLE ${BUILD_OSX_BUNDLE})
 
 set(OS_STRING "macos-${BUILD_ARCHITECTURE}")
 
+set(SEAMLINE_CODESIGN_ID "-" CACHE STRING "codesign identity for the app bundle; '-' signs ad-hoc")
+
 if (OSX_BUNDLE)
   set(_app "\${CMAKE_INSTALL_PREFIX}/${CMAKE_PROJECT_PROPER_NAME}.app")
   if (APPLE_CODESIGN_DEV)
@@ -23,7 +25,7 @@ if (OSX_BUNDLE)
     endif()
     install(CODE "
       execute_process(COMMAND \"${DEPLOYQT}\" \"${_app}\" ${_deploy_args} COMMAND_ERROR_IS_FATAL ANY)
-      execute_process(COMMAND /usr/bin/codesign --force --deep --sign - \"${_app}\" COMMAND_ERROR_IS_FATAL ANY)
+      execute_process(COMMAND /usr/bin/codesign --force --deep --sign \"${SEAMLINE_CODESIGN_ID}\" \"${_app}\" COMMAND_ERROR_IS_FATAL ANY)
     ")
     unset(_deploy_args)
   endif()

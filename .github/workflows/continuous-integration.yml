@@ -148,6 +148,34 @@ jobs:
       - name: Get version
         uses: ./.github/actions/get-version
 
+      # A stable self-signed identity keeps macOS privacy grants (Accessibility)
+      # across updates; ad-hoc signatures change with every build.
+      - name: Import macOS signing certificate
+        if: ${{ runner.os == 'macOS' }}
+        env:
+          P12: ${{ secrets.SEAMLINE_MACOS_P12 }}
+          P12_PWD: ${{ secrets.SEAMLINE_MACOS_P12_PWD }}
+        shell: bash
+        run: |
+          if [[ -z "$P12" ]]; then
+            echo "No signing certificate secret; the app will be ad-hoc signed."
+            exit 0
+          fi
+          keychain=$RUNNER_TEMP/seamline-signing.keychain
+          keychain_pwd=$(openssl rand -hex 32)
+          echo "::add-mask::$keychain_pwd"
+          echo -n "$P12" | base64 --decode > "$RUNNER_TEMP/seamline.p12"
+          security create-keychain -p "$keychain_pwd" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_pwd" "$keychain"
+          security import "$RUNNER_TEMP/seamline.p12" -k "$keychain" -P "$P12_PWD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_pwd" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain"
+          rm -f "$RUNNER_TEMP/seamline.p12"
+          identity=$(security find-identity -p codesigning "$keychain" | awk '/Seamline Self-Signed/ {print $2; exit}')
+          [[ "$identity" =~ ^[0-9A-F]{40}$ ]]
+          echo "SEAMLINE_CODESIGN_ID=$identity" >> "$GITHUB_ENV"
+
       - name: Configure
         env:
           VCPKG_CMAKE_ARGS: ${{ steps.get-deps.outputs.vcpkg-cmake-config }}
@@ -159,7 +187,8 @@ jobs:
             update_args=("-DSEAMLINE_UPDATE_BUILD=$GITHUB_RUN_NUMBER" "-DSEAMLINE_UPDATE_COMMIT=$GITHUB_SHA")
           fi
           ${{env.CMAKE_CONFIGURE}} ${{ matrix.target.config-args }} "${vcpkg_args[@]}" \
-            -DPACKAGE_VERSION_LABEL="${DESKFLOW_PACKAGE_VERSION}" "${update_args[@]}"
+            -DPACKAGE_VERSION_LABEL="${DESKFLOW_PACKAGE_VERSION}" "${update_args[@]}" \
+            ${SEAMLINE_CODESIGN_ID:+-DSEAMLINE_CODESIGN_ID=$SEAMLINE_CODESIGN_ID}
 
       - name: Build
         shell: bash
