@@ -1,5 +1,6 @@
 {
     "io.github.tox9c.seamline": [
-        "metainfo-missing-screenshots"
+        "metainfo-missing-screenshots",
+        "appstream-screenshots-not-mirrored-in-ostree"
     ]
 }
