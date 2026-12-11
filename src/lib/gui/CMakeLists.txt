@@ -53,6 +53,8 @@ add_library(${target} STATIC
   dialogs/AboutDialog.cpp
   dialogs/AboutDialog.h
   dialogs/AboutDialog.ui
+  dialogs/QuickDialogs.cpp
+  dialogs/QuickDialogs.h
   dialogs/ActionDialog.cpp
   dialogs/ActionDialog.h
   dialogs/ActionDialog.ui
@@ -109,6 +111,8 @@ add_library(${target} STATIC
   widgets/KeySequenceWidget.h
   widgets/LogDock.cpp
   widgets/LogDock.h
+  widgets/QuickPanel.cpp
+  widgets/QuickPanel.h
   widgets/LogWidget.h
   widgets/LogWidget.cpp
   widgets/NewComputerWidget.cpp

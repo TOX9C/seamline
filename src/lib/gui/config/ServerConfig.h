@@ -55,6 +55,9 @@ public:
   void updateServerName();
   QString configFile() const;
   bool useExternalConfig() const;
+  // A shortcut for a single peer with a display on either side of the server.
+  // Only changes the in-memory copy. Call commit after the preview is accepted.
+  bool splitPeerDisplays(bool swapped);
   void addClient(const QString &clientName);
 
 private:

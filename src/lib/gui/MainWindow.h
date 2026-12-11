@@ -34,6 +34,10 @@ class QPushButton;
 class DeskflowApplication;
 class LogDock;
 class StatusBar;
+class QDialog;
+namespace deskflow::gui {
+class QuickPanel;
+}
 
 namespace Ui {
 class MainWindow;
@@ -177,7 +181,6 @@ private:
   QSet<QString> m_ignoredClients;
   bool m_newClientPromptShowing = false;
   bool m_serverConfigDialogVisible = false;
-  QSize m_expandedSize = QSize();
   QStringList m_checkedClients;
   QStringList m_checkedServers;
   QSystemTrayIcon *m_trayIcon = nullptr;
@@ -189,7 +192,14 @@ private:
   StatusBar *m_statusBar = nullptr;
   deskflow::gui::update::Updater m_updater;
   QAction *m_checkUpdates = nullptr;
-  QPushButton *m_updateButton = nullptr;
+  deskflow::gui::QuickPanel *m_panel = nullptr;
+  QDialog *m_setup = nullptr;
+  QStringList m_clients;
+  void refreshPanel();
+  void openSetup();
+  void openLayout();
+  void openGameLock();
+  void setupPanel();
 
   // Window Menu
   QMenu *m_menuFile = nullptr;

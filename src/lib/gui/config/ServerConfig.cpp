@@ -248,6 +248,42 @@ bool ServerConfig::computerExists(const QString &computerName) const
   return isExists;
 }
 
+bool ServerConfig::splitPeerDisplays(bool swapped)
+{
+  if (useExternalConfig() || m_columns < 3)
+    return false;
+  int center = -1;
+  Computer peer;
+  int peers = 0;
+  for (int i = 0; i < m_computers.size(); ++i) {
+    const auto &tile = m_computers[i];
+    if (tile.isNull())
+      continue;
+    if (tile.isServer()) {
+      if (center != -1)
+        return false;
+      center = i;
+    } else {
+      if (++peers > 2 || (!peer.isNull() && peer.name() != tile.name()) || tile.display() > 2 || tile.display() < 0)
+        return false;
+      peer = tile;
+    }
+  }
+  if (center < 0 || peer.isNull() || center % m_columns == 0 || center % m_columns == m_columns - 1)
+    return false;
+  if (peers == 2 && (!m_computers.hasTile(peer.name(), 1) || !m_computers.hasTile(peer.name(), 2)))
+    return false;
+  for (auto &tile : m_computers) {
+    if (!tile.isServer() && !tile.isNull())
+      tile = Computer();
+  }
+  peer.setDisplay(swapped ? 2 : 1);
+  m_computers[center - 1] = peer;
+  peer.setDisplay(swapped ? 1 : 2);
+  m_computers[center + 1] = peer;
+  return true;
+}
+
 void ServerConfig::addClient(const QString &clientName)
 {
   int serverIndex = -1;

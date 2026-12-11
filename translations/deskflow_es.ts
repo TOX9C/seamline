@@ -527,35 +527,35 @@ Do you want to connect to the server?
     <name>MainWindow</name>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Name can&apos;t have have spaces or special characters&lt;/p&gt;&lt;p&gt;Use Enter to save the name change.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;El nombre no puede tener espacios ni caracteres especiales&lt;/p&gt;&lt;p&gt;Use Enter para guardar el cambio de nombre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;El nombre no puede tener espacios ni caracteres especiales&lt;/p&gt;&lt;p&gt;Use Enter para guardar el cambio de nombre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Edit Computer Name</source>
-        <translation type="unfinished">Editar el nombre de la computadora</translation>
+        <translation type="obsolete">Editar el nombre de la computadora</translation>
     </message>
     <message>
         <source>Use this computer&apos;s keyboard and mouse
 (make this computer the server)</source>
-        <translation type="unfinished">Utilizar el teclado y el ratón de esta computadora
+        <translation type="obsolete">Utilizar el teclado y el ratón de esta computadora
 (convertir esta computadora en servidor)</translation>
     </message>
     <message>
         <source>Use another computer’s mouse and keyboard
 (make this computer the client)</source>
-        <translation type="unfinished">Usar el ratón y el teclado de otra computadora
+        <translation type="obsolete">Usar el ratón y el teclado de otra computadora
 (convertir esta computadora en cliente)</translation>
     </message>
     <message>
         <source>&amp;Configure Server</source>
-        <translation type="unfinished">&amp;Configurar el servidor</translation>
+        <translation type="obsolete">&amp;Configurar el servidor</translation>
     </message>
     <message>
         <source>Export server configuration</source>
-        <translation type="unfinished">Exportar configuración del servidor</translation>
+        <translation type="obsolete">Exportar configuración del servidor</translation>
     </message>
     <message>
         <source>You must select a mode</source>
-        <translation type="unfinished">Debes seleccionar un modo</translation>
+        <translation type="obsolete">Debes seleccionar un modo</translation>
     </message>
     <message>
         <source>&amp;Start</source>
@@ -618,6 +618,10 @@ Do you want to connect to the server?
         <translation type="unfinished">Su clave TLS actual es más pequeña que el tamaño mínimo permitido. Se generará una nueva clave de 2048 bits.</translation>
     </message>
     <message>
+        <source>Hostname or IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Address missing</source>
         <translation type="unfinished">Dirección faltante</translation>
     </message>
@@ -655,34 +659,6 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Check for Updates…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Checking for updates…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Seamline is up to date.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Install Seamline build %1 and restart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Downloading… %1%</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Restarting…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -772,19 +748,19 @@ Nombres válidos:
     </message>
     <message>
         <source>This computer&apos;s name:</source>
-        <translation type="unfinished">Nombre de esta computadora:</translation>
+        <translation type="obsolete">Nombre de esta computadora:</translation>
     </message>
     <message>
         <source>&amp;Configure Client</source>
-        <translation type="unfinished">&amp;Configurar cliente</translation>
+        <translation type="obsolete">&amp;Configurar cliente</translation>
     </message>
     <message>
         <source>Connect to:</source>
-        <translation type="unfinished">Conectarse a:</translation>
+        <translation type="obsolete">Conectarse a:</translation>
     </message>
     <message>
         <source>&lt;html&gt;Hostname or IP address of the server computer.&lt;br/&gt;May contain a comma seperated list.&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;Nombre de host o dirección IP del servidor.&lt;br/&gt;Puede contener una lista separada por comas.&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;Nombre de host o dirección IP del servidor.&lt;br/&gt;Puede contener una lista separada por comas.&lt;/html&gt;</translation>
     </message>
     <message>
         <source>read</source>
@@ -816,6 +792,62 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
     </message>
     <message>
         <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Computer name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share this computer’s keyboard and mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use another computer’s keyboard and mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a role above to get started.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start sharing here. On your other computer, choose to receive input and enter the address above.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Address of the computer sharing input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mouse and keyboard options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause sharing before changing the name, role or address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -995,6 +1027,81 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
     <message>
         <source>Super</source>
         <translation type="unfinished">Súper</translation>
+    </message>
+</context>
+<context>
+    <name>QuickDialogs</name>
+    <message>
+        <source>Display layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use both displays of %1, one on each side of this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swap sides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display 1 is the leftmost screen in the other computer’s display settings. Saving restarts sharing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full grid…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local displays</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display %1   ·   %2   ·   %3 × %4</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To change which edge reaches each display, open Display layout on the computer sharing its keyboard and mouse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Game Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full-screen and borderless apps keep the cursor here. Choose Always to lock even in a window, or Never to let the cursor leave.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Always</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add app…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a Windows app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applications (*.exe)</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1507,6 +1614,217 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     </message>
     <message>
         <source>The installer is larger than expected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::QuickPanel</name>
+    <message>
+        <source>Preferences</source>
+        <translation type="unfinished">Preferencias</translation>
+    </message>
+    <message>
+        <source>Game Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Display layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection setup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Software update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preferences  ›</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up Seamline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retrying…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connecting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished">Comenzar</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation type="unfinished">Conectar</translation>
+    </message>
+    <message>
+        <source>Display %1 · %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose which keyboard to use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share this keyboard and mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>External file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 local</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 displays</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get started</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Receive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished">Automática</translation>
+    </message>
+    <message>
+        <source>Locked · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cursor locked · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the cursor here in full-screen apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changing clipboard sharing restarts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Encrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TLS enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unencrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View local fingerprint</source>
+        <translation type="unfinished">Ver huella digital local</translation>
+    </message>
+    <message>
+        <source>No local certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install build %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install and restart Seamline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restarting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed · Retry</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

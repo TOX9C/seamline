@@ -24,12 +24,14 @@
 #include "common/Settings.h"
 #include "common/UrlConstants.h"
 #include "common/VersionInfo.h"
+#include "dialogs/QuickDialogs.h"
 #include "gui/Messages.h"
 #include "gui/TlsUtility.h"
 #include "gui/core/CoreProcess.h"
 #include "gui/ipc/DaemonIpcClient.h"
 #include "gui/widgets/LogDock.h"
 #include "net/FingerprintDatabase.h"
+#include "widgets/QuickPanel.h"
 #include "widgets/StatusBar.h"
 
 #include <QCheckBox>
@@ -127,7 +129,11 @@ MainWindow::MainWindow()
       m_actionShowHelp{new QAction(this)},
       m_networkMonitor{new NetworkMonitor(this)}
 {
-  ui->setupUi(this);
+  m_setup = new QDialog(this);
+  ui->setupUi(m_setup);
+  m_setup->setStyleSheet(QuickPanel::dialogStyle());
+  m_panel = new QuickPanel(this);
+  setCentralWidget(m_panel);
 
   setWindowIcon(QIcon::fromTheme(kRevFqdnName));
 
@@ -178,6 +184,7 @@ MainWindow::MainWindow()
   setupControls();
   updateText();
   connectSlots();
+  setupPanel();
   setupTrayIcon();
   updateComputerName();
   setHelpFilePath();
@@ -222,23 +229,13 @@ MainWindow::~MainWindow()
 
 void MainWindow::restoreWindow()
 {
-  auto windowGeometry = Settings::value(Settings::Gui::WindowGeometry).toRect();
-  const auto totalGeometry = QGuiApplication::primaryScreen()->availableGeometry();
-  if (!windowGeometry.isValid()) {
-    adjustSize();
-    windowGeometry = geometry();
-  } else {
-    setGeometry(windowGeometry);
+  const auto saved = Settings::value(Settings::Gui::WindowGeometry).toRect();
+  adjustSize();
+  if (saved.isValid())
+    move(saved.topLeft());
+  if (!saved.isValid() || !QGuiApplication::screenAt(frameGeometry().center())) {
+    move(QGuiApplication::primaryScreen()->availableGeometry().center() - rect().center());
   }
-  m_expandedSize = geometry().size();
-
-  if (!totalGeometry.contains(windowGeometry)) {
-    QRect screenGeometry = QGuiApplication::primaryScreen()->geometry();
-    move(screenGeometry.center() - rect().center());
-  }
-
-  if (!Settings::value(Settings::Gui::LogExpanded).toBool())
-    setFixedSize(size());
 }
 
 void MainWindow::setupControls()
@@ -252,9 +249,13 @@ void MainWindow::setupControls()
     Settings::setValue(Settings::Core::LastVersion, kVersion);
   }
 
-  if (!Settings::value(Settings::Gui::LogExpanded).toBool()) {
-    m_logDock->hide();
-  }
+  // Logs are a session-only diagnostic view. Older versions opened them by default.
+  m_logDock->hide();
+  m_statusBar->hide();
+  for (auto *button : m_setup->findChildren<QPushButton *>())
+    button->setAutoDefault(false);
+  ui->btnToggleCore->setVisible(false);
+  ui->cbHostname->lineEdit()->setPlaceholderText(tr("Hostname or IP address"));
 
   ui->serverOptions->setVisible(false);
   ui->clientOptions->setVisible(false);
@@ -270,11 +271,11 @@ void MainWindow::setupControls()
   if (deskflow::platform::isMac()) {
     ui->rbModeServer->setAttribute(Qt::WA_MacShowFocusRect, false);
     ui->rbModeClient->setAttribute(Qt::WA_MacShowFocusRect, false);
-    ui->btnSaveServerConfig->setFixedWidth(ui->btnSaveServerConfig->height());
   } else {
     ui->btnSaveServerConfig->setIconSize(QSize(22, 22));
   }
   setStatusBar(m_statusBar);
+  m_statusBar->hide();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -363,26 +364,8 @@ void MainWindow::toggleLogVisible(bool visible)
     return;
   }
 
-  setFixedSize(16777215, 16777215);
-  Settings::setValue(Settings::Gui::LogExpanded, visible);
-  if (visible) {
-    if (m_logDock->isFloating()) {
-      adjustSize();
-      setFixedSize(size());
-    } else {
-      QTimer::singleShot(15, this, [&] { resize(m_expandedSize); });
-    }
-  } else {
-    if (!m_logDock->isFloating()) {
-      m_expandedSize = geometry().size();
-    }
-    m_logDock->hide();
-    if (!m_logDock->isFloating()) {
-      adjustSize();
-    }
-    setFixedSize(size());
-  }
-  Settings::setValue(Settings::Gui::WindowGeometry, geometry());
+  m_statusBar->setVisible(visible);
+  QTimer::singleShot(0, this, [this] { adjustSize(); });
 }
 
 void MainWindow::settingsChanged(const QString &key)
@@ -583,7 +566,7 @@ void MainWindow::updateModeControls()
       (isClient && !Settings::value(Settings::Core::Interface).toString().isEmpty()) || isServer
   );
 
-  if (ui->lblIpAddresses->isVisible())
+  if (!ui->lblIpAddresses->isHidden())
     updateNetworkInfo();
 
   if (isServer) {
@@ -592,8 +575,8 @@ void MainWindow::updateModeControls()
     m_networkMonitor->stopMonitoring();
   }
 
-  if (isServer || isClient)
-    updateModeControlLabels();
+  updateModeControlLabels();
+  refreshPanel();
 }
 
 void MainWindow::updateModeControlLabels()
@@ -661,6 +644,7 @@ void MainWindow::serverConnectionConfigureClient(const QString &clientName)
     m_coreProcess.restart();
   }
   m_serverConfigDialogVisible = false;
+  refreshPanel();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -712,11 +696,8 @@ void MainWindow::createMenuBar()
 
   if (update::Updater::supported()) {
     m_checkUpdates = m_menuHelp->addAction(tr("Check for Updates…"));
-    m_updateButton = new QPushButton(m_statusBar);
-    m_updateButton->setIcon(QIcon::fromTheme(QStringLiteral("software-updates-release")));
-    m_statusBar->addPermanentWidget(m_updateButton);
     connect(m_checkUpdates, &QAction::triggered, this, [this] { m_updater.check(true); });
-    connect(m_updateButton, &QPushButton::clicked, &m_updater, &update::Updater::download);
+
     connect(&m_updater, &update::Updater::changed, this, &MainWindow::updateUpdaterControls);
     connect(&m_updater, &update::Updater::quitToInstall, this, &QWidget::close, Qt::QueuedConnection);
     updateUpdaterControls();
@@ -738,35 +719,7 @@ void MainWindow::updateUpdaterControls()
   const auto phase = state.phase();
   const bool busy = phase == Checking || phase == Downloading || phase == Installing || phase == Restarting;
   m_checkUpdates->setEnabled(!busy);
-  m_updateButton->setEnabled(phase == Available);
-  m_updateButton->setVisible(phase == Available || phase == Downloading || phase == Installing || phase == Restarting);
-  switch (phase) {
-  case Idle:
-    break;
-  case Checking:
-    m_statusBar->showMessage(tr("Checking for updates…"));
-    break;
-  case UpToDate:
-    m_statusBar->showMessage(tr("Seamline is up to date."), 5000);
-    break;
-  case Available:
-    m_statusBar->clearMessage();
-    m_updateButton->setText(tr("Update"));
-    m_updateButton->setToolTip(tr("Install Seamline build %1 and restart").arg(state.release()->build.number));
-    break;
-  case Downloading:
-    m_updateButton->setText(tr("Downloading… %1%").arg(state.percent()));
-    break;
-  case Installing:
-    m_updateButton->setText(tr("Installing…"));
-    break;
-  case Restarting:
-    m_updateButton->setText(tr("Restarting…"));
-    break;
-  case Failed:
-    m_statusBar->showMessage(state.error(), 15000);
-    break;
-  }
+  m_panel->setUpdate(state);
 }
 
 void MainWindow::setupTrayIcon()
@@ -873,6 +826,7 @@ void MainWindow::setCursorLock(const CursorLockStatus &status)
     return;
   }
   m_cursorLock = status;
+  refreshPanel();
   const auto text = cursorLockText(Settings::value(Settings::Core::ComputerName).toString(), status);
   m_statusBar->setCursorLock(text);
   m_trayIcon->setToolTip(text.isEmpty() ? kAppName : text);
@@ -1056,6 +1010,7 @@ void MainWindow::updateStatus()
     ui->btnEditName->setVisible(process == Stopped);
   }
   m_statusBar->setStatus(connection, process, isServer);
+  refreshPanel();
 }
 
 void MainWindow::coreProcessStateChanged(ProcessState state)
@@ -1063,6 +1018,10 @@ void MainWindow::coreProcessStateChanged(ProcessState state)
   using enum ProcessState;
   updateStatus();
   if (state != Started) {
+    if (state == Stopped || state == Stopping) {
+      m_clients.clear();
+      refreshPanel();
+    }
     setCursorLock({});
   }
   if (state == Started) {
@@ -1138,6 +1097,7 @@ void MainWindow::coreConnectionStateChanged(ConnectionState state)
 
 void MainWindow::updateFingerprintButton()
 {
+  m_panel->setFingerprintAvailable(TlsUtility::isEnabled() && !m_fingerprint.data.isEmpty());
   m_statusBar->setBtnFingerprintVisible(TlsUtility::isEnabled() && !m_fingerprint.data.isEmpty());
 }
 
@@ -1160,7 +1120,7 @@ void MainWindow::changeEvent(QEvent *e)
     setWindowIcon(QIcon::fromTheme(kRevFqdnName));
     setTrayIcon();
   } else if (e->type() == QEvent::LanguageChange) {
-    ui->retranslateUi(this);
+    ui->retranslateUi(m_setup);
     updateModeControlLabels();
     updateNetworkInfo();
     updateStatus();
@@ -1226,8 +1186,10 @@ void MainWindow::showConfigureServer(const QString &message)
 {
   ServerConfigDialog dialog(this, serverConfig());
   dialog.message(message);
-  if ((dialog.exec() == QDialog::Accepted) && m_coreProcess.isStarted()) {
-    m_coreProcess.restart();
+  if (dialog.exec() == QDialog::Accepted) {
+    refreshPanel();
+    if (m_coreProcess.isStarted())
+      m_coreProcess.restart();
   }
 }
 
@@ -1245,6 +1207,7 @@ void MainWindow::showConfigureClient()
 void MainWindow::secureSocket(bool secureSocket)
 {
   m_secureSocket = secureSocket;
+  refreshPanel();
   updateSecurityIcon(m_statusBar->securityIconVisible());
 }
 
@@ -1346,8 +1309,10 @@ bool MainWindow::generateCertificate()
 
 void MainWindow::serverClientsChanged(const QStringList &clients)
 {
-  if (m_coreProcess.mode() != CoreMode::Server || !m_coreProcess.isStarted())
+  if (m_coreProcess.mode() != CoreMode::Server || m_coreProcess.processState() == ProcessState::Stopped)
     return;
+  m_clients = clients;
+  refreshPanel();
   m_statusBar->setServerClients(clients);
 }
 
@@ -1370,12 +1335,13 @@ void MainWindow::toggleCanRunCore(bool enableButtons)
 void MainWindow::remoteHostChanged(const QString &newRemoteHost)
 {
   m_coreProcess.setAddress(newRemoteHost);
-  toggleCanRunCore(!newRemoteHost.isEmpty() && ui->rbModeClient->isChecked());
+  toggleCanRunCore(!newRemoteHost.trimmed().isEmpty() && ui->rbModeClient->isChecked());
   if (newRemoteHost.isEmpty()) {
     Settings::setValue(Settings::Client::RemoteHost);
   } else {
     Settings::setValue(Settings::Client::RemoteHost, newRemoteHost);
   }
+  refreshPanel();
 }
 
 void MainWindow::updateIpLabel(const QStringList &addresses)
@@ -1468,5 +1434,105 @@ bool MainWindow::canRunCore() const
   const auto mode = m_coreProcess.mode();
   const bool isServer = mode == Settings::CoreMode::Server;
   const bool isClient = mode == Settings::CoreMode::Client;
-  return ((isServer || isClient) && (isClient && !ui->cbHostname->currentText().isEmpty()) || isServer);
+  return ((isServer || isClient) && (isClient && !ui->cbHostname->currentText().trimmed().isEmpty()) || isServer);
+}
+
+void MainWindow::setupPanel()
+{
+  connect(m_panel, &QuickPanel::settingsRequested, this, &MainWindow::openSettings);
+  connect(m_panel, &QuickPanel::fingerprintRequested, this, &MainWindow::showMyFingerprint);
+  connect(m_panel, &QuickPanel::logsRequested, m_logDock->toggleViewAction(), &QAction::trigger);
+  connect(m_panel, &QuickPanel::setupRequested, this, &MainWindow::openSetup);
+  connect(m_panel, &QuickPanel::layoutRequested, this, &MainWindow::openLayout);
+  connect(m_panel, &QuickPanel::gameRequested, this, &MainWindow::openGameLock);
+  connect(m_panel, &QuickPanel::toggleSharing, this, [this] {
+    if (!canRunCore())
+      openSetup();
+    else if (m_coreProcess.processState() == ProcessState::Stopped)
+      startCore();
+    else
+      stopCore();
+  });
+  connect(m_panel, &QuickPanel::updateRequested, this, [this] {
+    if (m_updater.state().phase() == update::Phase::Available)
+      m_updater.download();
+    else
+      m_updater.check(true);
+  });
+  connect(m_panel, &QuickPanel::clipboardChanged, this, [this](bool enabled) {
+    if (!Settings::isWritable() || m_serverConfig.useExternalConfig()) {
+      refreshPanel();
+      return;
+    }
+    Settings::setValue(Settings::Server::XdpRestoreToken, QString());
+    Settings::setValue(Settings::Server::XdpClipboardRetried, false);
+    if (enabled && !Settings::value(Settings::Server::ClipboardSize).toUInt())
+      Settings::setValue(Settings::Server::ClipboardSize, Settings::defaultValue(Settings::Server::ClipboardSize));
+    Settings::setValue(Settings::Server::EnableClipboard, enabled);
+    Settings::save(false);
+    if (m_coreProcess.isStarted())
+      resetCore();
+  });
+  connect(ui->btnDone, &QPushButton::clicked, m_setup, &QDialog::accept);
+  connect(qApp, &QGuiApplication::screenAdded, this, &MainWindow::refreshPanel);
+  connect(qApp, &QGuiApplication::screenRemoved, this, &MainWindow::refreshPanel);
+  connect(Settings::instance(), &Settings::settingsWritableChanged, this, &MainWindow::refreshPanel);
+}
+
+void MainWindow::refreshPanel()
+{
+  const auto state = m_coreProcess.processState();
+  const bool stopped = state == ProcessState::Stopped;
+  ui->rbModeClient->setEnabled(stopped);
+  ui->rbModeServer->setEnabled(stopped);
+  ui->cbHostname->setEnabled(stopped);
+  ui->pauseTip->setVisible(!stopped);
+  ui->btnToggleCore->setVisible(coreMode() != CoreMode::None);
+  ui->btnRestartCore->setVisible(!stopped);
+  ui->btnEditName->setVisible(stopped && ui->lineEditName->isHidden());
+  m_panel->refresh(
+      m_serverConfig, coreMode(), state, m_coreProcess.connectionState(), m_clients, m_cursorLock, m_secureSocket
+  );
+}
+
+void MainWindow::openSetup()
+{
+  updateNetworkInfo();
+  refreshPanel();
+  m_setup->exec();
+  Settings::save(false);
+  refreshPanel();
+  if (m_logDock->isHidden())
+    adjustSize();
+}
+
+void MainWindow::openLayout()
+{
+  if (coreMode() == CoreMode::Client) {
+    showLocalDisplays(this);
+    return;
+  }
+  if (coreMode() != CoreMode::Server)
+    return;
+  m_serverConfigDialogVisible = true;
+  const auto result = chooseDisplayLayout(this, m_serverConfig);
+  if (result == LayoutResult::Advanced)
+    showConfigureServer({});
+  if (result == LayoutResult::Changed) {
+    Settings::save();
+    refreshPanel();
+    if (m_coreProcess.isStarted())
+      resetCore();
+  }
+  m_serverConfigDialogVisible = false;
+}
+
+void MainWindow::openGameLock()
+{
+  if (editGameRules(this)) {
+    Settings::save(false);
+    refreshPanel();
+    if (m_coreProcess.isStarted())
+      resetCore();
+  }
 }

@@ -24,3 +24,10 @@ create_test(
   SOURCE UpdateTests.cpp
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
 )
+
+create_test(
+  NAME QuickPanelTests
+  DEPENDS gui
+  SOURCE QuickPanelTests.cpp
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
+)

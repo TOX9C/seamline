@@ -1,0 +1,159 @@
+/*
+ * SPDX-FileCopyrightText: (C) 2026 Seamline contributors
+ * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
+ */
+
+#include "gui/config/ServerConfig.h"
+#include "gui/dialogs/QuickDialogs.h"
+#include "gui/widgets/QuickPanel.h"
+
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QPushButton>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QTimer>
+
+using namespace deskflow::gui;
+using namespace deskflow::core;
+
+class QuickPanelTests : public QObject
+{
+  Q_OBJECT
+  QTemporaryDir m_dir;
+private Q_SLOTS:
+  void initTestCase()
+  {
+    QVERIFY(m_dir.isValid());
+    qputenv("XDG_CONFIG_HOME", m_dir.path().toUtf8());
+    qputenv("XDG_STATE_HOME", m_dir.path().toUtf8());
+    Settings::setValue(Settings::Core::ComputerName, "Windows-PC");
+    Settings::setValue(Settings::Client::RemoteHost, "Office.local");
+  }
+  void rolesAndActions()
+  {
+    ServerConfig config;
+    config.addClient("MacBook Air");
+    QVERIFY(config.splitPeerDisplays(false));
+    QuickPanel panel;
+    panel.refresh(
+        config, Settings::CoreMode::Server, ProcessState::Started, ConnectionState::Connected, {"MacBook Air"}, {}, true
+    );
+    panel.setUpdate(update::Machine({{}, 9}, update::Platform::MacArm64));
+    panel.show();
+    QCoreApplication::processEvents();
+    auto *status = panel.findChild<QLabel *>("status");
+    QVERIFY(status);
+    QCOMPARE(status->text(), "Connected");
+    auto *toggle = panel.findChild<QPushButton *>("toggle");
+    QVERIFY(toggle);
+    QSignalSpy spy(&panel, &QuickPanel::toggleSharing);
+    toggle->click();
+    QCOMPARE(spy.count(), 1);
+    QSignalSpy copySpy(&panel, &QuickPanel::clipboardChanged);
+    auto *clipboard = panel.findChild<QPushButton *>("clipboard");
+    QVERIFY(clipboard);
+    QVERIFY(clipboard->isVisible());
+    clipboard->click();
+    QCOMPARE(copySpy.count(), 1);
+    panel.refresh(config, Settings::CoreMode::Client, ProcessState::Started, ConnectionState::Connected, {}, {}, true);
+    QVERIFY(clipboard->isHidden());
+    panel.adjustSize();
+    panel.refresh(
+        config, Settings::CoreMode::Client, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
+    );
+    QCOMPARE(status->text(), "Paused");
+    panel.refresh(
+        config, Settings::CoreMode::None, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
+    );
+    QCOMPARE(toggle->text(), "Set up");
+  }
+
+  void splitPreview()
+  {
+    ServerConfig config;
+    config.addClient("MacBook-Air");
+    const auto original = config;
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      dialog->reject();
+    });
+    QCOMPARE(chooseDisplayLayout(nullptr, config), LayoutResult::Unchanged);
+    QVERIFY(config == original);
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      for (auto *button : dialog->findChildren<QPushButton *>())
+        if (button->text() == "Swap sides")
+          button->click();
+      dialog->accept();
+    });
+    QCOMPARE(chooseDisplayLayout(nullptr, config), LayoutResult::Changed);
+    const auto &tiles = std::as_const(config).computers();
+    QCOMPARE(tiles.at(6).cellName(), "MacBook-Air#2");
+    QCOMPARE(tiles.at(8).cellName(), "MacBook-Air#1");
+  }
+
+  void splitRejectsComplexLayouts()
+  {
+    ServerConfig config;
+    config.addClient("Laptop");
+    config.addClient("Tablet");
+    const auto original = config;
+    QVERIFY(!config.splitPeerDisplays(false));
+    QVERIFY(config == original);
+    QCOMPARE(chooseDisplayLayout(nullptr, config), LayoutResult::Advanced);
+  }
+
+  void splitRoundTrip()
+  {
+    ServerConfig config;
+    config.addClient("MacBook-Air");
+    QVERIFY(config.splitPeerDisplays(false));
+    config.commit();
+    Settings::save(false);
+    const ServerConfig recalled;
+    QCOMPARE(recalled.computers().at(6).cellName(), "MacBook-Air#1");
+    QCOMPARE(recalled.computers().at(7).cellName(), "Windows-PC");
+    QCOMPARE(recalled.computers().at(8).cellName(), "MacBook-Air#2");
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      auto *buttons = dialog->findChild<QDialogButtonBox *>();
+      const bool enabled = buttons->button(QDialogButtonBox::Save)->isEnabled();
+      dialog->reject();
+      QVERIFY(!enabled);
+    });
+    QCOMPARE(chooseDisplayLayout(nullptr, config), LayoutResult::Unchanged);
+  }
+
+  void appRules()
+  {
+    const QStringList initial{"chrome.exe", "vlc.exe"};
+    Settings::setValue(Settings::Server::GameLockNever, initial);
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      dialog->findChild<QComboBox *>()->setCurrentIndex(1);
+      dialog->reject();
+    });
+    QVERIFY(!editGameRules(nullptr));
+    QCOMPARE(Settings::value(Settings::Server::GameLockNever).toStringList(), initial);
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      dialog->findChild<QComboBox *>()->setCurrentIndex(1);
+      dialog->accept();
+    });
+    QVERIFY(editGameRules(nullptr));
+    QCOMPARE(Settings::value(Settings::Server::GameLockNever).toStringList(), QStringList{"vlc.exe"});
+    QCOMPARE(Settings::value(Settings::Server::GameLockAlways).toStringList(), QStringList{"chrome.exe"});
+  }
+};
+
+QTEST_MAIN(QuickPanelTests)
+#include "QuickPanelTests.moc"
