@@ -268,13 +268,16 @@ jobs:
         uses: ./.github/actions/get-version
 
       - name: Configure
+        env:
+          VCPKG_CMAKE_ARGS: ${{ steps.get-deps.outputs.vcpkg-cmake-config }}
         shell: bash
         run: |
+          read -r -a vcpkg_args <<< "$VCPKG_CMAKE_ARGS"
           update_args=()
           if [[ "$GITHUB_REF" == refs/heads/main ]]; then
             update_args=("-DSEAMLINE_UPDATE_BUILD=$GITHUB_RUN_NUMBER" "-DSEAMLINE_UPDATE_COMMIT=$GITHUB_SHA")
           fi
-          ${{env.CMAKE_CONFIGURE}} ${{ matrix.target.config-args }} ${{ steps.get-deps.outputs.vcpkg-cmake-config }} \
+          ${{env.CMAKE_CONFIGURE}} ${{ matrix.target.config-args }} "${vcpkg_args[@]}" \
             -DPACKAGE_VERSION_LABEL="${DESKFLOW_PACKAGE_VERSION}" "${update_args[@]}"
 
       - name: Build
