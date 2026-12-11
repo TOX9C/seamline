@@ -1,37 +1,34 @@
 # GUI Config
 
- Deskflow will automatically figure out where to save settings and other files.
+Seamline stores its settings in the following locations.
 
 ## Search paths
 
-Deskflow will look for settings in several places depending on your operating system.
-The search order for a setting file depends on your operating system
+When no Seamline profile exists, Seamline imports the Deskflow settings, server configuration, and TLS files without modifying the originals.
 
 ### Linux
 
-  1. `<XDG_CONFIG_HOME>/Deskflow/Deskflow.conf`
-  2. `~/.config/Deskflow/Deskflow.conf`
-  3. `/etc/Deskflow/Deskflow.conf`
+  1. `<XDG_CONFIG_HOME>/Seamline/Seamline.conf` (used when `XDG_CONFIG_HOME` is set)
+  2. `~/.config/Seamline/Seamline.conf`
+  3. `/etc/Seamline/Seamline.conf`
  
 A new settings file will be created in the user path if no settings file is found.
 The path of the settings file will be used as the base for all other config files.
 
 ### macOS
  
-  1. `~/Library/Deskflow/Deskflow.conf`
-  2. `/Library/Deskflow/Deskflow.conf`
+  1. `~/Library/Seamline/Seamline.conf`
+  2. `/Library/Seamline/Seamline.conf`
  
 A new settings file will be created in the user path if no settings file is found.
 The path of the settings file will be used as the base for all other config files.
 
 ### Windows
 
-  1. `<install-path>/settings/Deskflow.conf`
-  2. Windows Registry `HKCU\Software\Deskflow\Deskflow`
+  1. `<install-path>/settings/Seamline.conf` for portable copies, which do not include the background service.
+  2. `%APPDATA%/Seamline/Seamline.conf` for installed copies. TLS files and server configs are kept beside those settings.
 
-Windows will save to the install dir if settings are loaded from there. If not, it saves any other config files in: `C:\ProgramData\Deskflow\`
-
-When using settings from the install dir, the service mode will not be available.
+The Windows service keeps its own settings in `%ProgramData%/Seamline/Seamline.conf`.
 
 ## Valid GUI Keys
 
@@ -97,17 +94,15 @@ This section contains options used by the GUI it will begin with `[gui]`
 |Option                          | Valid Values      |Description|
 |:-------------------------------|:-----------------:|:-----------|
 | autoHide                       | `true` or `false` | When true the app will hide itself on start up [default: false] |
-| enableUpdateCheck              | `true` or `false` | When true check the update URL to see if a new version was released on start up [default: false] |
 | closeReminder                  | `true` or `false` | Used to track if we have shown the reminder that when you close the app it remain running in the background  [default: true]|
 | closeToTray                    | `true` or `false` | When `true` the gui will run in the systemTray when its closed [default: true] |
 | logExpanded                    | `true` or `false` | Should the log section of the GUI be opened [default: false] |
 | symbolicTrayIcon               | `true` or `false` | When true use the monocolor (symbolic) icon false uses a colorful icon for the tray [default: true] |
 | showGenericClientFailureDialog | `true` or `false` | When `true` client connection errors will not show popup error messages [default: true] |
 | shownFirstConnectedMessage     | `true` or `false` | When `true` GUI has shown the user the message for connecting the first time [default: false] |
-| shownServerFirstStartMessage   | `true` or `false` | When `true` GUI has shown the user the Deskflow server is now running message [default: false] |
+| shownServerFirstStartMessage   | `true` or `false` | When `true` the GUI has shown the first server startup message [default: false] |
 | shownVerionInTitle             | `true` or `false` | When `true` GUI will include the version in the window title [default: false] |
 | startCoreWithGui               | `true` or `false` | When true the Core will be started with the GUI. It is set to the Core's state on exit. |
-| updateCheckUrl                 | URL               | The URL to use when checking for a new version number, it should return a version [default: https://api.deskflow.org/version]|
 
 ### Log
 

@@ -11,9 +11,9 @@
 
 void SettingsTests::initTestCase()
 {
-  QFile oldSettings(m_settingsFile);
-  if (oldSettings.exists())
-    oldSettings.remove();
+  QVERIFY(m_tempDir.isValid());
+  qputenv("XDG_CONFIG_HOME", m_tempDir.path().toUtf8());
+  qputenv("XDG_STATE_HOME", m_tempDir.path().toUtf8());
 }
 
 void SettingsTests::setSettingsFile()
@@ -109,6 +109,61 @@ void SettingsTests::checkClearState()
   Settings::clearState();
 
   QVERIFY(!Settings::value(Settings::Gui::WindowGeometry).toRect().isValid());
+}
+
+void SettingsTests::migrateDeskflowProfile()
+{
+  const QTemporaryDir dir;
+  QVERIFY(dir.isValid());
+  const auto oldDir = dir.filePath("Deskflow");
+  const auto newDir = dir.filePath("Seamline");
+  QVERIFY(QDir().mkpath(oldDir + "/tls"));
+  const auto oldSettings = oldDir + "/Deskflow.conf";
+  const auto newSettings = newDir + "/Seamline.conf";
+  const auto oldServer = oldDir + "/deskflow-server.conf";
+
+  QSettings legacy(oldSettings, QSettings::IniFormat);
+  legacy.setValue("internalConfig/screens/size", 2);
+  legacy.setValue("internalConfig/screens/1/name", "mac");
+  legacy.setValue("internalConfig/screens/1/display", 1);
+  legacy.setValue("internalConfig/screens/2/name", "mac");
+  legacy.setValue("internalConfig/screens/2/display", 2);
+  legacy.setValue(Settings::Server::ExternalConfigFile, oldServer);
+  legacy.setValue(Settings::Security::Certificate, oldDir + "/tls/deskflow.pem");
+  legacy.sync();
+
+  const QMap<QString, QByteArray> files{
+      {"deskflow-server.conf", "section: links\n mac#2:\nend\n"},
+      {"tls/deskflow.pem", "existing TLS identity"},
+      {"tls/trusted-servers", "existing server fingerprint"},
+      {"tls/trusted-clients", "existing client fingerprint"}
+  };
+  for (const auto [relative, bytes] : files.asKeyValueRange()) {
+    QFile file(oldDir + '/' + relative);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QCOMPARE(file.write(bytes), bytes.size());
+  }
+
+  QVERIFY(Settings::migrateDeskflowProfile(oldSettings, newSettings, oldDir, newDir));
+  QSettings migrated(newSettings, QSettings::IniFormat);
+  QCOMPARE(migrated.value("internalConfig/screens/1/display").toInt(), 1);
+  QCOMPARE(migrated.value("internalConfig/screens/2/display").toInt(), 2);
+  QCOMPARE(migrated.value(Settings::Server::ExternalConfigFile).toString(), newDir + "/seamline-server.conf");
+  QCOMPARE(migrated.value(Settings::Security::Certificate).toString(), newDir + "/tls/seamline.pem");
+  QCOMPARE(legacy.value(Settings::Server::ExternalConfigFile).toString(), oldServer);
+  for (const auto [relative, bytes] : files.asKeyValueRange()) {
+    auto migratedRelative = relative;
+    migratedRelative.replace("deskflow", "seamline");
+    QFile file(newDir + '/' + migratedRelative);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QCOMPARE(file.readAll(), bytes);
+  }
+
+  migrated.setValue("internalConfig/screens/2/display", 3);
+  migrated.sync();
+  QVERIFY(Settings::migrateDeskflowProfile(oldSettings, newSettings, oldDir, newDir));
+  migrated.sync();
+  QCOMPARE(migrated.value("internalConfig/screens/2/display").toInt(), 3);
 }
 
 QTEST_MAIN(SettingsTests)

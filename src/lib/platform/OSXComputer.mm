@@ -807,7 +807,7 @@ void OSXComputer::enter()
     m_buttonState.reset();
 
     const auto result = IOPMAssertionDeclareUserActivity(
-        CFSTR("Deskflow client entry"), kIOPMUserActiveLocal, &m_userActivityAssertionID
+        CFSTR("Seamline client entry"), kIOPMUserActiveLocal, &m_userActivityAssertionID
     );
     if (result != kIOReturnSuccess) {
       LOG_WARN("failed to declare user activity: %d", result);

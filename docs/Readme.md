@@ -1,17 +1,10 @@
-# Deskflow
+# Seamline
 
-Deskflow is a free and open source keyboard and mouse sharing app. Use the keyboard, mouse, or trackpad of one computer to control nearby computers, and work seamlessly between them.
+Seamline is a free and open source keyboard and mouse sharing app. Use one computer's keyboard, mouse, or trackpad to control nearby computers.
 
-[Homepage](https://deskflow.org) [Code](https://github.com/deskflow/deskflo)
+Based on [Deskflow](https://github.com/deskflow/deskflow).
 
-## Getting help online
-
- - View the [wiki](https://github.com/deskflow/deskflow/wiki) Online resource
-
-### Chat with us
- - Main discussion on Matrix: [`#deskflow:matrix.org`](https://matrix.to/#/#deskflow:matrix.org) ([Matrix clients](https://matrix.org/ecosystem/clients/))
- - Discussion also happens on IRC: `#deskflow` or `#deskflow-dev` on [Libera Chat](https://libera.chat/)
- - Start a [new discussion](https://github.com/deskflow/deskflow/discussions) on our GitHub project.
+[Project home and support](https://github.com/TOX9C/seamline#support)
 
 ## Reporting security issues
 

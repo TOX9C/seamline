@@ -76,7 +76,6 @@ public:
     inline static const auto Autohide = QStringLiteral("gui/autoHide");
     inline static const auto AutoStartCore = QStringLiteral("gui/startCoreWithGui");
     inline static const auto AutoUpdateCheck = QStringLiteral("gui/enableUpdateCheck");
-    inline static const auto UpdateCheckUrl = QStringLiteral("gui/updateCheckUrl");
     inline static const auto CloseReminder = QStringLiteral("gui/closeReminder");
     inline static const auto CloseToTray = QStringLiteral("gui/closeToTray");
     inline static const auto LogExpanded = QStringLiteral("gui/logExpanded");
@@ -193,6 +192,9 @@ public:
 
   static Settings *instance();
   static void setSettingsFile(const QString &settingsFile = QString());
+  static bool migrateDeskflowProfile(
+      const QString &source, const QString &destination, const QString &sourceData, const QString &destinationData
+  );
   static void setStateFile(const QString &stateFile = QString());
   static void clearState();
   static void setValue(const QString &key = QString(), const QVariant &value = QVariant());
@@ -309,7 +311,6 @@ private:
     , Gui::Autohide
     , Gui::AutoStartCore
     , Gui::AutoUpdateCheck
-    , Gui::UpdateCheckUrl
     , Gui::CloseReminder
     , Gui::CloseToTray
     , Gui::LogExpanded

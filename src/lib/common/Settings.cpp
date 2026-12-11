@@ -8,15 +8,16 @@
 
 #include "LogLevel.h"
 #include "NetworkProtocol.h"
-#include "UrlConstants.h"
 #include "common/KeyboardModifier.h"
 
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileSystemWatcher>
+#include <QLockFile>
 #include <QRect>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QTemporaryDir>
 
 Settings *Settings::instance()
 {
@@ -67,24 +68,115 @@ void Settings::clearState()
   instance()->m_stateSettings->sync();
 }
 
+bool Settings::migrateDeskflowProfile(
+    const QString &source, const QString &destination, const QString &sourceData, const QString &destinationData
+)
+{
+  if (QFile::exists(destination) || !QFile::exists(source))
+    return true;
+
+  const auto destinationDir = QFileInfo(destination).absolutePath();
+  if (!QDir().mkpath(destinationDir))
+    return false;
+  QLockFile lock(destination + ".migration-lock");
+  if (!lock.tryLock(5000))
+    return false;
+  if (QFile::exists(destination))
+    return true;
+
+  QSettings legacy(source, QSettings::IniFormat);
+  const QTemporaryDir staged(destinationDir + "/.migration-XXXXXX");
+  if (!staged.isValid())
+    return false;
+  const auto stagedFile = staged.filePath("profile.conf");
+  QSettings migrated(stagedFile, QSettings::IniFormat);
+  for (const auto &key : legacy.allKeys())
+    migrated.setValue(key, legacy.value(key));
+  if (legacy.status() != QSettings::NoError)
+    return false;
+
+  const auto copyFile = [](const QString &from, const QString &to) {
+    return QFile::exists(to) || (QDir().mkpath(QFileInfo(to).absolutePath()) && QFile::copy(from, to));
+  };
+  const auto serverFile = QStringLiteral("%1-server.conf").arg(kAppId);
+  const auto certificate = QStringLiteral("tls/%1.pem").arg(kAppId);
+  const QMap<QString, QString> defaults{
+      {"deskflow-server.conf", serverFile},
+      {"tls/deskflow.pem", certificate},
+      {"tls/trusted-servers", "tls/trusted-servers"},
+      {"tls/trusted-clients", "tls/trusted-clients"}
+  };
+  for (const auto [oldName, newName] : defaults.asKeyValueRange()) {
+    const auto from = QDir(sourceData).filePath(oldName);
+    if (QFile::exists(from) && !copyFile(from, QDir(destinationData).filePath(newName)))
+      return false;
+  }
+
+  const QMap<QString, QString> pathKeys{{Server::ExternalConfigFile, serverFile}, {Security::Certificate, certificate}};
+  for (const auto [key, name] : pathKeys.asKeyValueRange()) {
+    const auto configured = legacy.value(key).toString();
+    if (configured.isEmpty())
+      continue;
+    const auto from = QFileInfo(configured).isAbsolute() ? configured : QDir(sourceData).filePath(configured);
+    if (!QFile::exists(from))
+      continue;
+    const auto relative = QDir(sourceData).relativeFilePath(from);
+    const auto to = QDir(destinationData).filePath(defaults.value(relative, QStringLiteral("imported/%1").arg(name)));
+    if (!copyFile(from, to))
+      return false;
+    migrated.setValue(key, to);
+  }
+
+  migrated.remove(Daemon::ConfigFile);
+  if (legacy.value(Daemon::LogFile).toString() == QDir(sourceData).filePath("deskflow-daemon.log"))
+    migrated.remove(Daemon::LogFile);
+  if (legacy.value(Log::File).toString() == QDir::home().filePath("deskflow.log"))
+    migrated.remove(Log::File);
+  migrated.remove("gui/updateCheckUrl");
+  if (migrated.allKeys().isEmpty())
+    migrated.setValue(Core::ComputerName, cleanComputerName(QSysInfo::machineHostName()));
+  migrated.sync();
+  return migrated.status() == QSettings::NoError && QFile::rename(stagedFile, destination);
+}
+
 Settings::Settings(QObject *parent) : QObject(parent), m_settingsWatcher{new QFileSystemWatcher(this)}
 {
-  QString fileToLoad;
-#ifdef Q_OS_WIN
-  const auto portableFile = portableSettingsFile();
-  qDebug().noquote() << "checking for portable settings file at:" << portableFile;
-  if (QFile(portableFile).exists())
-    fileToLoad = portableFile;
-#else
-  if (const auto xdgConfigHome = qEnvironmentVariable("XDG_CONFIG_HOME"); !xdgConfigHome.isEmpty())
+  QString fileToLoad = UserSettingFile;
+  const auto xdgConfigHome = qEnvironmentVariable("XDG_CONFIG_HOME");
+  if (!xdgConfigHome.isEmpty())
     fileToLoad = QStringLiteral("%1/%2/%2.conf").arg(xdgConfigHome, kAppName);
-#endif
-  else if (QFile(UserSettingFile).exists())
-    fileToLoad = UserSettingFile;
-  else if (QFile(SystemSettingFile).exists())
+#ifdef Q_OS_WIN
+  const bool service = QCoreApplication::applicationName() == QStringLiteral("%1 Daemon").arg(kAppName);
+  if (service && xdgConfigHome.isEmpty())
     fileToLoad = SystemSettingFile;
-  else
-    fileToLoad = UserSettingFile;
+  else if (QFile::exists(portableSettingsFile()))
+    fileToLoad = portableSettingsFile();
+#else
+  if (fileToLoad == UserSettingFile && !QFile::exists(fileToLoad) && QFile::exists(SystemSettingFile))
+    fileToLoad = SystemSettingFile;
+  constexpr bool service = false;
+#endif
+
+  if (!service && !QFile::exists(fileToLoad)) {
+    const auto destinationDir = QFileInfo(fileToLoad).absolutePath();
+    const auto sourceDir = QFileInfo(destinationDir).absolutePath() + "/Deskflow";
+    const auto legacySystemDir = QFileInfo(SystemDir).absolutePath() + "/Deskflow";
+    auto source = sourceDir + "/Deskflow.conf";
+    auto sourceData = sourceDir;
+    if (!QFile::exists(source) && fileToLoad == UserSettingFile) {
+      source = legacySystemDir + "/Deskflow.conf";
+      sourceData = legacySystemDir;
+    }
+#ifdef Q_OS_WIN
+    if (fileToLoad == UserSettingFile)
+      sourceData = legacySystemDir;
+#endif
+    if (!migrateDeskflowProfile(source, fileToLoad, sourceData, destinationDir))
+      qFatal(
+          "Could not migrate Deskflow settings into %s. Check file permissions and restart Seamline.",
+          qPrintable(destinationDir)
+      );
+  }
 
   m_settings = new QSettings(fileToLoad, QSettings::IniFormat, this);
   m_settingsWritable = m_settings->isWritable();
@@ -346,9 +438,6 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Daemon::Elevate)
     return !Settings::isPortableMode();
 
-  if (key == Gui::UpdateCheckUrl)
-    return kUrlUpdateCheck;
-
   if (key == Server::ExternalConfigFile)
     return QStringLiteral("%1/%2-server.conf").arg(Settings::settingsPath(), kAppId);
 
@@ -453,11 +542,6 @@ QString Settings::settingsFile()
 
 QString Settings::settingsPath()
 {
-#ifdef Q_OS_WIN
-  if (!isPortableMode())
-    return SystemDir;
-#endif
-
   return QFileInfo(instance()->m_settings->fileName()).absolutePath();
 }
 

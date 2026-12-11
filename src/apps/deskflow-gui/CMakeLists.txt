@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: MIT
 
 if(APPLE)
-  set(target Deskflow)
+  set(target ${CMAKE_PROJECT_PROPER_NAME})
 else()
-  set(target deskflow)
+  set(target ${CMAKE_PROJECT_NAME})
 endif()
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
@@ -17,11 +17,11 @@ if(WIN32)
   set(platform_extra deskflow.rc)
 elseif(BUILD_OSX_BUNDLE)
   #setup our bundle plist file
-  set(BUNDLE_EXECUTABLE_NAME "${target}")
+  set(BUNDLE_EXECUTABLE_NAME "${CMAKE_PROJECT_NAME}")
   set(BUNDLE_BUNDLE_NAME "${target}")
   set(BUNDLE_DISPLAY_NAME "${target}")
   set(BUNDLE_GUI_IDENTIFIER "${CMAKE_PROJECT_REV_FQDN}")
-  set(BUNDLE_ICON_FILE ${target}.icns)
+  set(BUNDLE_ICON_FILE Deskflow.icns)
   set(BUNDLE_INFO_STRING "${CMAKE_PROJECT_DESCRIPTION}")
   set(BUNDLE_COPYRIGHT "${CMAKE_PROJECT_COPYRIGHT}")
 
@@ -49,12 +49,16 @@ target_link_libraries(
   Qt6::Widgets
   Qt6::Network)
 
-install(
-  TARGETS ${target}
-  RUNTIME_DEPENDENCY_SET guiDeps
-  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-  BUNDLE DESTINATION .
-)
+if(BUILD_OSX_BUNDLE)
+  install(DIRECTORY "$<TARGET_BUNDLE_DIR:${target}>/" DESTINATION "${CMAKE_PROJECT_PROPER_NAME}.app"
+    USE_SOURCE_PERMISSIONS)
+else()
+  install(
+    TARGETS ${target}
+    RUNTIME_DEPENDENCY_SET guiDeps
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  )
+endif()
 
 if(WIN32)
   set_target_properties(${target} PROPERTIES LINK_FLAGS "/NODEFAULTLIB:LIBCMT")
@@ -97,11 +101,13 @@ elseif(APPLE)
       MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/deskflow.plist"
       XCODE_ATTRIBUTE_ENABLE_HARDENED_RUNTIME YES
     )
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME "${CMAKE_PROJECT_NAME}")
     if (APPLE_CODESIGN_DEV)
       configure_mac_codesign(${target})
     endif()
   else()
     set_target_properties(${target} PROPERTIES MACOSX_BUNDLE FALSE)
+    set_target_properties(${target} PROPERTIES OUTPUT_NAME "${CMAKE_PROJECT_NAME}")
   endif()
 else()
   generate_app_man(${target} "${CMAKE_PROJECT_DESCRIPTION} \\(GUI\\)")

@@ -64,9 +64,6 @@ int main(int argc, char *argv[])
 
   QApplication app(argc, argv);
 
-  // Ensure the I18N object is made before strings
-  QTextStream(stdout) << "initial language: " << I18N::currentLanguage() << '\n';
-
   // Add Command Line Options
   auto helpOption = QCommandLineOption({"h", "help"}, "Display Help on the command line");
   auto versionOption = QCommandLineOption({"v", "version"}, "Display version information");
@@ -118,6 +115,8 @@ int main(int argc, char *argv[])
     socket.disconnectFromServer();
     return s_exitDuplicate;
   }
+
+  QTextStream(stdout) << "initial language: " << I18N::currentLanguage() << '\n';
 
   if (!deskflow::platform::isMac() && qEnvironmentVariable("XDG_CURRENT_DESKTOP") != QLatin1String("KDE")) {
     QApplication::setStyle("fusion");

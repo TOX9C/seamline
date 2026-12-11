@@ -6,7 +6,7 @@ name: Continuous Integration
 
 on:
   push:
-    branches: [master, "feat/**"]
+    branches: [main, "feat/**"]
     tags:
       - "v*"
   pull_request:
@@ -18,7 +18,7 @@ concurrency:
 
 env:
   GIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-  PACKAGE_PREFIX: "deskflow"
+  PACKAGE_PREFIX: "seamline"
   PACKAGE_PATH: ./dist
   CMAKE_CONFIGURE: "cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DSKIP_BUILD_TESTS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON"
 
@@ -85,8 +85,6 @@ jobs:
     needs: lint-clang
     name: ${{ matrix.target.name }}
     runs-on: ${{ matrix.target.runs-on }}
-    permissions:
-      contents: write
     container: ${{ matrix.target.container }}
     timeout-minutes: ${{ matrix.target.timeout }}
     strategy:
@@ -116,13 +114,13 @@ jobs:
             runs-on: macos-15
             timeout: 20
             qt-version: 6.12
-            config-args: '-DCMAKE_OSX_ARCHITECTURES="arm64" -DCMAKE_OSX_DEPLOYMENT_TARGET=14 ${APPLE_CODESIGN_DEV:+-DAPPLE_CODESIGN_DEV="$APPLE_CODESIGN_DEV"}'
+            config-args: '-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=14'
 
           - name: "macos-x64"
             runs-on: macos-15-intel
             timeout: 30
             qt-version: 6.9.3
-            config-args: '-DCMAKE_OSX_ARCHITECTURES="x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12 -DCMAKE_OSX_SYSROOT=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk ${APPLE_CODESIGN_DEV:+-DAPPLE_CODESIGN_DEV="$APPLE_CODESIGN_DEV"}'
+            config-args: '-DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12 -DCMAKE_OSX_SYSROOT=/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk'
 
           - name: "debian-x86_64"
             runs-on: ubuntu-latest
@@ -272,17 +270,7 @@ jobs:
         uses: ./.github/actions/get-version
 
       - name: Configure
-        env:
-          APPLE_CODESIGN_DEV: ${{ ((github.ref == 'refs/heads/master') || (contains(github.ref, '/tags/v'))) && secrets.APPLE_CODESIGN_DEV || '' }}
         run: ${{env.CMAKE_CONFIGURE}} ${{ matrix.target.config-args }} ${{ steps.get-deps.outputs.vcpkg-cmake-config }} -DPACKAGE_VERSION_LABEL="${{env.DESKFLOW_PACKAGE_VERSION}}"
-
-      - name: Import code-signing certificate
-        if: runner.os == 'macOS' && ((github.ref == 'refs/heads/master') || (contains(github.ref, '/tags/v')))
-        uses: ./.github/actions/codesign-keychain
-        with:
-          action: import
-          apple-codesign-p12: ${{ secrets.APPLE_CODESIGN_P12 }}
-          apple-codesign-p12-pwd: ${{ secrets.APPLE_CODESIGN_P12_PWD }}
 
       - name: Build
         shell: bash
@@ -316,43 +304,15 @@ jobs:
             sudo -u build makepkg -s
             export OSNAME=$(cat /etc/os-release | grep ^ID= | sed 's/ID=//g')
             export ARCH=$(uname -m)
-            mv *.pkg.tar.zst deskflow-${{env.DESKFLOW_PACKAGE_VERSION}}-${OSNAME}-${ARCH}.pkg.tar.zst
+            mv *.pkg.tar.zst seamline-${{env.DESKFLOW_PACKAGE_VERSION}}-${OSNAME}-${ARCH}.pkg.tar.zst
             cd ..
           fi
-
-      - name: Notarize (macOS)
-        if: runner.os == 'macOS' && ((github.ref == 'refs/heads/master') || (contains(github.ref, '/tags/v')))
-        shell: bash
-        env:
-          APPLE_NOTARIZE_ID: ${{ secrets.APPLE_NOTARIZE_ID }}
-          APPLE_NOTARIZE_PWD: ${{ secrets.APPLE_NOTARIZE_PWD }}
-          APPLE_CODESIGN_DEV: ${{ secrets.APPLE_CODESIGN_DEV }}
-        run: |
-          [[ "$APPLE_CODESIGN_DEV" =~ ^Developer\ ID\ Application:\ .+\ \(([A-Z0-9]+)\)$ ]]
-          APPLE_NOTARIZE_TEAM="${BASH_REMATCH[1]}"
-          xcrun codesign -s "${APPLE_CODESIGN_DEV}" build/deskflow[-_]*.dmg
-          submission_log="${RUNNER_TEMP}/notarize.log"
-          xcrun notarytool submit --apple-id "${APPLE_NOTARIZE_ID}" --password "${APPLE_NOTARIZE_PWD}" --team-id "${APPLE_NOTARIZE_TEAM}" --wait build/deskflow[-_]*.dmg | tee "${submission_log}"
-          submission_id=$(grep 'id:' "${submission_log}" | tail -1 | awk '{print $2}')
-          submission_status=$(grep 'status:' "${submission_log}" | tail -1 | awk '{print $2}')
-          if [ "$submission_status" != "Accepted" ]; then
-            xcrun notarytool log --apple-id "${APPLE_NOTARIZE_ID}" --password "${APPLE_NOTARIZE_PWD}" --team-id "${APPLE_NOTARIZE_TEAM}" "$submission_id"
-            echo "Notarization failed with status: $submission_status" >&2
-            exit 1
-          fi
-          xcrun stapler staple build/deskflow[-_]*.dmg
-
-      - name: Clean up keychain
-        if: always() && runner.os == 'macOS' && ((github.ref == 'refs/heads/master') || (contains(github.ref, '/tags/v')))
-        uses: ./.github/actions/codesign-keychain
-        with:
-          action: cleanup
 
       - name: Check for unexpected repo changes
         shell: bash
         run: |
           if [[ `git status --porcelain` ]]; then
-            echo "Unexpected files changed in the repo, Often caused by forgetting to commit the updated translation files"
+            echo "Build modified tracked files. Commit regenerated translations before pushing."
             git status --porcelain=v1
             exit 1
           fi
@@ -368,19 +328,11 @@ jobs:
         with:
           like: ${{ matrix.target.like }}
 
-      - name: Update Development Documentation
-        if: matrix.target.like == 'arch' && github.ref == 'refs/heads/master'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: build/docs/dev/html
-          force_orphan: true
-
       - name: Upload
         uses: actions/upload-artifact@v7
         with:
           name: package-${{ env.PACKAGE_PREFIX }}-${{ matrix.target.name }}
-          path: ${{github.workspace}}/build/deskflow[-_]*.*
+          path: ${{github.workspace}}/build/seamline[-_]*.*
 
   # Technically, "unix" is a misnomer, but we use it here to mean "Unix-like BSD-derived".
   unix:
@@ -441,17 +393,17 @@ jobs:
       - name: Get version
         uses: ./.github/actions/get-version
 
-      - name: Lint appsteam
-        run: flatpak-builder-lint appstream deploy/linux/org.deskflow.deskflow.metainfo.xml
+      - name: Lint AppStream
+        run: flatpak-builder-lint appstream deploy/linux/io.github.tox9c.seamline.metainfo.xml
 
       - name: Lint manifest
-        run: flatpak-builder-lint manifest deploy/linux/flatpak/org.deskflow.deskflow.yml
+        run: flatpak-builder-lint manifest deploy/linux/flatpak/io.github.tox9c.seamline.yml
 
       - name: Build
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
-          bundle: deskflow-${{env.DESKFLOW_PACKAGE_VERSION}}-linux-${{matrix.flatpak.arch}}.flatpak
-          manifest-path: deploy/linux/flatpak/org.deskflow.deskflow.yml
+          bundle: seamline-${{env.DESKFLOW_PACKAGE_VERSION}}-linux-${{matrix.flatpak.arch}}.flatpak
+          manifest-path: deploy/linux/flatpak/io.github.tox9c.seamline.yml
           cache-key: flatpak-builder-${{matrix.flatpak.arch}}-2.0
           arch: ${{matrix.flatpak.arch}}
           upload-artifact: false
@@ -463,73 +415,4 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: package-${{ env.PACKAGE_PREFIX }}-flatpak-${{matrix.flatpak.arch}}
-          path: ${{github.workspace}}/deskflow[-_]*.flatpak
-
-  release:
-    needs: ci-passed
-    if: (github.ref == 'refs/heads/master') || (contains(github.ref, '/tags/v'))
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Fancy Checkout
-        uses: sithlord48/fancy-checkout@v2
-
-      - name: Get version
-        uses: ./.github/actions/get-version
-
-      - name: Download artifacts
-        uses: actions/download-artifact@v8
-
-      - name: Generate package checksums
-        id: generate_notes
-        shell: bash
-        run: |
-          mv $GITHUB_WORKSPACE/package-*/deskflow-* .
-          rm -rf $GITHUB_WORKSPACE/package-*
-          echo "Build: ${{env.DESKFLOW_VERSION }}" > sums.txt
-          sha256sum deskflow-* >> sums.txt
-          export changes=$(git log --abbrev=8 --abbrev-commit --pretty=format:" - %s(%h) by %an" continuous..HEAD)
-          echo -e "## Latest Changes:\n$changes" > changelog.txt
-
-      - name: Update continuous tag
-        if: (github.ref == 'refs/heads/master') && !(contains(github.ref, '/tags/v'))
-        run: gh release delete continuous --cleanup-tag
-        env:
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-
-      - name: Deploy continuous
-        if: (github.ref == 'refs/heads/master') && !(contains(github.ref, '/tags/v'))
-        uses: softprops/action-gh-release@v3
-        with:
-          token: "${{ secrets.GITHUB_TOKEN }}"
-          tag_name: "continuous"
-          name: "Continuous v${{env.DESKFLOW_VERSION}}"
-          prerelease: true
-          append_body: false
-          generate_release_notes: false
-          body_path: changelog.txt
-          files: |
-            deskflow-*
-            sums.txt
-
-      - name: Deploy release
-        if: contains(github.ref, '/tags/v')
-        uses: softprops/action-gh-release@v3
-        with:
-          token: "${{ secrets.GITHUB_TOKEN }}"
-          generate_release_notes: true
-          make_latest: true
-          prerelease: false
-          files: |
-            deskflow-*
-            sums.txt
-
-      - name: Update Homebrewtap
-        shell: bash
-        run: |
-          curl -L -X POST \
-          -H "Accept: application/vnd.github+json" \
-          -H "Authorization: Bearer ${{ secrets.DF_TAP_TOKEN }}" \
-          -H "X-GitHub-Api-Version: 2022-11-28" \
-          https://api.github.com/repos/deskflow/homebrew-tap/dispatches \
-          -d '{"event_type":"update_tap"}'
+          path: ${{github.workspace}}/seamline[-_]*.flatpak
