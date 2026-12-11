@@ -80,6 +80,9 @@
        </item>
        <item>
         <widget class="QCheckBox" name="cbAutoUpdate">
+         <property name="toolTip">
+          <string>Available on Windows x64 and Apple Silicon Macs.</string>
+         </property>
          <property name="text">
           <string>Check for updates on startup</string>
          </property>

@@ -17,3 +17,10 @@ create_test(
   SOURCE FileTailTests.cpp
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
 )
+
+create_test(
+  NAME UpdateTests
+  DEPENDS gui
+  SOURCE UpdateTests.cpp
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
+)

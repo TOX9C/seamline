@@ -19,6 +19,7 @@
 #include "gui/core/CoreProcess.h"
 #include "gui/core/CursorLockStatus.h"
 #include "gui/core/NetworkMonitor.h"
+#include "gui/update/Updater.h"
 #include "net/Fingerprint.h"
 
 #ifdef Q_OS_MACOS
@@ -28,6 +29,7 @@
 class QAction;
 class QMenu;
 class QLocalServer;
+class QPushButton;
 
 class DeskflowApplication;
 class LogDock;
@@ -96,6 +98,7 @@ private:
 
   void clearSettings();
   void openAboutDialog();
+  void updateUpdaterControls();
   void openSettings();
   void startCore();
   void stopCore();
@@ -184,6 +187,9 @@ private:
 
   LogDock *m_logDock;
   StatusBar *m_statusBar = nullptr;
+  deskflow::gui::update::Updater m_updater;
+  QAction *m_checkUpdates = nullptr;
+  QPushButton *m_updateButton = nullptr;
 
   // Window Menu
   QMenu *m_menuFile = nullptr;

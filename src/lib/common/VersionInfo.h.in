@@ -9,6 +9,8 @@
 
 const auto kVersion = "@CMAKE_PROJECT_VERSION@";
 const auto kVersionGitSha = "@GIT_SHA_SHORT@";
+const auto kUpdateCommit = "@SEAMLINE_UPDATE_COMMIT@";
+constexpr auto kUpdateBuild = @SEAMLINE_UPDATE_BUILD@LL;
 const auto kDisplayVersion = @CMAKE_PROJECT_VERSION_TWEAK@
                            ? "@CMAKE_PROJECT_VERSION@ (@GIT_SHA_SHORT@)"
                            : "@CMAKE_PROJECT_VERSION_MAJOR@.@CMAKE_PROJECT_VERSION_MINOR@.@CMAKE_PROJECT_VERSION_PATCH@";

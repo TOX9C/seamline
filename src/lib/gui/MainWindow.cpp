@@ -687,6 +687,9 @@ void MainWindow::open()
   const auto kCriticalDialogDelay = 100;
   QTimer::singleShot(kCriticalDialogDelay, this, &messages::raiseCriticalDialog);
 
+  if (Settings::value(Settings::Gui::AutoUpdateCheck).toBool())
+    m_updater.check(false);
+
   if (Settings::value(Settings::Gui::AutoStartCore).toBool()) {
     startCore();
   }
@@ -707,6 +710,18 @@ void MainWindow::createMenuBar()
   m_menuHelp->addAction(m_actionAbout);
   m_menuHelp->addAction(m_actionShowHelp);
 
+  if (update::Updater::supported()) {
+    m_checkUpdates = m_menuHelp->addAction(tr("Check for Updates…"));
+    m_updateButton = new QPushButton(m_statusBar);
+    m_updateButton->setIcon(QIcon::fromTheme(QStringLiteral("software-updates-release")));
+    m_statusBar->addPermanentWidget(m_updateButton);
+    connect(m_checkUpdates, &QAction::triggered, this, [this] { m_updater.check(true); });
+    connect(m_updateButton, &QPushButton::clicked, &m_updater, &update::Updater::download);
+    connect(&m_updater, &update::Updater::changed, this, &MainWindow::updateUpdaterControls);
+    connect(&m_updater, &update::Updater::quitToInstall, this, &QWidget::close, Qt::QueuedConnection);
+    updateUpdaterControls();
+  }
+
   auto menuBar = new QMenuBar(this);
   menuBar->addMenu(m_menuFile);
   menuBar->addMenu(m_menuEdit);
@@ -714,6 +729,44 @@ void MainWindow::createMenuBar()
   menuBar->addMenu(m_menuHelp);
 
   setMenuBar(menuBar);
+}
+
+void MainWindow::updateUpdaterControls()
+{
+  using enum update::Phase;
+  const auto &state = m_updater.state();
+  const auto phase = state.phase();
+  const bool busy = phase == Checking || phase == Downloading || phase == Installing || phase == Restarting;
+  m_checkUpdates->setEnabled(!busy);
+  m_updateButton->setEnabled(phase == Available);
+  m_updateButton->setVisible(phase == Available || phase == Downloading || phase == Installing || phase == Restarting);
+  switch (phase) {
+  case Idle:
+    break;
+  case Checking:
+    m_statusBar->showMessage(tr("Checking for updates…"));
+    break;
+  case UpToDate:
+    m_statusBar->showMessage(tr("Seamline is up to date."), 5000);
+    break;
+  case Available:
+    m_statusBar->clearMessage();
+    m_updateButton->setText(tr("Update"));
+    m_updateButton->setToolTip(tr("Install Seamline build %1 and restart").arg(state.release()->build.number));
+    break;
+  case Downloading:
+    m_updateButton->setText(tr("Downloading… %1%").arg(state.percent()));
+    break;
+  case Installing:
+    m_updateButton->setText(tr("Installing…"));
+    break;
+  case Restarting:
+    m_updateButton->setText(tr("Restarting…"));
+    break;
+  case Failed:
+    m_statusBar->showMessage(state.error(), 15000);
+    break;
+  }
 }
 
 void MainWindow::setupTrayIcon()
@@ -1113,6 +1166,10 @@ void MainWindow::changeEvent(QEvent *e)
     updateStatus();
     serverClientsChanged({});
     updateText();
+    if (m_checkUpdates) {
+      m_checkUpdates->setText(tr("Check for Updates…"));
+      updateUpdaterControls();
+    }
   }
 }
 

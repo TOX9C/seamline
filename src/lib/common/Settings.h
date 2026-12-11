@@ -375,6 +375,7 @@ private:
   // When checking the default values this list contains the ones that default to true.
   inline static const QStringList m_defaultTrueValues = {
       Core::UseHooks
+    , Gui::AutoUpdateCheck
     , Gui::CloseToTray
     , Gui::CloseReminder
     , Gui::LogExpanded

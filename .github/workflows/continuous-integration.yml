@@ -17,9 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
   PACKAGE_PREFIX: "seamline"
-  PACKAGE_PATH: ./dist
   CMAKE_CONFIGURE: "cmake -Bbuild -DCMAKE_BUILD_TYPE=Release -DSKIP_BUILD_TESTS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON"
 
 jobs:
@@ -270,7 +268,14 @@ jobs:
         uses: ./.github/actions/get-version
 
       - name: Configure
-        run: ${{env.CMAKE_CONFIGURE}} ${{ matrix.target.config-args }} ${{ steps.get-deps.outputs.vcpkg-cmake-config }} -DPACKAGE_VERSION_LABEL="${{env.DESKFLOW_PACKAGE_VERSION}}"
+        shell: bash
+        run: |
+          update_args=()
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            update_args=("-DSEAMLINE_UPDATE_BUILD=$GITHUB_RUN_NUMBER" "-DSEAMLINE_UPDATE_COMMIT=$GITHUB_SHA")
+          fi
+          ${{env.CMAKE_CONFIGURE}} ${{ matrix.target.config-args }} ${{ steps.get-deps.outputs.vcpkg-cmake-config }} \
+            -DPACKAGE_VERSION_LABEL="${DESKFLOW_PACKAGE_VERSION}" "${update_args[@]}"
 
       - name: Build
         shell: bash
@@ -416,3 +421,73 @@ jobs:
         with:
           name: package-${{ env.PACKAGE_PREFIX }}-flatpak-${{matrix.flatpak.arch}}
           path: ${{github.workspace}}/seamline[-_]*.flatpak
+
+  continuous-release:
+    needs: ci-passed
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Windows installer
+        uses: actions/download-artifact@v8
+        with:
+          name: package-seamline-windows-2022-x64
+          path: packages/windows
+
+      - name: Download macOS disk image
+        uses: actions/download-artifact@v8
+        with:
+          name: package-seamline-macos-arm64
+          path: packages/macos
+
+      - name: Publish continuous prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ $(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha) != "$GITHUB_SHA" ]]; then
+            echo 'A newer commit is already on main; not publishing this run.'
+            exit 0
+          fi
+
+          shopt -s nullglob
+          windows=(packages/windows/*.msi)
+          macos=(packages/macos/*.dmg)
+          [[ ${#windows[@]} == 1 && ${#macos[@]} == 1 ]]
+          id="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT"
+          msi="seamline-$id-windows-x64.msi"
+          dmg="seamline-$id-macos-arm64.dmg"
+          mv "${windows[0]}" "$msi"
+          mv "${macos[0]}" "$dmg"
+
+          prefix="$GITHUB_SERVER_URL/$GH_REPO/releases/download/continuous"
+          jq -n --arg commit "$GITHUB_SHA" --argjson build "$GITHUB_RUN_NUMBER" \
+            --argjson attempt "$GITHUB_RUN_ATTEMPT" --arg published "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg win_url "$prefix/$msi" --argjson win_size "$(stat -c %s "$msi")" \
+            --arg win_sha "$(sha256sum "$msi" | cut -d ' ' -f 1)" \
+            --arg mac_url "$prefix/$dmg" --argjson mac_size "$(stat -c %s "$dmg")" \
+            --arg mac_sha "$(sha256sum "$dmg" | cut -d ' ' -f 1)" \
+            '{commit: $commit, build: $build, attempt: $attempt, published: $published, assets: {
+              "windows-x64": {url: $win_url, size: $win_size, sha256: $win_sha},
+              "macos-arm64": {url: $mac_url, size: $mac_size, sha256: $mac_sha}
+            }}' > latest.json
+
+          title="Seamline build $GITHUB_RUN_NUMBER"
+          notes="Build $id from $GITHUB_SHA. $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+          if gh release view continuous >/dev/null 2>&1; then
+            gh release upload continuous "$msi" "$dmg"
+            gh release upload continuous latest.json --clobber
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/continuous" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release edit continuous --title "$title" --notes "$notes" --prerelease --latest=false
+            gh release view continuous --json assets --jq '.assets[].name' | while IFS= read -r name; do
+              if [[ "$name" == seamline-*-windows-x64.msi || "$name" == seamline-*-macos-arm64.dmg ]]; then
+                [[ "$name" == "$msi" || "$name" == "$dmg" ]] || gh release delete-asset continuous "$name" --yes
+              fi
+            done
+          else
+            gh release create continuous "$msi" "$dmg" latest.json --target "$GITHUB_SHA" \
+              --title "$title" --notes "$notes" --prerelease --latest=false
+          fi

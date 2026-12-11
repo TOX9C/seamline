@@ -51,6 +51,10 @@ void AboutDialog::copyVersionText() const
 {
   QString infoString = QStringLiteral("%1: %2 (%3)\nQt: %4\nSystem: %5")
                            .arg(kAppName, kVersion, kVersionGitSha, qVersion(), QSysInfo::prettyProductName());
+  infoString.append(
+      kUpdateBuild ? QStringLiteral("\nCI build: %1 (%2)").arg(kUpdateBuild).arg(kUpdateCommit)
+                   : QStringLiteral("\nBuild: dev")
+  );
   if (Settings::isPortableMode()) {
     infoString.append(QStringLiteral("\nPortable Mode"));
   }

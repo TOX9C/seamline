@@ -654,6 +654,38 @@ Do you want to connect to the server?
         <translation type="unfinished">Desconectar</translation>
     </message>
     <message>
+        <source>Check for Updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking for updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seamline is up to date.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install Seamline build %1 and restart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restarting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 Connection Error</source>
         <translation>%1 Error de conexión</translation>
     </message>
@@ -1362,6 +1394,10 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <source>game.exe</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Available on Windows x64 and Apple Silicon Macs.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
@@ -1461,6 +1497,64 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     <message>
         <source>Encryption Disabled</source>
         <translation type="unfinished">Cifrado deshabilitado</translation>
+    </message>
+</context>
+<context>
+    <name>Updater</name>
+    <message>
+        <source>The update manifest is invalid or missing this platform.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The installer is larger than expected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::update::Updater</name>
+    <message>
+        <source>The update manifest is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create a temporary file for the update.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the temporary installer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the update: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded installer did not pass verification.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seamline cannot write to /Applications/Seamline.app. Ask an administrator to give you permission.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The macOS update helper is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This portable copy cannot be updated in place. Install Seamline with the Windows MSI first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Windows update helper is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start the Seamline update helper.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

@@ -13,6 +13,12 @@ Based on [Deskflow](https://github.com/deskflow/deskflow). Seamline keeps the or
 
 On its first run, Seamline imports your Deskflow configuration and TLS identity if it does not already have a profile. Quit Deskflow before running Seamline; they use the same default network port.
 
+## Update
+
+On Windows x64 (MSI) and macOS Apple Silicon, choose **Help → Check for Updates** and click **Update** when it appears. The app verifies the installer, closes, and reopens when the update is installed. Windows may prompt for administrator approval; macOS needs write access to `/Applications/Seamline.app`.
+
+[Continuous builds](https://github.com/TOX9C/seamline/releases/tag/continuous) are prereleases. The updater checks size and SHA-256 against the manifest published by this repository. The manifest is authenticated by HTTPS, not a separate signing key.
+
 ## Support
 
 - [Configuration reference](../docs/Configuration.md)

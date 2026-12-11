@@ -166,4 +166,8 @@
         <file>icons/deskflow-light/status/64/security-medium.svg</file>
         <file>icons/deskflow-light/index.theme</file>
     </qresource>
+    <qresource prefix="/update">
+        <file alias="install-macos.sh">../../lib/gui/update/install-macos.sh</file>
+        <file alias="install-windows.ps1">../../lib/gui/update/install-windows.ps1</file>
+    </qresource>
 </RCC>

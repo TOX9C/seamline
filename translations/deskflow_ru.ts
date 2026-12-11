@@ -614,6 +614,38 @@ Do you want to connect to the server?
         <translation>Отключиться</translation>
     </message>
     <message>
+        <source>Check for Updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking for updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seamline is up to date.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install Seamline build %1 and restart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restarting…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;p&gt;Failed to connect to the server &apos;%1&apos;.&lt;/p&gt;&lt;p&gt;A Client with your name is already connected to the server.&lt;/p&gt;Please ensure that you&apos;re using a unique name and that only a single instance of the client process is running.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Не удалось подключиться к серверу &apos;%1&apos;.&lt;/p&gt;&lt;p&gt;Клиент с таким именем уже подключен к серверу.&lt;/p&gt;Убедитесь, что вы используете уникальное имя и запущен только один процесс клиента.&lt;/p&gt;</translation>
     </message>
@@ -1360,6 +1392,10 @@ Enabling this setting will disable the server config GUI.</source>
         <source>game.exe</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Available on Windows x64 and Apple Silicon Macs.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
@@ -1460,6 +1496,64 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Encryption Disabled</source>
         <translation>Шифрование отключено</translation>
+    </message>
+</context>
+<context>
+    <name>Updater</name>
+    <message>
+        <source>The update manifest is invalid or missing this platform.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The installer is larger than expected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>deskflow::gui::update::Updater</name>
+    <message>
+        <source>The update manifest is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not check for updates: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create a temporary file for the update.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write the temporary installer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the update: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The downloaded installer did not pass verification.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Seamline cannot write to /Applications/Seamline.app. Ask an administrator to give you permission.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The macOS update helper is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This portable copy cannot be updated in place. Install Seamline with the Windows MSI first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Windows update helper is missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start the Seamline update helper.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
