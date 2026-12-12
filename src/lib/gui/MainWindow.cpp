@@ -1261,20 +1261,18 @@ void MainWindow::setupPanel()
         refreshPanel();
         return;
       }
-      bool restart = true;
       if (mode == CoreMode::Client) {
-        restart = enabled || !Settings::value(Settings::Client::MicrophoneTarget).toString().isEmpty();
+        if (device == Settings::value(Settings::Client::MicrophoneDevice).toString() &&
+            (enabled ? target : QString()) == Settings::value(Settings::Client::MicrophoneTarget).toString())
+          return;
         if (!device.isEmpty())
           Settings::setValue(Settings::Client::MicrophoneDevice, device);
         Settings::setValue(Settings::Client::MicrophoneTarget, enabled ? target : QString());
       } else if (mode == CoreMode::Server) {
         Settings::setValue(Settings::Server::ReceiveMicrophone, enabled);
       }
-      Settings::save(false);
       m_microphoneState.clear();
       refreshPanel();
-      if (restart && m_coreProcess.processState() != ProcessState::Stopped)
-        resetCore();
     };
 #ifdef Q_OS_MACOS
     if (enabled && mode == CoreMode::Client &&

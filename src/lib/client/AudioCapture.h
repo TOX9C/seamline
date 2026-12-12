@@ -18,10 +18,12 @@ class Capture
 public:
   virtual ~Capture() = default;
   CaptureBuffer buffer;
+  std::atomic<bool> failed{false};
 };
 
 using CaptureFactory = std::function<std::unique_ptr<Capture>()>;
 std::unique_ptr<Capture> startCapture();
-std::unique_ptr<Capture> startMicrophone(const QString &device);
+using MicrophoneFactory = std::function<std::shared_ptr<Capture>(const QString &)>;
+std::shared_ptr<Capture> startMicrophone(const QString &device);
 
 } // namespace deskflow::audio

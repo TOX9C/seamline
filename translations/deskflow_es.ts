@@ -2532,10 +2532,6 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Share this input with %1 while keeping it available to Mac apps. Changing the shared input restarts the connection.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Check VB-CABLE installation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2701,6 +2697,10 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     </message>
     <message>
         <source>Unencrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share this input with %1 while keeping it available to Mac apps.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

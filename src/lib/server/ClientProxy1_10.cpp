@@ -32,7 +32,6 @@ void ClientProxy1_10::AudioReceiver::stop()
   if (m_microphone && m_playback)
     ipcSendToClient("microphoneState", "stopped");
   m_playback.reset();
-  m_openPlayback = {};
 }
 
 void ClientProxy1_10::AudioReceiver::offer(deskflow::IStream *stream)

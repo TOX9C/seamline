@@ -42,7 +42,7 @@ ServerProxy1_10::AudioSender::~AudioSender()
   stopCapture();
 }
 
-void ServerProxy1_10::AudioSender::stopCapture()
+void ServerProxy1_10::AudioSender::stopCapture(bool drainAcks)
 {
   if (m_timer) {
     m_events->removeHandler(EventTypes::Timer, m_timer);
@@ -50,34 +50,47 @@ void ServerProxy1_10::AudioSender::stopCapture()
     m_timer = nullptr;
   }
   m_capture.reset();
+  // A local switch does not cancel acknowledgements already in flight.
+  // Count them against the same window without marking the new input live.
+  if (!drainAcks)
+    m_pending = 0;
+  m_previousPending = m_pending;
+  m_streaming = false;
+}
+
+void ServerProxy1_10::AudioSender::startCapture(std::shared_ptr<Capture> capture)
+{
+  m_capture = std::move(capture);
+  if (!m_capture) {
+    ipcSendToClient(m_state, "captureFailed");
+    return;
+  }
+  m_lastInput = m_lastProgress = std::chrono::steady_clock::now();
+  m_timer = m_events->newTimer(0.01, nullptr);
+  m_events->addHandler(EventTypes::Timer, m_timer, [this](const auto &) { sendPackets(); });
+  ipcSendToClient(m_state, "starting");
 }
 
 bool ServerProxy1_10::AudioSender::handle(const uint8_t *code)
 {
-  if (std::memcmp(code, m_microphone ? kMsgCMicOffer : kMsgCAudioOffer, 4) == 0) {
+  if (!m_microphone && std::memcmp(code, kMsgCAudioOffer, 4) == 0) {
     if (m_startCapture) {
-      // One offer per connection. Never let a peer repeatedly trigger a permission prompt.
-      m_capture = m_startCapture();
+      // System audio accepts a single offer per connection.
+      startCapture(m_startCapture());
       m_startCapture = {};
-      if (m_capture) {
-        m_lastInput = std::chrono::steady_clock::now();
-        m_timer = m_events->newTimer(0.01, nullptr);
-        m_events->addHandler(EventTypes::Timer, m_timer, [this](const auto &) { sendPackets(); });
-        ipcSendToClient(m_state, "starting");
-      } else {
-        ipcSendToClient(m_state, "captureFailed");
-      }
     }
   } else if (std::memcmp(code, m_microphone ? kMsgCMicAck : kMsgCAudioAck, 4) == 0) {
-    if (m_capture && m_pending) {
+    if (m_pending) {
       --m_pending;
       m_lastProgress = std::chrono::steady_clock::now();
-      if (!m_streaming) {
+      if (m_previousPending)
+        --m_previousPending;
+      else if (!m_streaming) {
         m_streaming = true;
         ipcSendToClient(m_state, "streaming");
       }
     }
-  } else if (std::memcmp(code, m_microphone ? kMsgCMicStop : kMsgCAudioStop, 4) == 0) {
+  } else if (!m_microphone && std::memcmp(code, kMsgCAudioStop, 4) == 0) {
     if (m_capture) {
       stopCapture();
       ipcSendToClient(m_state, "playbackFailed");
@@ -92,7 +105,7 @@ void ServerProxy1_10::AudioSender::sendPackets()
 {
   // Release the device even if only this stream has stalled.
   const auto now = std::chrono::steady_clock::now();
-  if (m_microphone && now - m_lastInput >= std::chrono::seconds(3)) {
+  if (m_microphone && (m_capture->failed || now - m_lastInput >= std::chrono::seconds(3))) {
     stopCapture();
     ProtocolUtil::writef(m_stream, kMsgCMicStop);
     ipcSendToClient(m_state, "captureFailed");

@@ -45,6 +45,9 @@ enum class EventTypes : uint32_t
    */
   ClientDisconnectRequested,
 
+  /// Apply live microphone settings without interrupting shared input.
+  MicrophoneChanged,
+
   /// A stream sends this event when \c read() will return with data.
   StreamInputReady,
 

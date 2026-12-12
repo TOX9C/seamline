@@ -5,7 +5,10 @@
 
 #pragma once
 
+#include "deskflow/MicrophoneSettings.h"
 #include "server/ClientProxy1_11.h"
+
+#include <optional>
 
 class ClientProxy1_12 : public ClientProxy1_11
 {
@@ -20,5 +23,10 @@ protected:
   bool parseMessage(const uint8_t *code) override;
 
 private:
-  AudioReceiver m_microphone;
+  void refreshMicrophone();
+
+  const deskflow::audio::PlaybackFactory m_openMicrophone;
+  bool m_admitted = false;
+  std::optional<AudioReceiver> m_microphone;
+  deskflow::audio::MicrophoneListener m_listener;
 };

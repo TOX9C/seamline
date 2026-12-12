@@ -19,6 +19,7 @@
 #endif
 #include "common/ExitCodes.h"
 #include "deskflow/ClientApp.h"
+#include "deskflow/MicrophoneSettings.h"
 #include "deskflow/ServerApp.h"
 #include "deskflow/ipc/CoreIpcServer.h"
 
@@ -121,10 +122,16 @@ int main(int argc, char **argv)
 
   parser.parse();
 
-  // Follow live level changes without restarting input or audio sharing.
-  const auto refreshVolume = [] {
+  // Read audio preferences on the Qt thread, away from input processing.
+  const auto refreshAudio = [] {
     QSettings levels(Settings::settingsFile(), QSettings::IniFormat);
     levels.sync();
+    const auto target = levels.value(Settings::Client::MicrophoneTarget).toString();
+    deskflow::audio::MicrophoneListener::update(
+        {target == Settings::audioTarget() ? target : QString(),
+         levels.value(Settings::Client::MicrophoneDevice).toString(),
+         levels.value(Settings::Server::ReceiveMicrophone, false).toBool()}
+    );
     deskflow::audio::sendVolume = levels.value(Settings::Client::AudioVolume, 100).toInt();
     deskflow::audio::playbackVolume = levels.value(Settings::Server::AudioVolume, 100).toInt();
 #ifdef Q_OS_MACOS
@@ -135,8 +142,8 @@ int main(int argc, char **argv)
     deskflow::audio::setAppVolumes(volumes);
 #endif
   };
-  QObject::connect(Settings::instance(), &Settings::settingsFileChanged, &app, refreshVolume);
-  refreshVolume();
+  QObject::connect(Settings::instance(), &Settings::settingsFileChanged, &app, refreshAudio);
+  refreshAudio();
 
   EventQueue events;
   const auto processName = QFileInfo(argv[0]).fileName();
@@ -147,7 +154,7 @@ int main(int argc, char **argv)
   QObject::connect(
       ipcServer, &deskflow::core::ipc::IpcServer::stopProcessRequested, coreApp, &App::quit, Qt::DirectConnection
   );
-  QObject::connect(ipcServer, &deskflow::core::ipc::CoreIpcServer::audioLevelsChanged, &app, refreshVolume);
+  QObject::connect(ipcServer, &deskflow::core::ipc::CoreIpcServer::audioLevelsChanged, &app, refreshAudio);
   ipcServer->listen();
 
   QThread coreThread;

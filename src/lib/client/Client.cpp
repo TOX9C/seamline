@@ -514,16 +514,13 @@ bool Client::setupComputer(int16_t protocolMinor)
         keyboard = deskflow::keyboard::openKanata(m_events, m_computer->getPlatformComputer(), m_serverAddress);
 #endif
       if (protocolMinor == 12) {
-        deskflow::audio::CaptureFactory microphone;
+        deskflow::audio::MicrophoneFactory microphone;
 #ifdef Q_OS_MACOS
-        const auto device = Settings::value(Settings::Client::MicrophoneDevice).toString();
-        if (m_useSecureNetwork && !device.isEmpty() && !m_audioTarget.isEmpty() &&
-            m_audioTarget == Settings::audioTarget() &&
-            m_audioTarget == Settings::value(Settings::Client::MicrophoneTarget).toString())
-          microphone = [device] { return deskflow::audio::startMicrophone(device); };
+        if (m_useSecureNetwork && !m_audioTarget.isEmpty())
+          microphone = deskflow::audio::startMicrophone;
 #endif
         m_server = new ServerProxy1_12(
-            this, m_stream, m_events, std::move(capture), std::move(keyboard), std::move(microphone)
+            this, m_stream, m_events, std::move(capture), std::move(keyboard), std::move(microphone), m_audioTarget
         );
       } else {
         m_server = new ServerProxy1_11(this, m_stream, m_events, std::move(capture), std::move(keyboard));

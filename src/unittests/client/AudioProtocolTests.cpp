@@ -32,6 +32,16 @@ public:
   }
 };
 
+class DualSender : public ServerProxy1_12
+{
+public:
+  using ServerProxy1_12::ServerProxy1_12;
+  void receive(const char *code)
+  {
+    parseMessage(reinterpret_cast<const uint8_t *>(code));
+  }
+};
+
 class Output : public Playback
 {
 public:
@@ -79,6 +89,11 @@ class AudioProtocolTests : public QObject
   deskflow::core::ipc::CoreIpcServer m_ipc{nullptr};
 
 private Q_SLOTS:
+  void init()
+  {
+    MicrophoneListener::update({"pc", "built-in", true});
+  }
+
   void stereoAcrossCallbacks()
   {
     CaptureBuffer buffer;
@@ -338,15 +353,6 @@ private Q_SLOTS:
     QVERIFY(receiver.receive(data.chopped(1)).isEmpty());
     QVERIFY(cable.isEmpty());
 
-    class DualSender : public ServerProxy1_12
-    {
-    public:
-      using ServerProxy1_12::ServerProxy1_12;
-      void receive(const char *code)
-      {
-        parseMessage(reinterpret_cast<const uint8_t *>(code));
-      }
-    };
     LoopbackStream stream;
     HandlerEventQueue events;
     const auto source = [] {
@@ -362,7 +368,9 @@ private Q_SLOTS:
       playbackVolume = 100;
     });
     sendVolume = playbackVolume = 0;
-    DualSender sender(undereferenceableClient(), &stream, &events, source, {}, source);
+    DualSender sender(
+        undereferenceableClient(), &stream, &events, source, {}, [&](const QString &) { return source(); }, "pc"
+    );
     sender.receive("CAOF");
     sender.receive("CMOF");
     sender.receive("CMOF");
@@ -382,8 +390,110 @@ private Q_SLOTS:
     QVERIFY(!events.dispatchEvent(Event(EventTypes::Timer, &events.secondAudioTimer)));
     QVERIFY(events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)));
     QVERIFY(receiver.receive("CMST").isEmpty());
-    QVERIFY(receiver.receive(data).isEmpty());
+    QCOMPARE(receiver.receive(data), "CMAK");
     QCOMPARE(receiver.receive(audio.left(1924)), "CAAK");
+  }
+
+  void liveMicrophoneSelection()
+  {
+    MicrophoneListener::update({{}, "built-in", true});
+    LoopbackStream stream;
+    HandlerEventQueue events;
+    QStringList opened;
+    std::shared_ptr<Capture> active;
+    auto open = [&](const QString &device) {
+      opened.append(device);
+      active = std::make_shared<Capture>();
+      return active;
+    };
+    DualSender sender(undereferenceableClient(), &stream, &events, {}, {}, open, "pc");
+    auto change = [&](const QString &target, const QString &device) {
+      events.added.clear();
+      MicrophoneListener::update({target, device, true});
+      QCOMPARE(events.added.size(), 1u);
+      QCOMPARE(events.added.front(), EventTypes::MicrophoneChanged);
+      QVERIFY(events.dispatchEvent(Event(EventTypes::MicrophoneChanged, &sender)));
+    };
+    auto tick = [&] { return events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)); };
+    auto queue = [](const std::shared_ptr<Capture> &capture, float value) {
+      std::array<float, 480> samples;
+      samples.fill(value);
+      capture->buffer.push(samples.data(), samples.data(), 1, 480, 480);
+    };
+
+    sender.receive("CMOF");
+    change({}, "usb");
+    change("other", "usb");
+    QVERIFY(opened.isEmpty());
+    QVERIFY(!tick());
+    change("pc", "built-in");
+    sender.receive("CMOF");
+    QCOMPARE(opened, QStringList({"built-in"}));
+    const auto previous = active;
+    for (unsigned i = 0; i < kWindow; ++i)
+      queue(previous, .5f);
+    QVERIFY(tick());
+    QCOMPARE(stream.takeWritten().size(), kWindow * 1924);
+    change("pc", "usb");
+    QCOMPARE(opened, QStringList({"built-in", "usb"}));
+    queue(previous, .5f);
+    queue(active, .25f);
+    QVERIFY(tick());
+    QVERIFY(stream.takeWritten().isEmpty()); // the previous window is still full
+    sender.receive("CMAK");
+    queue(active, .25f);
+    QVERIFY(tick());
+    QCOMPARE(stream.takeWritten(), QByteArray("DMIC") + QByteArray::fromHex("00200020").repeated(480));
+
+    change({}, "usb");
+    QCOMPARE(stream.takeWritten(), "CMST");
+    QVERIFY(!tick());
+    for (unsigned i = 0; i < kWindow; ++i)
+      sender.receive("CMAK");
+    change("pc", "usb");
+    QVERIFY(tick());
+    sender.receive("CMST");
+    QVERIFY(!tick());
+    change("pc", "built-in");
+    QVERIFY(!tick());
+    sender.receive("CMOF");
+    QVERIFY(tick());
+    QCOMPARE(opened, QStringList({"built-in", "usb", "usb", "built-in"}));
+    change("other", "built-in");
+    QCOMPARE(stream.takeWritten(), "CMST");
+    QVERIFY(!tick());
+    QVERIFY(!stream.closed());
+  }
+
+  void liveMicrophoneReceiver()
+  {
+    MicrophoneListener::update({});
+    QByteArray cable;
+    Receiver receiver({}, [&](uint32_t) { return std::make_unique<Output>(cable); });
+    auto change = [&](bool enabled) {
+      MicrophoneListener::update({{}, {}, enabled});
+      QVERIFY(receiver.events.dispatchEvent(Event(EventTypes::MicrophoneChanged, &receiver.proxy)));
+    };
+    const auto data = QByteArray("DMIC") + QByteArray(1920, 'm');
+    change(true);
+    QVERIFY(receiver.stream->takeWritten().isEmpty()); // still awaiting admission
+    change(false);
+    receiver.proxy.setOptions({});
+    QVERIFY(!receiver.stream->takeWritten().contains("CMOF"));
+    QVERIFY(receiver.receive(data).isEmpty());
+    change(true);
+    QCOMPARE(receiver.stream->takeWritten(), "CMOF");
+    QCOMPARE(receiver.receive(data), "CMAK");
+    change(false);
+    QCOMPARE(receiver.stream->takeWritten(), "CMST");
+    QVERIFY(receiver.receive(data).isEmpty());
+    receiver.proxy.mouseMove(100, 200);
+    QCOMPARE(receiver.stream->takeWritten(), QByteArray::fromHex("444d4d56006400c8"));
+    change(true);
+    QCOMPARE(receiver.stream->takeWritten(), "CMOF");
+    QCOMPARE(receiver.receive(data), "CMAK");
+    QCOMPARE(cable.size(), 3840);
+    QVERIFY(!receiver.stream->closed());
   }
 
   void microphoneConsentAndFailure()

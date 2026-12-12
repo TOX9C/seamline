@@ -10,6 +10,10 @@
 #include "gui/core/CursorLockStatus.h"
 #include "gui/update/Update.h"
 
+#ifdef Q_OS_MACOS
+#include "common/MacMicrophones.h"
+#endif
+
 #include <QWidget>
 
 class QComboBox;
@@ -71,6 +75,9 @@ private:
   AudioControls *m_audioControls;
   PanelRow *m_microphone;
   QComboBox *m_input;
+#ifdef Q_OS_MACOS
+  QList<audio::Microphone> m_devices;
+#endif
   bool m_connected = false;
   bool m_busy = false;
   QString m_microphoneState;

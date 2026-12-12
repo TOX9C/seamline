@@ -50,8 +50,13 @@ public:
     }
   }
 
+  std::atomic<bool> cancelled{false};
+
   bool start(const QString &id)
   {
+    m_session = [AVCaptureSession new];
+    m_output = [AVCaptureAudioDataOutput new];
+    m_delegate = [SeamlineMicDelegate new];
     if (id.isEmpty() ||
         [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] != AVAuthorizationStatusAuthorized)
       return false;
@@ -77,25 +82,41 @@ public:
     if (![m_session canAddOutput:m_output])
       return false;
     [m_session addOutput:m_output];
+    if (cancelled)
+      return false;
     [m_session startRunning];
     return m_session.running;
   }
 
 private:
   dispatch_queue_t m_queue = dispatch_queue_create("seamline.microphone", DISPATCH_QUEUE_SERIAL);
-  AVCaptureSession *m_session = [AVCaptureSession new];
-  AVCaptureAudioDataOutput *m_output = [AVCaptureAudioDataOutput new];
-  SeamlineMicDelegate *m_delegate = [SeamlineMicDelegate new];
+  AVCaptureSession *m_session = nil;
+  AVCaptureAudioDataOutput *m_output = nil;
+  SeamlineMicDelegate *m_delegate = nil;
 };
 } // namespace
 
-std::unique_ptr<Capture> startMicrophone(const QString &device)
+std::shared_ptr<Capture> startMicrophone(const QString &device)
 {
-  @autoreleasepool {
-    auto microphone = std::make_unique<MacMicrophone>();
-    if (microphone->start(device))
-      return microphone;
-    return {};
-  }
+  // Serialize session construction, start and teardown away from the input
+  // thread. Dropping a queued selection cancels it. A start already in flight
+  // can finish safely, but its buffer is detached from the sender immediately.
+  static dispatch_queue_t sessions = dispatch_queue_create("seamline.microphone.sessions", DISPATCH_QUEUE_SERIAL);
+  auto *mic = new MacMicrophone;
+  const QString id = device;
+  dispatch_async(sessions, ^{
+    @autoreleasepool {
+      if (!mic->cancelled && !mic->start(id))
+        mic->failed = true;
+    }
+  });
+  // Deletion always runs after the start block and before the next device
+  // starts. Neither block accesses the connection or its event queue.
+  return std::shared_ptr<Capture>(mic, [](MacMicrophone *retired) {
+    retired->cancelled = true;
+    dispatch_async(sessions, ^{
+      delete retired;
+    });
+  });
 }
 } // namespace deskflow::audio

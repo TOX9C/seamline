@@ -12,10 +12,6 @@
 #include "gui/config/ServerConfig.h"
 #include "gui/update/Updater.h"
 
-#ifdef Q_OS_MACOS
-#include "common/MacMicrophones.h"
-#endif
-
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QComboBox>
@@ -331,8 +327,14 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
 #ifdef Q_OS_MACOS
   auto *devices = new QTimer(this);
   connect(devices, &QTimer::timeout, this, [this] {
-    if (m_input->isVisible() && !m_input->view()->isVisible())
+    if (m_input->isVisible() && !m_input->view()->isVisible()) {
+      const auto devices = audio::microphones();
+      if (devices != m_devices) {
+        m_devices = devices;
+        m_input->clear();
+      }
       refreshMicrophone();
+    }
   });
   devices->start(2000);
 #endif
@@ -465,23 +467,28 @@ void QuickPanel::refreshMicrophone()
   const bool tls = Settings::value(Settings::Security::TlsEnabled).toBool();
   QString note;
 #ifdef Q_OS_MACOS
-  const auto devices = audio::microphones();
+  if (m_input->view()->isVisible())
+    return;
+  if (m_input->count() == 0 && m_devices.isEmpty())
+    m_devices = audio::microphones();
   const auto saved = Settings::value(Settings::Client::MicrophoneDevice).toString();
   const auto target = Settings::audioTarget();
   const bool send = !target.isEmpty() && Settings::value(Settings::Client::MicrophoneTarget).toString() == target;
   // A missing saved device must never fall back to a different microphone.
-  m_input->clear();
-  for (const auto &device : devices)
-    m_input->addItem(device.name, device.id);
-  if (!saved.isEmpty() && m_input->findData(saved) < 0) {
-    m_input->insertItem(0, tr("Selected microphone unavailable"));
-    m_input->setCurrentIndex(0);
-  } else if (!saved.isEmpty())
-    m_input->setCurrentIndex(m_input->findData(saved));
-  else if (devices.isEmpty())
-    m_input->addItem(tr("No microphones available"));
+  if (m_input->count() == 0) {
+    for (const auto &device : m_devices)
+      m_input->addItem(device.name, device.id);
+  }
+  const bool missing = !saved.isEmpty() && m_input->findData(saved) < 0;
+  if (missing || m_devices.isEmpty()) {
+    if (m_input->count() == 0 || m_input->itemData(0).isValid())
+      m_input->insertItem(0, QString());
+    m_input->setItemText(0, missing ? tr("Selected microphone unavailable") : tr("No microphones available"));
+  } else if (!m_input->itemData(0).isValid())
+    m_input->removeItem(0);
+  m_input->setCurrentIndex(missing || saved.isEmpty() ? 0 : m_input->findData(saved));
   const bool available = m_input->currentData().isValid();
-  m_input->setEnabled(writable && !devices.isEmpty());
+  m_input->setEnabled(writable && !m_devices.isEmpty());
   m_microphone->setChecked(send);
   m_microphone->setEnabled(writable && (send || (tls && !target.isEmpty() && available)));
   if (!tls)
@@ -504,8 +511,7 @@ void QuickPanel::refreshMicrophone()
     note = tr("Check VB-CABLE on PC");
   else
     note = tr("Waiting for receiver");
-  m_microphone->setToolTip(tr("Share this input with %1 while keeping it available to Mac apps. Changing the shared "
-                              "input restarts the connection.")
+  m_microphone->setToolTip(tr("Share this input with %1 while keeping it available to Mac apps.")
                                .arg(Settings::value(Settings::Client::RemoteHost).toString()));
 #else
   const bool trusted = tls && Settings::value(Settings::Security::CheckPeers).toBool();

@@ -2533,10 +2533,6 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Share this input with %1 while keeping it available to Mac apps. Changing the shared input restarts the connection.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Check VB-CABLE installation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2702,6 +2698,10 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Unencrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share this input with %1 while keeping it available to Mac apps.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -28,6 +28,8 @@ protected:
     );
     ~AudioSender();
     bool handle(const uint8_t *code);
+    void startCapture(std::shared_ptr<deskflow::audio::Capture> capture);
+    void stopCapture(bool drainAcks = false);
 
   private:
     deskflow::IStream *m_stream;
@@ -36,13 +38,13 @@ protected:
     std::chrono::steady_clock::time_point m_lastInput;
     deskflow::audio::Volume m_volume;
     void sendPackets();
-    void stopCapture();
 
     IEventQueue *m_events;
     deskflow::audio::CaptureFactory m_startCapture;
     EventQueueTimer *m_timer = nullptr;
-    std::unique_ptr<deskflow::audio::Capture> m_capture;
+    std::shared_ptr<deskflow::audio::Capture> m_capture;
     unsigned m_pending = 0;
+    unsigned m_previousPending = 0;
     std::chrono::steady_clock::time_point m_lastProgress;
     bool m_streaming = false;
   };

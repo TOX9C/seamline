@@ -198,7 +198,7 @@ void ClientProxyUnknown::initProxy(const std::string &name, int major, int minor
       if (minor == 12) {
         deskflow::audio::PlaybackFactory microphone;
 #ifdef Q_OS_WIN
-        if (m_authenticated && Settings::value(Settings::Server::ReceiveMicrophone).toBool())
+        if (m_authenticated)
           microphone = deskflow::audio::openMicrophone;
 #endif
         m_proxy = new ClientProxy1_12(

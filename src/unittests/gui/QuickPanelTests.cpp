@@ -191,6 +191,10 @@ private Q_SLOTS:
     refresh(Mode::Client);
     QVERIFY(toggle->isChecked() && toggle->isEnabled());
     QVERIFY(!device->currentData().isValid());
+    QSignalSpy changed(device, &QComboBox::currentIndexChanged);
+    refresh(Mode::Client);
+    QCOMPARE(changed.count(), 0);
+    QVERIFY(!toggle->toolTip().contains("restart"));
     Settings::setValue(Settings::Client::RemoteHost, "Other.local");
     refresh(Mode::Client);
     QVERIFY(!toggle->isChecked() && !toggle->isEnabled());
