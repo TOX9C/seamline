@@ -26,7 +26,7 @@ public:
   explicit QuickPanel(QWidget *parent = nullptr);
   void refresh(
       const ServerConfig &config, Settings::CoreMode mode, core::ProcessState process, core::ConnectionState connection,
-      const QStringList &clients, const CursorLockStatus &lock, bool secure
+      const QStringList &clients, const CursorLockStatus &lock, bool secure, const QString &audioState = {}
   );
   void setUpdate(const update::Machine &state);
   void setFingerprintAvailable(bool available);
@@ -39,6 +39,7 @@ Q_SIGNALS:
   void setupRequested();
   void layoutRequested();
   void gameRequested();
+  void audioChanged(bool enabled);
   void clipboardChanged(bool enabled);
   void updateRequested();
   void settingsRequested();
@@ -49,6 +50,8 @@ protected:
   void showEvent(QShowEvent *event) override;
 
 private:
+  void refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState);
+
   QLabel *m_logo;
   QLabel *m_indicator;
   QPushButton *m_settings;
@@ -58,6 +61,8 @@ private:
   PanelRow *m_game;
   PanelRow *m_layout;
   PanelRow *m_clipboard;
+  PanelRow *m_sendAudio;
+  PanelRow *m_playAudio;
   PanelRow *m_setup;
   QPushButton *m_security;
   QPushButton *m_logs;

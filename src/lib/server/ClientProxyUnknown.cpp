@@ -10,12 +10,14 @@
 
 #include "base/IEventQueue.h"
 #include "base/Log.h"
+#include "common/Settings.h"
 #include "deskflow/DeskflowException.h"
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/ProtocolUtil.h"
 #include "io/IStream.h"
 #include "server/ClientProxy1_0.h"
 #include "server/ClientProxy1_1.h"
+#include "server/ClientProxy1_10.h"
 #include "server/ClientProxy1_2.h"
 #include "server/ClientProxy1_3.h"
 #include "server/ClientProxy1_4.h"
@@ -30,8 +32,11 @@
 // ClientProxyUnknown
 //
 
-ClientProxyUnknown::ClientProxyUnknown(deskflow::IStream *stream, double timeout, Server *server, IEventQueue *events)
+ClientProxyUnknown::ClientProxyUnknown(
+    deskflow::IStream *stream, double timeout, Server *server, IEventQueue *events, bool authenticated
+)
     : m_stream(stream),
+      m_authenticated(authenticated),
       m_server(server),
       m_events(events)
 {
@@ -181,6 +186,16 @@ void ClientProxyUnknown::initProxy(const std::string &name, int major, int minor
     case 9:
       m_proxy = new ClientProxy1_9(name, m_stream, m_server, m_events);
       break;
+
+    case 10: {
+      deskflow::audio::PlaybackFactory playback;
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+      if (m_authenticated && Settings::value(Settings::Server::PlayAudio).toBool())
+        playback = deskflow::audio::openPlayback;
+#endif
+      m_proxy = new ClientProxy1_10(name, m_stream, m_server, m_events, std::move(playback));
+      break;
+    }
 
     default:
       break;

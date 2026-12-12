@@ -45,7 +45,7 @@ static const int16_t kProtocolMajorVersion = 1;
  * @note When incrementing the minor version, the Deskflow application version should also increment
  * @since Protocol version 1.0
  */
-static const int16_t kProtocolMinorVersion = 9;
+static const int16_t kProtocolMinorVersion = 10;
 
 /**
  * @brief Default TCP port for Deskflow connections
@@ -1181,6 +1181,13 @@ extern const char *const kMsgDLanguageSynchronisation;
  * @since Protocol version 1.9
  */
 extern const char *const kMsgDDisplays;
+
+// Protocol 1.10. The primary offers playback after admitting the client.
+// Each DAUD is a single 10 ms PCM packet. Acknowledgments bound in-flight audio.
+extern const char *const kMsgCAudioOffer;
+extern const char *const kMsgDAudio;
+extern const char *const kMsgCAudioAck;
+extern const char *const kMsgCAudioStop;
 
 /** @} */ // end of protocol_system group
 

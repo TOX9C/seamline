@@ -17,6 +17,7 @@
 #include <QHash>
 #include <QIcon>
 #include <QLabel>
+#include <QOperatingSystemVersion>
 #include <QPainter>
 #include <QPushButton>
 #include <QShowEvent>
@@ -95,9 +96,9 @@ public:
     box->addWidget(m_value, 0, Qt::AlignRight | Qt::AlignVCenter);
     box->addWidget(m_arrow);
 
-    if (icon == Symbol::Clipboard) {
+    if (icon == Symbol::Clipboard || icon == Symbol::Audio) {
       setCheckable(true);
-      setChecked(true);
+      setChecked(icon == Symbol::Clipboard);
       m_arrow->hide();
       connect(this, &QPushButton::toggled, this, &PanelRow::refreshIcon);
     }
@@ -212,7 +213,7 @@ void QuickPanel::refreshAppearance()
   m_settings->setIcon(QIcon(symbolPixmap(Symbol::Gear, 20, "@muted")));
   m_security->setIcon(QIcon(symbolPixmap(Symbol::Shield, 16, "@muted")));
   m_logs->setIcon(QIcon(symbolPixmap(Symbol::Logs, 16, "@muted")));
-  for (auto *row : {m_game, m_layout, m_clipboard, m_setup, m_update})
+  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_setup, m_update})
     row->refreshIcon();
 }
 
@@ -289,8 +290,12 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   m_layout->setObjectName("displayLayout");
   m_clipboard = new PanelRow(Symbol::Clipboard, tr("Share clipboard"), this);
   m_clipboard->setObjectName("clipboard");
+  m_sendAudio = new PanelRow(Symbol::Audio, tr("Send system audio"), this);
+  m_playAudio = new PanelRow(Symbol::Audio, tr("Play client audio"), this);
+  for (auto *row : {m_sendAudio, m_playAudio})
+    connect(row, &QPushButton::clicked, this, &QuickPanel::audioChanged);
   m_setup = new PanelRow(Symbol::Setup, tr("Connection"), this);
-  for (auto *row : {m_game, m_layout, m_clipboard, m_setup})
+  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_setup})
     rows->addWidget(row);
   connect(m_game, &QPushButton::clicked, this, &QuickPanel::gameRequested);
   connect(m_layout, &QPushButton::clicked, this, &QuickPanel::layoutRequested);
@@ -328,7 +333,7 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
 
 void QuickPanel::refresh(
     const ServerConfig &config, Settings::CoreMode mode, core::ProcessState process, core::ConnectionState connection,
-    const QStringList &clients, const CursorLockStatus &lock, bool secure
+    const QStringList &clients, const CursorLockStatus &lock, bool secure, const QString &audioState
 )
 {
   using enum core::ProcessState;
@@ -396,11 +401,64 @@ void QuickPanel::refresh(
   m_clipboard->setEnabled(Settings::isWritable());
   m_clipboard->setChecked(Settings::value(Settings::Server::EnableClipboard).toBool());
   m_clipboard->setToolTip(tr("Changing clipboard sharing restarts the connection."));
+  refreshAudio(client, server, connected, process == Starting || process == Stopping, audioState);
   m_security->setText(
       !connected                                                 ? tr("Security")
       : secure                                                   ? tr("Encrypted")
       : Settings::value(Settings::Security::TlsEnabled).toBool() ? tr("TLS enabled")
                                                                  : tr("Unencrypted")
+  );
+}
+
+void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState)
+{
+  const auto host = Settings::value(Settings::Client::RemoteHost).toString();
+  const bool mac = deskflow::platform::isMac();
+  m_sendAudio->setVisible(client && mac);
+  m_playAudio->setVisible(server && (mac || deskflow::platform::isWindows()));
+  const bool tls = Settings::value(Settings::Security::TlsEnabled).toBool();
+  const auto target = Settings::audioTarget();
+  const bool send = !target.isEmpty() && Settings::value(Settings::Client::AudioTarget).toString() == target;
+  const bool play = Settings::value(Settings::Server::PlayAudio).toBool();
+  const bool supported =
+      QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 14, 2);
+  const bool trusted = tls && Settings::value(Settings::Security::CheckPeers).toBool();
+  m_sendAudio->setChecked(send);
+  m_playAudio->setChecked(play);
+  m_sendAudio->setEnabled(Settings::isWritable() && !busy && (send || (supported && tls && !target.isEmpty())));
+  m_playAudio->setEnabled(Settings::isWritable() && !busy && (play || trusted));
+  m_playAudio->setNote(trusted ? tr("From trusted devices") : tr("Enable TLS and peer checks"));
+  m_playAudio->setToolTip(
+      tr("Play audio from connected clients on your default output. Changing this restarts the connection.")
+  );
+  QString note;
+  if (!supported)
+    note = tr("Requires macOS 14.2 or later");
+  else if (!tls)
+    note = tr("Enable TLS in settings");
+  else if (target.isEmpty())
+    note = tr("Choose one main computer");
+  else if (!send)
+    note = tr("To %1").arg(host);
+  else if (!connected)
+    note = tr("Waiting for connection");
+  else if (audioState == "streaming")
+    note = tr("Streaming to %1").arg(host);
+  else if (audioState == "starting")
+    note = tr("Starting audio…");
+  else if (audioState == "captureFailed")
+    note = tr("Check audio permissions");
+  else if (audioState == "playbackFailed")
+    note = tr("Check the other output");
+  else
+    note = tr("Waiting for playback");
+  m_sendAudio->setNote(note);
+  m_sendAudio->setAccessibleDescription(note);
+  m_sendAudio->setToolTip(
+      note + "\n" +
+      (audioState == "captureFailed"
+           ? tr("Allow system audio recording in Privacy & Security and use 44.1 or 48 kHz stereo.")
+           : tr("Mirror system sound without using the microphone. Changing this restarts the connection."))
   );
 }
 

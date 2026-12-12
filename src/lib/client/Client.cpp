@@ -12,6 +12,7 @@
 #include "base/IEventQueue.h"
 #include "base/Log.h"
 #include "client/ServerProxy.h"
+#include "client/ServerProxy1_10.h"
 #include "client/ServerProxy1_7.h"
 #include "client/ServerProxy1_8.h"
 #include "client/ServerProxy1_9.h"
@@ -55,14 +56,15 @@ Client::DisconnectRequest::DisconnectRequest(deskflow::core::ConnectionRefusal r
 
 Client::Client(
     IEventQueue *events, const std::string &name, const NetworkAddress &address, ISocketFactory *socketFactory,
-    deskflow::Computer *computer
+    deskflow::Computer *computer, const QString &audioTarget
 )
     : m_name(name),
       m_serverAddress(address),
       m_socketFactory(socketFactory),
       m_computer(computer),
       m_events(events),
-      m_useSecureNetwork(Settings::value(Settings::Security::TlsEnabled).toBool())
+      m_useSecureNetwork(Settings::value(Settings::Security::TlsEnabled).toBool()),
+      m_audioTarget(audioTarget)
 {
   assert(m_socketFactory != nullptr);
   assert(m_computer != nullptr);
@@ -492,6 +494,16 @@ bool Client::setupComputer(int16_t protocolMinor)
   case 9:
     m_server = new ServerProxy1_9(this, m_stream, m_events);
     break;
+  case 10: {
+    deskflow::audio::CaptureFactory capture;
+#ifdef Q_OS_MACOS
+    if (m_useSecureNetwork && !m_audioTarget.isEmpty() && m_audioTarget == Settings::audioTarget() &&
+        m_audioTarget == Settings::value(Settings::Client::AudioTarget).toString())
+      capture = deskflow::audio::startCapture;
+#endif
+    m_server = new ServerProxy1_10(this, m_stream, m_events, std::move(capture));
+    break;
+  }
   default:
     break;
   }

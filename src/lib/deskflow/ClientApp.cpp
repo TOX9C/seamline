@@ -53,6 +53,8 @@ void ClientApp::parseArgs()
   // save server addresses (comma-separated list supported)
   if (const auto addressList = Settings::value(Settings::Client::RemoteHost).toString(); !addressList.isEmpty()) {
     const int port = Settings::value(Settings::Core::Port).toInt();
+    // Snapshot the destination alongside the addresses, before any retries or live settings edits.
+    m_audioTarget = Settings::audioTarget();
     const QStringList addresses = addressList.split(',', Qt::SkipEmptyParts);
 
     for (const QString &addr : addresses) {
@@ -232,7 +234,7 @@ void ClientApp::handleClientDisconnected()
 
 Client *ClientApp::openClient(const std::string &name, const NetworkAddress &address, deskflow::Computer *computer)
 {
-  auto *client = new Client(getEvents(), name, address, getSocketFactory(), computer);
+  auto *client = new Client(getEvents(), name, address, getSocketFactory(), computer, m_audioTarget);
 
   try {
     getEvents()->addHandler(EventTypes::ClientConnected, client->getEventTarget(), [this](const auto &) {

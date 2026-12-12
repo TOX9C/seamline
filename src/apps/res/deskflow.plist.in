@@ -41,6 +41,9 @@
 	<key>NSSupportsSuddenTermination</key>
 	<false/>
 
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Seamline sends this Mac’s system audio to your main computer when you turn on audio sharing.</string>
+
 	<!-- Local Lan Entitlements -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>This app uses local network permissions for communication between a Seamline server and clients.</string>

@@ -411,6 +411,15 @@ void Settings::checkIfSettingsWritableChange()
   Q_EMIT instance()->settingsWritableChanged(writable);
 }
 
+QString Settings::audioTarget()
+{
+  const auto host = value(Client::RemoteHost).toString().trimmed();
+  // A failover list may point to several different computers. Require one explicit destination.
+  if (host.isEmpty() || host.contains(','))
+    return {};
+  return QString::number(value(Core::Port).toInt()) + "/" + host;
+}
+
 QVariant Settings::defaultValue(const QString &key)
 {
   if (key.startsWith(QStringLiteral("computer_"))) {
@@ -441,6 +450,9 @@ QVariant Settings::defaultValue(const QString &key)
 
   if (key == Server::ExternalConfigFile)
     return QStringLiteral("%1/%2-server.conf").arg(Settings::settingsPath(), kAppId);
+
+  if (key == Client::AudioTarget)
+    return QString();
 
   if (key == Core::Port)
     return 24800;
