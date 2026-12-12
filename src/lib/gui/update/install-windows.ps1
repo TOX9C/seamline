@@ -7,7 +7,8 @@ $ErrorActionPreference = 'Stop'
 $installer = [IO.Path]::GetFullPath($env:SEAMLINE_UPDATE_FILE)
 $work = Split-Path -LiteralPath $installer
 $original = $env:SEAMLINE_UPDATE_EXE
-$lock = $null
+# Keep a failed install's log outside the temporary directory we remove.
+$log = "$work.log"
 
 function Get-InstallDir {
     $service = Get-ItemProperty -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\seamline-daemon' -ErrorAction SilentlyContinue
@@ -23,33 +24,35 @@ try {
         throw 'Seamline did not quit. Try the update again.'
     }
 
-    $lock = [IO.File]::Open($installer, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
-    $digest = (Get-FileHash -InputStream $lock -Algorithm SHA256).Hash
-    if ($digest -ne $env:SEAMLINE_UPDATE_SHA256) {
+    $target = Get-InstallDir
+    $arguments = '/i "{0}" /passive /norestart /L*v "{1}" INSTALL_ROOT="{2}"' -f $installer, $log, $target.TrimEnd('\')
+
+    # Hash by path so the file handle is closed before Windows Installer opens the MSI.
+    if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $env:SEAMLINE_UPDATE_SHA256) {
         throw 'The downloaded installer failed verification.'
     }
-
-    $target = Get-InstallDir
-    $arguments = '/i "{0}" /passive /norestart INSTALL_ROOT="{1}"' -f $installer, $target.TrimEnd('\')
     $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments -Verb RunAs -Wait -PassThru
     if ($result.ExitCode -eq 3010) {
         throw 'Windows needs to restart to finish installing Seamline.'
     }
-    if ($result.ExitCode -eq 1619) {
-        throw 'Windows could not open the update. Download the Windows x64 MSI from the Seamline release and run it directly.'
+    if ($result.ExitCode -in 110, 1619) {
+        throw "Windows could not open the update (error $($result.ExitCode)). Download the Windows x64 MSI from the Seamline release and run it directly."
     }
     if ($result.ExitCode -ne 0) {
         throw "Windows Installer returned $($result.ExitCode)."
     }
+    Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue
     Start-Process -FilePath (Join-Path (Get-InstallDir) 'seamline.exe')
 } catch {
+    $message = $_.Exception.Message
+    if (Test-Path -LiteralPath $log -PathType Leaf) {
+        $message += "`n`nInstaller log: $log"
+    }
     Add-Type -AssemblyName System.Windows.Forms
-    [void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message, 'Seamline update failed')
+    [void][System.Windows.Forms.MessageBox]::Show($message, 'Seamline update failed')
     if (Test-Path -LiteralPath $original -PathType Leaf) {
         Start-Process -FilePath $original
     }
 } finally {
-    if ($lock) { $lock.Dispose() }
-    Set-Location -LiteralPath $env:TEMP
     Remove-Item -LiteralPath $work -Recurse -Force
 }

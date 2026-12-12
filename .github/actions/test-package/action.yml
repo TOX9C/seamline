@@ -50,3 +50,8 @@ runs:
           echo "Unknown OS: $RUNNER_OS"
           exit 1
         fi
+
+    - name: Upgrade the published Windows MSI using the in-app helper
+      if: runner.os == 'Windows' && github.ref == 'refs/heads/main' && github.repository == 'TOX9C/seamline'
+      shell: pwsh
+      run: '& "$env:GITHUB_ACTION_PATH/test-windows-update.ps1"'

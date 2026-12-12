@@ -176,6 +176,7 @@ void Updater::install()
     return;
   }
   helper.setProgram(QStringLiteral("/bin/sh"));
+  helper.setWorkingDirectory(m_directory->path());
   helper.setArguments({QStringLiteral("-c"), QString::fromUtf8(script.readAll())});
 #elif defined(Q_OS_WIN)
   if (Settings::isPortableMode()) {
@@ -190,13 +191,14 @@ void Updater::install()
   const auto command = QString::fromUtf8(script.readAll());
   const QByteArray encoded(reinterpret_cast<const char *>(command.utf16()), command.size() * sizeof(char16_t));
   helper.setProgram(qEnvironmentVariable("SystemRoot") + "/System32/WindowsPowerShell/v1.0/powershell.exe");
+  // Windows keeps the process working directory open, preventing update cleanup.
+  helper.setWorkingDirectory(qEnvironmentVariable("SystemRoot") + "/System32");
   helper.setArguments(
       {"-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand",
        QString::fromLatin1(encoded.toBase64())}
   );
 #endif
   helper.setProcessEnvironment(env);
-  helper.setWorkingDirectory(m_directory->path());
   if (!helper.startDetached()) {
     fail(tr("Could not start the Seamline update helper."));
     return;
