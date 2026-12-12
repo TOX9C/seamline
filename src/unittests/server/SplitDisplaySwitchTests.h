@@ -18,6 +18,13 @@ class SplitDisplaySwitchTests : public QObject
 
 private Q_SLOTS:
   void initTestCase();
+  void dragAcrossWindows_keepsButtonAndFocusOnMac();
+  void dragAwayOrRelease_cancelsTransfer();
+  void dragWithMissingDisplay_doesNotTransfer();
+  void dragWhenLayoutChanges_cancelsTransfer();
+  void dragWhenDisplayUnplugged_cancelsTransfer();
+  void dragWithLockOrRightButton_doesNotTransfer();
+  void dragOutsideSplitLayout_doesNotTransfer();
   void physicalKeys_followBothMacDisplays();
   void delayedSwitch_entersTheDisplayItWaitedFor();
   void failedLeave_keepsRoutingFromTheServer();

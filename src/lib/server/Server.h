@@ -287,6 +287,11 @@ private:
   bool
   isSwitchOkay(const std::optional<Target> &dst, Direction, int32_t x, int32_t y, int32_t xActive, int32_t yActive);
 
+  // Keep a held drag on this client while waiting to cross to its other display.
+  std::optional<uint8_t> dragDestination(Direction dir, const deskflow::DisplayRect &bounds, int32_t y) const;
+  bool updateDisplayDrag(const deskflow::DisplayRect &bounds, int32_t dx, int32_t y);
+  bool inLockedCorner(int32_t x, int32_t y) const;
+
   // update switch state due to a mouse move at \p x, \p y that
   // doesn't switch computers.
   void noSwitch(int32_t x, int32_t y);
@@ -310,7 +315,7 @@ private:
   bool shouldSwitchTwoTap() const;
 
   // start delay switch timer
-  void startSwitchWait(int32_t x, int32_t y);
+  void startSwitchWait(int32_t x, int32_t y, double delay);
 
   // stop delay switch timer
   void stopSwitchWait();
@@ -417,6 +422,8 @@ private:
   // state saved when screen saver activates
   BaseClientProxy *m_activeSaver = nullptr;
 
+  std::optional<int32_t> m_dragStartX;
+  bool m_displayDragPending = false;
   std::optional<Target> m_switchTarget;
   double m_switchWaitDelay = 0.0;
   EventQueueTimer *m_switchWaitTimer = nullptr;

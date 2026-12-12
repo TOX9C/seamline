@@ -44,6 +44,10 @@ static const OptionID kOptionModifierMapForAlt = OPTION_CODE("MMFA");
 static const OptionID kOptionModifierMapForAltGr = OPTION_CODE("MMFG");
 static const OptionID kOptionModifierMapForMeta = OPTION_CODE("MMFM");
 static const OptionID kOptionModifierMapForSuper = OPTION_CODE("MMFR");
+// Transient split-display hint. Bits 8–15 = source, 0–7 = destination, zero hides it.
+inline constexpr uint32_t kDisplayDragRight = 1u << 16;
+inline constexpr double kDisplayDragHoldSeconds = 0.45;
+static const OptionID kOptionDisplayDrag = OPTION_CODE("DDRG");
 static const OptionID kOptionHeartbeat = OPTION_CODE("HART");
 static const OptionID kOptionComputerSwitchCorners = OPTION_CODE("SSCM");
 static const OptionID kOptionComputerSwitchCornerSize = OPTION_CODE("SSCS");

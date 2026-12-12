@@ -22,7 +22,15 @@ As a result, the Mac can sit on one side of Windows only. To reach the external 
 - Moving off the right edge of Windows enters the left edge of the external monitor.
 - Moving off the left edge of Windows enters the right edge of the built-in display.
 - The right edge of the built-in display and the left edge of the external monitor both lead back to Windows.
-- The two Mac displays do not connect to each other through Deskflow. A link between them is possible in the layout, but the default layout has none.
+- A left-button drag can cross directly between the two Mac displays.
+
+### Dragging a window past Windows
+
+Grab a Mac window by its title bar. Drag the pointer to the right edge of the built-in display and hold it there for about half a second. A small arrow and progress bar appear beside the pointer with the other display’s name. Keep holding the button as the window moves across, then position it and release. The left edge of the external display works in reverse. Pull away from the edge or release early to cancel the transfer.
+
+The server looks for two display tiles of the same client separated by the primary computer. Both displays must be connected. The trigger uses the last 16 points of the inner edge and a 450 ms hold. Cursor lock and locked corners take precedence. The server sees button presses and motion, so this also applies to other left-button drags, including files and text selections.
+
+The server sends a temporary `DDRG` option for the Mac hint and a normal mouse move for the transfer. The client stays active throughout, preserving the original button press. Older split-display clients ignore the hint option. Update the Windows server for routing and the Mac client for the popup.
 
 ### Data shape
 

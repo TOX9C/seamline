@@ -29,9 +29,9 @@
 
 #ifdef _WIN32
 #include "platform/MSWindowsHook.h"
-#include <algorithm>
 #include <array>
 #endif
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -520,6 +520,7 @@ void Server::switchComputer(Target target, int32_t x, int32_t y, bool forScreens
 #endif
 
     // cut over
+    m_dragStartX.reset();
     m_active = dst;
     m_activeDisplay = target.display;
 
@@ -550,6 +551,9 @@ void Server::switchComputer(Target target, int32_t x, int32_t y, bool forScreens
     m_events->addEvent(Event(EventTypes::ServerComputerSwitched, this, info));
   } else {
     m_activeDisplay = target.display;
+    if (m_dragStartX) {
+      m_dragStartX = x;
+    }
     m_active->mouseMove(x, y);
   }
 }
@@ -577,6 +581,9 @@ Server::Target Server::cellAt(BaseClientProxy *client, int32_t &x, int32_t &y) c
 
 void Server::resolveActiveCell()
 {
+  if (m_displayDragPending) {
+    stopSwitch();
+  }
   int32_t x = m_x;
   int32_t y = m_y;
   m_activeDisplay = cellAt(m_active, x, y).display;
@@ -743,11 +750,29 @@ bool Server::isSwitchOkay(
   // if waiting before a switch then prepare to switch later
   if (!allowSwitch && m_switchWaitDelay > 0.0) {
     if (isNewDirection || !isSwitchWaitStarted()) {
-      startSwitchWait(x, y);
+      startSwitchWait(x, y, m_switchWaitDelay);
     }
     preventSwitch = true;
   }
 
+  if (inLockedCorner(xActive, yActive)) {
+    LOG_VERBOSE("locked in corner");
+    preventSwitch = true;
+    stopSwitch();
+  }
+
+  // ignore if mouse is locked to computer and don't try to switch later
+  if (!preventSwitch && isLockedToComputer()) {
+    LOG_VERBOSE("locked to computer");
+    preventSwitch = true;
+    stopSwitch();
+  }
+
+  return !preventSwitch;
+}
+
+bool Server::inLockedCorner(int32_t x, int32_t y) const
+{
   // are we in a locked corner?  first check if computer has the option set
   // and, if not, check the global options.
   const Config::ScreenOptions *options = m_config->getOptions(getName(m_active));
@@ -763,23 +788,83 @@ bool Server::isSwitchOkay(
     if (i != options->end()) {
       size = i->second;
     }
-    // see if we're in a locked corner
-    if ((getCorner(activeBounds(), xActive, yActive, size) & corners) != 0) {
-      // yep, no switching
-      LOG_VERBOSE("locked in corner");
-      preventSwitch = true;
-      stopSwitch();
-    }
+    return (getCorner(activeBounds(), x, y, size) & corners) != 0;
+  }
+  return false;
+}
+
+std::optional<uint8_t> Server::dragDestination(Direction dir, const deskflow::DisplayRect &bounds, int32_t y) const
+{
+  if (dir == Direction::NoDirection || isLockedToComputerServer()) {
+    return std::nullopt;
+  }
+  const auto edge = dir == Direction::Left ? bounds.x : bounds.x + bounds.w - 1;
+  if (inLockedCorner(edge, y)) {
+    return std::nullopt;
   }
 
-  // ignore if mouse is locked to computer and don't try to switch later
-  if (!preventSwitch && isLockedToComputer()) {
-    LOG_VERBOSE("locked to computer");
-    preventSwitch = true;
+  // Follow both links at the pointer height, including partial links.
+  // Only bridge a pair of displays separated by the primary computer.
+  const DisplayTarget source{getName(m_active), m_activeDisplay};
+  float fraction = 0;
+  const auto middle = m_config->getNeighbor(source.cell(), dir, mapToFraction(bounds, dir, edge, y), &fraction);
+  if (middle != getName(m_primaryClient)) {
+    return std::nullopt;
+  }
+  const auto other = DisplayTarget::parse(m_config->getNeighbor(middle, dir, fraction, nullptr));
+  if (other.computer != source.computer || other.display == source.display) {
+    return std::nullopt;
+  }
+  return other.display;
+}
+
+bool Server::updateDisplayDrag(const deskflow::DisplayRect &bounds, int32_t dx, int32_t y)
+{
+  constexpr int32_t edgeWidth = 16;
+  constexpr int32_t minDrag = 6;
+  auto dir = Direction::NoDirection;
+  if (m_x < bounds.x + edgeWidth) {
+    dir = Direction::Left;
+  } else if (m_x >= bounds.x + bounds.w - edgeWidth) {
+    dir = Direction::Right;
+  }
+
+  const auto display = dragDestination(dir, bounds, y);
+  if (m_displayDragPending && (m_switchDir != dir || m_switchTarget->display != display)) {
     stopSwitch();
   }
+  if (!display) {
+    return false;
+  }
+  const auto displays = m_active->getDisplays();
+  if (*m_activeDisplay > displays.size() || *display > displays.size()) {
+    if (m_displayDragPending) {
+      stopSwitch();
+    }
+    return false;
+  }
 
-  return !preventSwitch;
+  // Keep the grab height in the same desktop coordinates. Stay clear of
+  // the menu bar and Dock when the other display is shorter or offset.
+  const auto &dst = displays[*display - 1];
+  const auto inset = std::min<int32_t>(48, (dst.h - 1) / 2);
+  const auto landingY = std::clamp(y, dst.y + inset, dst.y + dst.h - 1 - inset);
+  const bool right = dir == Direction::Right;
+  const auto travel = static_cast<int64_t>(m_x) - *m_dragStartX;
+  const bool approaching = right ? dx > 0 && travel >= minDrag : dx < 0 && travel <= -minDrag;
+  if (m_displayDragPending) {
+    m_switchWaitY = landingY;
+  } else if (approaching) {
+    stopSwitch();
+    m_switchTarget = Target{m_active, display};
+    m_switchDir = dir;
+    m_displayDragPending = true;
+    startSwitchWait(dst.x + dst.w / 2, landingY, kDisplayDragHoldSeconds);
+    const uint32_t hint = (static_cast<uint32_t>(*m_activeDisplay) << 8) | *display;
+    m_active->setOptions({kOptionDisplayDrag, right ? hint | kDisplayDragRight : hint});
+  }
+  // Never let an overshoot hand this drag to the intervening computer.
+  return true;
 }
 
 void Server::noSwitch(int32_t x, int32_t y)
@@ -790,6 +875,12 @@ void Server::noSwitch(int32_t x, int32_t y)
 
 void Server::stopSwitch()
 {
+  if (m_displayDragPending) {
+    m_displayDragPending = false;
+    if (m_clientSet.contains(m_active)) {
+      m_active->setOptions({kOptionDisplayDrag, 0});
+    }
+  }
   if (m_switchTarget) {
     m_switchTarget.reset();
     m_switchDir = Direction::NoDirection;
@@ -868,12 +959,12 @@ bool Server::shouldSwitchTwoTap() const
   return (m_switchTwoTapArmed && m_switchTwoTapTimer.getTime() <= m_switchTwoTapDelay);
 }
 
-void Server::startSwitchWait(int32_t x, int32_t y)
+void Server::startSwitchWait(int32_t x, int32_t y, double delay)
 {
   stopSwitchWait();
   m_switchWaitX = x;
   m_switchWaitY = y;
-  m_switchWaitTimer = m_events->newOneShotTimer(m_switchWaitDelay, this);
+  m_switchWaitTimer = m_events->newOneShotTimer(delay, this);
   LOG_VERBOSE("waiting to switch");
 }
 
@@ -1181,15 +1272,18 @@ void Server::handleWheelEvent(const Event &event)
 
 void Server::handleSwitchWaitTimeout()
 {
-  // ignore if mouse is locked to computer
-  if (isLockedToComputer()) {
+  if (!m_switchTarget || !m_switchWaitTimer) {
+    return;
+  }
+  // A button normally locks the mouse to its computer. This move stays
+  // on that computer and must preserve the original button press.
+  if (m_displayDragPending ? isLockedToComputerServer() : isLockedToComputer()) {
     LOG_VERBOSE("locked to computer");
     stopSwitch();
     return;
   }
 
   // switch computer
-  assert(m_switchTarget);
   switchComputer(*m_switchTarget, m_switchWaitX, m_switchWaitY, false);
 }
 
@@ -1333,6 +1427,9 @@ void Server::handleLockCursorToComputerEvent(const Event &event)
 
   // enter new state
   if (newState != m_cursorLock.manual) {
+    if (m_displayDragPending) {
+      stopSwitch();
+    }
     m_cursorLock.manual = newState;
     publishCursorLock();
     if (!isLockedToComputerServer()) {
@@ -1527,7 +1624,10 @@ void Server::onMouseDown(ButtonID id)
   LOG_VERBOSE("onMouseDown id=%d", id);
   assert(m_active != nullptr);
 
-  // relay
+  if (id == kButtonLeft && m_activeDisplay) {
+    stopSwitch();
+    m_dragStartX = m_x;
+  }
   m_active->mouseDown(id);
 }
 
@@ -1536,7 +1636,12 @@ void Server::onMouseUp(ButtonID id)
   LOG_VERBOSE("onMouseUp id=%d", id);
   assert(m_active != nullptr);
 
-  // relay
+  if (id == kButtonLeft) {
+    m_dragStartX.reset();
+    if (m_displayDragPending) {
+      stopSwitch();
+    }
+  }
   m_active->mouseUp(id);
 }
 
@@ -1686,7 +1791,8 @@ void Server::onMouseMoveSecondary(int32_t dx, int32_t dy)
   m_y += dy;
 
   // get the bounds of the active target
-  const auto [ax, ay, aw, ah] = activeBounds();
+  const auto bounds = activeBounds();
+  const auto &[ax, ay, aw, ah] = bounds;
 
   // find direction of neighbor and get the neighbor
   bool jump = true;
@@ -1704,6 +1810,11 @@ void Server::onMouseMoveSecondary(int32_t dx, int32_t dy)
       yc = ay;
     } else if (yc >= ay + ah) {
       yc = ay + ah - 1;
+    }
+
+    if (m_dragStartX && m_activeDisplay && updateDisplayDrag(bounds, dx, yc)) {
+      jump = false;
+      break;
     }
 
     Direction dir;
@@ -1966,6 +2077,7 @@ void Server::forceLeaveClient(const BaseClientProxy *client)
 
     // cut over
     m_active = m_primaryClient;
+    m_dragStartX.reset();
     m_activeDisplay.reset();
 #ifdef _WIN32
     MSWindowsHook::setPhysicalKeyboard(false);

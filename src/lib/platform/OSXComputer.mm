@@ -22,11 +22,13 @@
 #include "deskflow/Clipboard.h"
 #include "deskflow/DisplayInvalidException.h"
 #include "deskflow/KeyMap.h"
+#include "deskflow/OptionTypes.h"
 #include "mt/CondVar.h"
 #include "mt/Lock.h"
 #include "mt/Mutex.h"
 #include "mt/Thread.h"
 #include "platform/OSXClipboard.h"
+#include "platform/OSXDisplayDrag.h"
 #include "platform/OSXEventQueueBuffer.h"
 #include "platform/OSXKeyState.h"
 #include "platform/OSXMediaKeySupport.h"
@@ -759,6 +761,7 @@ void OSXComputer::enable()
 
 void OSXComputer::disable()
 {
+  deskflow::showDisplayDrag();
   showCursor();
 
   // FIXME -- stop watching jump zones, stop capturing input
@@ -829,6 +832,7 @@ bool OSXComputer::canLeave()
 
 void OSXComputer::leave()
 {
+  deskflow::showDisplayDrag();
   hideCursor();
 
   if (m_isPrimary) {
@@ -889,12 +893,25 @@ void OSXComputer::screensaver(bool activate)
 
 void OSXComputer::resetOptions()
 {
-  // no options
+  deskflow::showDisplayDrag();
 }
 
-void OSXComputer::setOptions(const OptionsList &)
+void OSXComputer::setOptions(const OptionsList &options)
 {
-  // no options
+  for (size_t i = 0; i + 1 < options.size(); i += 2) {
+    if (options[i] != kOptionDisplayDrag) {
+      continue;
+    }
+    const auto hint = options[i + 1];
+    const auto from = (hint >> 8) & 0xff;
+    const auto to = hint & 0xff;
+    const auto displays = getDisplays();
+    if (from && from <= displays.size() && to && to <= displays.size() && m_buttonState.test(kCGMouseButtonLeft)) {
+      deskflow::showDisplayDrag(displays[from - 1], displays[to - 1], hint & kDisplayDragRight);
+    } else {
+      deskflow::showDisplayDrag();
+    }
+  }
 }
 
 void OSXComputer::setSequenceNumber(uint32_t seqNum)

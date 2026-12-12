@@ -142,6 +142,7 @@ public:
   }
 
   bool canLeaveNow = true;
+  ButtonID heldButton = kButtonNone;
   std::vector<Point> warps;
 
   void *getEventTarget() const override
@@ -191,9 +192,10 @@ public:
   {
     return 1;
   }
-  bool isAnyMouseButtonDown(uint32_t &) const override
+  bool isAnyMouseButtonDown(uint32_t &id) const override
   {
-    return false;
+    id = heldButton;
+    return heldButton != kButtonNone;
   }
   void getCursorCenter(int32_t &x, int32_t &y) const override
   {
@@ -290,6 +292,8 @@ public:
   std::vector<DisplayRect> displays;
   Point cursor;
   std::vector<Point> enters;
+  std::vector<bool> leftButton;
+  std::vector<uint32_t> hints;
   std::vector<std::pair<KeyButton, bool>> keys;
 
   void physicalKey(KeyButton scan, bool down) override
@@ -348,11 +352,15 @@ public:
   void keyUp(KeyID, KeyModifierMask, KeyButton) override
   {
   }
-  void mouseDown(ButtonID) override
+  void mouseDown(ButtonID id) override
   {
+    if (id == kButtonLeft)
+      leftButton.push_back(true);
   }
-  void mouseUp(ButtonID) override
+  void mouseUp(ButtonID id) override
   {
+    if (id == kButtonLeft)
+      leftButton.push_back(false);
   }
   void mouseMove(int32_t x, int32_t y) override
   {
@@ -370,8 +378,11 @@ public:
   void resetOptions() override
   {
   }
-  void setOptions(const OptionsList &) override
+  void setOptions(const OptionsList &options) override
   {
+    if (options.size() == 2 && options.front() == kOptionDisplayDrag) {
+      hints.push_back(options.back());
+    }
   }
   void sendDragInfo(uint32_t, const char *, size_t) override
   {
@@ -476,6 +487,16 @@ struct Desk
     send(EventTypes::PrimaryComputerMotionOnSecondary, dx, dy);
   }
 
+  void button(bool down, ButtonID id = kButtonLeft)
+  {
+    windows->heldButton = down ? id : kButtonNone;
+    const auto type = down ? EventTypes::PrimaryComputerButtonDown : EventTypes::PrimaryComputerButtonUp;
+    const Event event(type, config.getInputFilter(), IPlatformComputer::ButtonInfo::alloc(id, 0));
+    const bool dispatched = events.dispatchEvent(event);
+    Event::deleteData(event);
+    QVERIFY(dispatched);
+  }
+
   void finishSwitchDelay()
   {
     QVERIFY(events.timerPending);
@@ -523,6 +544,132 @@ void SplitDisplaySwitchTests::initTestCase()
   QVERIFY(m_settingsDir.isValid());
   qputenv("XDG_CONFIG_HOME", m_settingsDir.path().toUtf8());
   qputenv("XDG_STATE_HOME", m_settingsDir.path().toUtf8());
+}
+
+void SplitDisplaySwitchTests::dragAcrossWindows_keepsButtonAndFocusOnMac()
+{
+  Desk desk(Layout::Split);
+  desk.moveOnWindows(0, 540);
+  desk.moveOnMac(-200, 0);
+  desk.button(true);
+  desk.moveOnMac(192, 0);
+  QVERIFY(desk.events.timerPending);
+  desk.moveOnMac(50, 10);
+  QVERIFY(kBuiltIn.contains(desk.mac->cursor.first, desk.mac->cursor.second));
+  QCOMPARE(desk.mac->hints, std::vector<uint32_t>{kDisplayDragRight | 0x0102u});
+  const auto y = desk.mac->cursor.second;
+  desk.finishSwitchDelay();
+  QVERIFY(kExternal.contains(desk.mac->cursor.first, desk.mac->cursor.second));
+  QCOMPARE(desk.mac->cursor.second, y);
+  QCOMPARE(desk.mac->leftButton, std::vector<bool>{true});
+  QCOMPARE(desk.mac->enters.size(), 1u);
+
+  // Return in the same drag, above the shorter display's top edge.
+  desk.moveOnMac(-1275, -1000);
+  QCOMPARE(desk.mac->hints, std::vector<uint32_t>({kDisplayDragRight | 0x0102u, 0, 0x0201u}));
+  desk.finishSwitchDelay();
+  QVERIFY(kBuiltIn.contains(desk.mac->cursor.first, desk.mac->cursor.second));
+  desk.button(false);
+  QCOMPARE(desk.mac->hints.back(), 0u);
+  QCOMPARE(desk.mac->leftButton, std::vector<bool>({true, false}));
+  QCOMPARE(desk.events.switches, Switches({kMac}));
+
+  desk.moveOnMac(1440, 0);
+  QCOMPARE(desk.events.switches, Switches({kMac, kWindows}));
+}
+
+void SplitDisplaySwitchTests::dragAwayOrRelease_cancelsTransfer()
+{
+  Desk desk(Layout::Split);
+  desk.moveOnWindows(1919, 540);
+  desk.moveOnMac(200, 0);
+  desk.button(true);
+  desk.moveOnMac(-230, 0);
+  QVERIFY(desk.events.timerPending);
+  desk.moveOnMac(60, 0);
+  QVERIFY(!desk.events.timerPending);
+  QCOMPARE(desk.mac->hints.back(), 0u);
+  desk.moveOnMac(-60, 0);
+  QVERIFY(desk.events.timerPending);
+  desk.button(false);
+  QVERIFY(!desk.events.timerPending);
+  QCOMPARE(desk.mac->hints.back(), 0u);
+  QCOMPARE(desk.events.switches, Switches({kMac}));
+  desk.moveOnMac(-1, 0);
+  QCOMPARE(desk.events.switches, Switches({kMac, kWindows}));
+}
+
+void SplitDisplaySwitchTests::dragWithMissingDisplay_doesNotTransfer()
+{
+  Desk desk(Layout::Split, {kBuiltIn});
+  desk.moveOnWindows(0, 540);
+  desk.button(true);
+  desk.moveOnMac(20, 0);
+  QVERIFY(!desk.events.timerPending);
+  QVERIFY(desk.mac->hints.empty());
+  desk.button(false);
+}
+
+void SplitDisplaySwitchTests::dragWhenLayoutChanges_cancelsTransfer()
+{
+  Desk desk(Layout::Split);
+  desk.moveOnWindows(0, 540);
+  desk.button(true);
+  desk.moveOnMac(10, 0);
+  QVERIFY(desk.events.timerPending);
+  desk.reload(Layout::Whole);
+  QVERIFY(!desk.events.timerPending);
+  desk.button(false);
+}
+
+void SplitDisplaySwitchTests::dragWhenDisplayUnplugged_cancelsTransfer()
+{
+  Desk desk(Layout::Split);
+  desk.moveOnWindows(0, 540);
+  desk.button(true);
+  desk.moveOnMac(20, 0);
+  QVERIFY(desk.events.timerPending);
+  desk.mac->displays = {kBuiltIn};
+  desk.macShapeChanged();
+  QVERIFY(!desk.events.timerPending);
+  QCOMPARE(desk.mac->hints.back(), 0u);
+  desk.button(false);
+}
+
+void SplitDisplaySwitchTests::dragWithLockOrRightButton_doesNotTransfer()
+{
+  Desk desk(Layout::Split);
+  desk.moveOnWindows(0, 540);
+  desk.button(true, kButtonRight);
+  desk.moveOnMac(20, 0);
+  QVERIFY(!desk.events.timerPending);
+  QVERIFY(desk.mac->hints.empty());
+  desk.button(false, kButtonRight);
+
+  desk.button(true);
+  desk.moveOnMac(20, 0);
+  QVERIFY(desk.events.timerPending);
+  Server::LockCursorToComputerInfo lock(Server::LockCursorToComputerInfo::kOn);
+  desk.events.dispatchEvent(Event(
+      EventTypes::ServerLockCursorToComputer, desk.config.getInputFilter(), static_cast<void *>(&lock),
+      Event::EventFlags::DontFreeData
+  ));
+  QVERIFY(!desk.events.timerPending);
+  desk.moveOnMac(20, 0);
+  QVERIFY(!desk.events.timerPending);
+  QCOMPARE(desk.mac->hints.back(), 0u);
+  desk.button(false);
+}
+
+void SplitDisplaySwitchTests::dragOutsideSplitLayout_doesNotTransfer()
+{
+  Desk desk(Layout::ExternalOnly);
+  desk.moveOnWindows(1919, 540);
+  desk.button(true);
+  desk.moveOnMac(-20, 0);
+  QVERIFY(!desk.events.timerPending);
+  QVERIFY(desk.mac->hints.empty());
+  desk.button(false);
 }
 
 void SplitDisplaySwitchTests::physicalKeys_followBothMacDisplays()
