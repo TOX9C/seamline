@@ -28,25 +28,27 @@ try {
     $null = New-Item -ItemType Directory -Path $work
     $log = "$work.log"
     $env:SEAMLINE_UPDATE_FILE = Join-Path $work 'update.msi'
-    $env:SEAMLINE_UPDATE_EXE = Join-Path $env:ProgramFiles 'Seamline\seamline.exe'
-    $env:SEAMLINE_UPDATE_PID = '2147483647' # The GUI has already exited.
+    $installed = Join-Path $env:ProgramFiles 'Seamline\seamline.exe'
+    if (!(Test-Path $installed)) { throw 'Missing executable after initial install.' }
+    $env:SEAMLINE_UPDATE_EXE = $null # No desktop for prompts or GUI relaunch.
+    $env:SEAMLINE_UPDATE_PID = $install.Id # Already exited.
     $package = Get-Item 'build/seamline-*.msi'
     $env:SEAMLINE_UPDATE_SHA256 = (Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256).Hash
     Copy-Item -LiteralPath $package.FullName -Destination $env:SEAMLINE_UPDATE_FILE
     $script = Get-Content -Raw -Encoding UTF8 'src/lib/gui/update/install-windows.ps1'
     $command = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
-    $helper = Start-Process powershell.exe -WorkingDirectory "$env:SystemRoot\System32" -PassThru `
-        -ArgumentList "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $command"
+    $helper = Start-Process powershell.exe -WorkingDirectory "$env:SystemRoot\System32" -PassThru -NoNewWindow `
+        -ArgumentList "-NoProfile -NonInteractive -EncodedCommand $command"
     if (!$helper.WaitForExit(120000)) {
         $helper.Kill()
-        throw 'Update timed out or displayed an error dialog.'
+        throw 'Update timed out.'
     }
     if ($helper.ExitCode -ne 0 -or (Test-Path $work) -or (Test-Path $log)) {
         throw "Update helper failed or left temporary files (exit $($helper.ExitCode))."
     }
 
     $expected = Get-ChildItem 'tmp/seamline-pkg' -Recurse -Filter 'seamline.exe'
-    if ((Get-FileHash $env:SEAMLINE_UPDATE_EXE).Hash -ne (Get-FileHash $expected.FullName).Hash) {
+    if ((Get-FileHash $installed).Hash -ne (Get-FileHash $expected.FullName).Hash) {
         throw 'Installed executable does not match the new build.'
     }
     Write-Host 'MSI upgrade and cleanup passed.'

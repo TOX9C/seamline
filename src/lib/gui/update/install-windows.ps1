@@ -25,13 +25,17 @@ try {
     }
 
     $target = Get-InstallDir
-    $arguments = '/i "{0}" /passive /norestart /L*v "{1}" INSTALL_ROOT="{2}"' -f $installer, $log, $target.TrimEnd('\')
+    # A headless upgrade has no GUI to relaunch or desktop for prompts.
+    $ui = if ($original) { '/passive' } else { '/qn' }
+    $arguments = '/i "{0}" {1} /norestart /L*v "{2}" INSTALL_ROOT="{3}"' -f $installer, $ui, $log, $target.TrimEnd('\')
 
     # Hash by path so the file handle is closed before Windows Installer opens the MSI.
     if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $env:SEAMLINE_UPDATE_SHA256) {
         throw 'The downloaded installer failed verification.'
     }
-    $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments -Verb RunAs -Wait -PassThru
+    $options = @{}
+    if ($original) { $options.Verb = 'RunAs' }
+    $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments @options -Wait -PassThru
     if ($result.ExitCode -eq 3010) {
         throw 'Windows needs to restart to finish installing Seamline.'
     }
@@ -42,8 +46,9 @@ try {
         throw "Windows Installer returned $($result.ExitCode)."
     }
     Remove-Item -LiteralPath $log -ErrorAction SilentlyContinue
-    Start-Process -FilePath (Join-Path (Get-InstallDir) 'seamline.exe')
+    if ($original) { Start-Process -FilePath (Join-Path (Get-InstallDir) 'seamline.exe') }
 } catch {
+    if (!$original) { throw }
     $message = $_.Exception.Message
     if (Test-Path -LiteralPath $log -PathType Leaf) {
         $message += "`n`nInstaller log: $log"
