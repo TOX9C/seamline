@@ -30,7 +30,7 @@ try {
     $env:SEAMLINE_UPDATE_FILE = Join-Path $work 'update.msi'
     $installed = Join-Path $env:ProgramFiles 'Seamline\seamline.exe'
     if (!(Test-Path $installed)) { throw 'Missing executable after initial install.' }
-    $env:SEAMLINE_UPDATE_EXE = $null # No desktop for prompts or GUI relaunch.
+    $env:SEAMLINE_UPDATE_EXE = $null # Report errors to CI and skip GUI relaunch.
     $env:SEAMLINE_UPDATE_PID = $install.Id # Already exited.
     $package = Get-Item 'build/seamline-*.msi'
     $env:SEAMLINE_UPDATE_SHA256 = (Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256).Hash

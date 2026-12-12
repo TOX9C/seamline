@@ -25,17 +25,23 @@ try {
     }
 
     $target = Get-InstallDir
-    # A headless upgrade has no GUI to relaunch or desktop for prompts.
-    $ui = if ($original) { '/passive' } else { '/qn' }
-    $arguments = '/i "{0}" {1} /norestart /L*v "{2}" INSTALL_ROOT="{3}"' -f $installer, $ui, $log, $target.TrimEnd('\')
+    $arguments = '/i "{0}" /passive /norestart /L*v "{1}" INSTALL_ROOT="{2}"' -f $installer, $log, $target.TrimEnd('\')
 
-    # Hash by path so the file handle is closed before Windows Installer opens the MSI.
-    if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $env:SEAMLINE_UPDATE_SHA256) {
+    # Get-FileHash may be unavailable when Windows PowerShell inherits another module path.
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    $stream = $null
+    try {
+        $stream = [IO.File]::OpenRead($installer)
+        $digest = [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '')
+    } finally {
+        # Windows Installer needs to reopen the MSI without our verification handle.
+        if ($stream) { $stream.Dispose() }
+        $sha256.Dispose()
+    }
+    if ($digest -ne $env:SEAMLINE_UPDATE_SHA256) {
         throw 'The downloaded installer failed verification.'
     }
-    $options = @{}
-    if ($original) { $options.Verb = 'RunAs' }
-    $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments @options -Wait -PassThru
+    $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments -Verb RunAs -Wait -PassThru
     if ($result.ExitCode -eq 3010) {
         throw 'Windows needs to restart to finish installing Seamline.'
     }
