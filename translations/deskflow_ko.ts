@@ -2356,7 +2356,11 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Volume</source>
+        <source>Mixer…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set the level of each app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2376,6 +2380,18 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Game Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This Mac</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2420,6 +2436,10 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Show or hide the log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2479,6 +2499,10 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Cross the screen edge to switch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Nothing is shared right now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2495,6 +2519,26 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard and mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not connected to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Selected microphone unavailable</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2508,10 +2552,6 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Also stays available on Mac</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Live on %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2575,15 +2615,7 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>To %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Waiting for connection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Streaming to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2699,7 +2731,19 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Share this input with %1 while keeping it available to Mac apps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play it on the other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Streaming</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

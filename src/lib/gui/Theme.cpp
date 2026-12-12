@@ -14,6 +14,7 @@
 
 #include <QApplication>
 #include <QEvent>
+#include <QFontDatabase>
 #include <QLabel>
 #include <QMainWindow>
 #include <QPalette>
@@ -46,21 +47,22 @@ struct Token
 };
 
 constexpr std::array kTokens{
-    Token{"@window", "#202124", "#f4f5f7"},  Token{"@card", "#2c2e32", "#ffffff"},
-    Token{"@line", "#41444a", "#dde1e8"},    Token{"@ink", "#f2f3f5", "#1c212a"},
-    Token{"@muted", "#adb3bf", "#596476"},   Token{"@accent", "#8ebaff", "#1559b9"},
-    Token{"@hover", "#373f4c", "#e6eefb"},   Token{"@disabled", "#858994", "#737f91"},
-    Token{"@control", "#7d8390", "#8a94a4"}, Token{"@field", "#5f6571", "#b4bdca"},
-    Token{"@primary", "#2265cc", "#2265cc"}, Token{"@pressed", "#1b55ae", "#1b55ae"},
+    Token{"@window", "#131615", "#eff2f0"},  Token{"@card", "#1d2120", "#ffffff"},
+    Token{"@line", "#303634", "#dbe1de"},    Token{"@ink", "#eff3f1", "#15201b"},
+    Token{"@muted", "#9ea9a4", "#55625c"},   Token{"@accent", "#74e0ba", "#0b6b4f"},
+    Token{"@hover", "#282e2c", "#e6efea"},   Token{"@disabled", "#7c8783", "#75827c"},
+    Token{"@control", "#56605c", "#8d9993"}, Token{"@field", "#454e4a", "#b5c0ba"},
+    Token{"@primary", "#12805f", "#12805f"}, Token{"@pressed", "#0e6a4e", "#0e6a4e"},
     Token{"@danger", "#ff9d94", "#b3261e"},  Token{"@warning", "#f0b65f", "#8a5300"},
-    Token{"@tint", "#323f54", "#eaf2ff"},    Token{"@mode", "dark", "light"},
+    Token{"@tint", "#282e2c", "#edf2ef"},    Token{"@seam", "#35d69b", "#1fb683"},
+    Token{"@thread", "#3f7df5", "#2f6be0"},  Token{"@mode", "dark", "light"},
 };
 
 constexpr auto kStyleSheet = R"(
 QMainWindow, QDialog, QDockWidget { background:@window; color:@ink; }
 QMainWindow::separator { background:@line; height:1px; }
 QLabel, QCheckBox, QRadioButton, QGroupBox { color:@ink; background:transparent; }
-QLabel#heading { font-size:21px; font-weight:600; }
+QLabel#heading { font-family:"Seamline Display"; font-size:22px; }
 QLabel[role="muted"] { color:@muted; }
 QLabel[role="warning"] { color:@warning; }
 QLabel[role="danger"] { color:@danger; }
@@ -199,9 +201,8 @@ public:
   static void blend(QWidget *window)
   {
 #if defined(Q_OS_MACOS)
-    // the content already names the window, so a second name above it is noise
-    const bool named = qobject_cast<QMainWindow *>(window) ? window->windowTitle() == kAppName
-                                                           : window->findChild<QLabel *>("heading") != nullptr;
+    // a heading already names the dialog, so a second name above it is noise
+    const bool named = !qobject_cast<QMainWindow *>(window) && window->findChild<QLabel *>("heading");
     blendTitleBar(window, color("@window"), named);
 #elif defined(Q_OS_WIN)
     // Windows 11 only; older versions refuse the attributes and keep the bar Qt gave them
@@ -284,6 +285,8 @@ void setUpOnce()
   done = true;
   static_cast<void>(isPlatformDark());
   initThemeResources();
+  if (QFontDatabase::addApplicationFont(QStringLiteral(":/theme/seamline-display.ttf")) < 0)
+    qWarning("could not load the display font, headings use the system font");
   // One base style everywhere, so a control looks and measures the same on each computer
   QApplication::setStyle(new BaseStyle);
   auto font = QApplication::font();

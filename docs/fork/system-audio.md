@@ -6,7 +6,7 @@ Seamline can play the Mac client’s system sound through the main computer’s 
 
 1. Install a build with audio support on both computers. Use macOS 14.2 or later on the sending Mac. Set one server address in **Connection**.
 2. On the main computer, enable **Play client audio**. This accepts sound from any approved client in the layout. Both **Encrypt the connection (TLS)** and **Only accept computers I have approved** must be on in advanced settings.
-3. On the Mac, enable **Send system audio** and allow system audio recording when macOS asks. Play a song or a video. The Mac shows **Streaming to** once the main computer accepts audio.
+3. On the Mac, enable **Send system audio** and allow system audio recording when macOS asks. Play a song or a video. The Mac shows **Streaming** once the main computer accepts audio.
 4. To stop, switch off either control. Changing either setting restarts the connection. **Pause** stops sharing and returns sound to the Mac’s selected output. Sound also returns when the connection closes or the receiver reports a playback failure. **Connect** restores sharing if both switches are still on.
 
 Both switches default to off. The Mac remembers the destination and resumes on reconnect, even when the pointer is on the main computer. Changing the host or switching roles in Connection clears permission to send. A list of fallback addresses cannot receive audio.
@@ -17,7 +17,7 @@ Both switches default to off. The Mac remembers the destination and resumes on r
 2. On Windows, install [VB-CABLE from VB-Audio](https://vb-audio.com/Cable/) separately and restart Windows as directed by the installer. Check that your regular speakers remain the default playback device. Leave the playback endpoint named **CABLE Input**. Seamline writes microphone audio only to that endpoint.
 3. Under **Settings → System → Sound → Input**, open **CABLE Output (VB-Audio Virtual Cable)**. You can rename this recording endpoint **Seamline Microphone**. Pick it as the input in your call or recording app. Leave **Listen to this device** off to avoid hearing yourself.
 4. In the Windows quick panel, enable **Receive microphone**. This accepts microphones from approved clients. On the Mac, choose the built-in, external or virtual input under **Share microphone**, switch sharing on and allow microphone access when macOS asks. Mac apps can keep using the same input.
-5. Check for **Live on** in both panels. Speak and check the input meters on both computers. Turn the system audio volume down to zero and confirm speech still reaches Windows. Pause sharing and verify that the Windows meter stops while the Mac input keeps working.
+5. Check for **Live** on the Mac and **Live on VB-CABLE** on the PC. Speak and check the input meters on both computers. Turn the system audio volume down to zero and confirm speech still reaches Windows. Pause sharing and verify that the Windows meter stops while the Mac input keeps working.
 
 Both microphone switches default to off. Enabling sharing remembers the device and destination and resumes on reconnect. With both computers updated, switching microphones or toggling either microphone switch keeps the pointer on the same screen and leaves keyboard and system audio sharing connected. Changing the destination or role clears permission to send. If a saved device is unplugged, select another input or plug it back in and toggle **Share microphone** off and on. Seamline never automatically substitutes a different microphone.
 
@@ -27,7 +27,7 @@ If the panel says **Waiting for receiver**, check the Windows switch and both bu
 
 - On the Mac, use **Volume** under **Send system audio** to adjust everything sent from that Mac.
 - On the main computer, use **Volume** under **Play client audio** to adjust all incoming streams together.
-- To hear a call over music, open **App mixer** on the sending Mac. Play sound in both apps, leave the call at 100% and turn down the music. **Reset all** returns every app to 100% and leaves both stream sliders alone.
+- To hear a call over music, open **Mixer…** on the sending Mac. Play sound in both apps, leave the call at 100% and turn down the music. **Reset all** returns every app to 100% and leaves both stream sliders alone.
 
 Changes take effect while connected and are saved on each computer. The controls range from 0% (silent) to 100% (original level). Each slider scales the signal it receives, so 50% on both computers gives 25% of the original signal. Leave one at 100% if you prefer to adjust only the other. These controls leave system volume unchanged.
 
@@ -35,7 +35,7 @@ The mixer groups audio by Mac app, including its helper processes. It cannot sep
 
 ## Troubleshooting
 
-- **App mixer unavailable** means macOS could not separate the selected apps. The stream volume still works. Seamline retries automatically. If the message persists, open **App mixer**, choose **Reset all** and try adjusting one playing app at a time.
+- **App mixer unavailable** means macOS could not separate the selected apps. The stream volume still works. Seamline retries automatically. If the message persists, open **Mixer…**, choose **Reset all** and try adjusting one playing app at a time.
 - **Waiting for playback** means the Mac has no playback offer. Check the switch on the main computer, its security settings and both app versions.
 - **Check audio permissions** means capture could not start. Check the system audio recording permission in macOS Privacy & Security, choose stereo at 44.1 or 48 kHz in Audio MIDI Setup and reconnect.
 - **Check the other output** means the receiver failed to open or write to its audio device, or stopped acknowledging audio for two seconds. Seamline releases the tap to restore local sound. Check its default output and reconnect. After switching audio hardware, reconnect to pick up the new format.

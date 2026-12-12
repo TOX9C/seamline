@@ -70,11 +70,9 @@ private Q_SLOTS:
     panel.refresh(config, Settings::CoreMode::Client, ProcessState::Started, ConnectionState::Connected, {}, {}, true);
     QVERIFY(clipboard->isHidden());
     QVERIFY(layout->isHidden());
-    auto *detail = panel.findChild<QLabel *>("detail");
-    QVERIFY(detail);
-    const QString fullAddress = QStringLiteral("Receiving from Office.local");
-    QCOMPARE(detail->toolTip(), fullAddress);
-    QCOMPARE(detail->text(), detail->fontMetrics().elidedText(fullAddress, Qt::ElideMiddle, 240));
+    auto *seam = panel.findChild<QWidget *>("seam");
+    QVERIFY(seam);
+    QCOMPARE(seam->accessibleName(), "Receiving from Office.local");
     panel.adjustSize();
     panel.refresh(
         config, Settings::CoreMode::Client, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
@@ -136,7 +134,7 @@ private Q_SLOTS:
     Settings::setValue(Settings::Client::AudioTarget, Settings::audioTarget());
     refresh(Mode::Client, "streaming");
     QVERIFY(send->isChecked());
-    QCOMPARE(send->accessibleDescription(), "Streaming to Office.local");
+    QCOMPARE(send->accessibleDescription(), "Streaming");
     QVERIFY(send->toolTip().contains("only on the main computer"));
     refresh(Mode::Client, "captureFailed");
     QCOMPARE(send->accessibleDescription(), "Check audio permissions");
@@ -254,6 +252,23 @@ private Q_SLOTS:
     Settings::setValue(Settings::Server::AudioVolume);
     Settings::setValue(Settings::Client::AudioVolume);
     Settings::setValue(Settings::Client::AudioTarget);
+  }
+
+  void contentHeight()
+  {
+    ServerConfig config;
+    QuickPanel panel;
+    panel.show();
+    const auto refresh = [&](Settings::CoreMode mode) {
+      panel.refresh(config, mode, ProcessState::Started, ConnectionState::Connected, {}, {}, true);
+      QCoreApplication::processEvents();
+      return panel.sizeHint().height();
+    };
+    const int few = refresh(Settings::CoreMode::None);
+    QSignalSpy changed(&panel, &QuickPanel::contentHeightChanged);
+    QVERIFY(refresh(Settings::CoreMode::Server) > few);
+    QVERIFY(changed.count() > 0);
+    QCOMPARE(refresh(Settings::CoreMode::None), few);
   }
 
   void appearance()

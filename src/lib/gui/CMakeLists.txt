@@ -116,6 +116,8 @@ add_library(${target} STATIC
   widgets/KeySequenceWidget.h
   widgets/LogDock.cpp
   widgets/LogDock.h
+  widgets/SeamView.cpp
+  widgets/SeamView.h
   widgets/Symbols.cpp
   widgets/Symbols.h
   widgets/QuickPanel.cpp

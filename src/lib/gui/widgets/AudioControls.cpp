@@ -134,15 +134,15 @@ void showMixer(QWidget *parent)
 AudioControls::AudioControls(QWidget *parent) : QWidget(parent)
 {
   auto *row = new QHBoxLayout(this);
-  row->setContentsMargins(12, 0, 12, 8);
+  // lines up with the text of the row above
+  row->setContentsMargins(46, 0, 14, 12);
   row->setSpacing(8);
-  auto *name = new QLabel(tr("Volume"));
-  name->setObjectName("rowValue");
-  row->addWidget(name);
   m_volume = addLevel(row, tr("Shared audio volume"), 100);
   m_volume->setObjectName("streamVolume");
   m_volume->setToolTip(tr("Adjust shared audio without changing the system volume."));
-  m_mixer = new QPushButton(tr("App mixer"));
+  m_mixer = new QPushButton(tr("Mixer…"));
+  m_mixer->setAccessibleName(tr("App mixer"));
+  m_mixer->setToolTip(tr("Set the level of each app"));
   m_mixer->setObjectName("appMixer");
   m_mixer->setFlat(true);
   row->addWidget(m_mixer);

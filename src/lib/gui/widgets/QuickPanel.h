@@ -25,6 +25,7 @@ namespace deskflow::gui {
 
 class AudioControls;
 class PanelRow;
+class SeamView;
 class QuickPanel : public QWidget
 {
   Q_OBJECT
@@ -53,16 +54,21 @@ Q_SIGNALS:
   void settingsRequested();
   void fingerprintRequested();
   void logsRequested();
+  void contentHeightChanged();
 
 protected:
+  bool event(QEvent *event) override;
   void showEvent(QShowEvent *event) override;
 
 private:
+  void refreshSeam(
+      Settings::CoreMode mode, bool configured, bool running, bool connected, bool locked, const QStringList &clients
+  );
   void refreshMicrophone();
   void refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState);
 
-  QLabel *m_logo;
-  QLabel *m_indicator;
+  SeamView *m_seam;
+  QWidget *m_sharing;
   QPushButton *m_settings;
   QLabel *m_status;
   QLabel *m_detail;
@@ -75,6 +81,8 @@ private:
   AudioControls *m_audioControls;
   PanelRow *m_microphone;
   QComboBox *m_input;
+  QWidget *m_inputRow;
+  int m_contentHeight = 0;
 #ifdef Q_OS_MACOS
   QList<audio::Microphone> m_devices;
 #endif

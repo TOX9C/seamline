@@ -60,6 +60,12 @@ QPainterPath outline(Symbol kind)
     line(12, 17, 12, 21);
     line(8, 21, 16, 21);
     break;
+  case Symbol::Keyboard:
+    path.addRoundedRect(QRectF(2, 5, 20, 14), 2.5, 2.5);
+    for (const qreal x : {6., 10., 14., 18.})
+      line(x, 9.5, x + .01, 9.5);
+    line(8, 14.5, 16, 14.5);
+    break;
   case Symbol::Microphone:
     path.addRoundedRect(QRectF(8.5, 2, 7, 12), 3.5, 3.5);
     path.moveTo(5, 10);
@@ -212,18 +218,6 @@ QPixmap symbolPixmap(Symbol kind, int size, const QString &token)
   auto pixmap = canvas(size);
   QPainter painter(&pixmap);
   paintSymbol(painter, kind, QRectF(0, 0, size, size), theme::color(token));
-  return pixmap;
-}
-
-QPixmap symbolTile(Symbol kind)
-{
-  auto pixmap = canvas(32);
-  QPainter painter(&pixmap);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
-  painter.setBrush(theme::color("@tint"));
-  painter.drawRoundedRect(QRectF(0, 0, 32, 32), 9, 9);
-  paintSymbol(painter, kind, QRectF(6, 6, 20, 20), theme::color("@accent"));
   return pixmap;
 }
 

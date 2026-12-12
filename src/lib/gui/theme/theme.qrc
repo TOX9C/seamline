@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception -->
   <file>check.svg</file>
   <file>down-dark.svg</file>
   <file>down-light.svg</file>
+  <file>seamline-display.ttf</file>
   <file>up-dark.svg</file>
   <file>up-light.svg</file>
  </qresource>

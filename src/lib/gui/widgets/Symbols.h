@@ -18,6 +18,7 @@ enum class Symbol
 {
   Game,
   Display,
+  Keyboard,
   Clipboard,
   Audio,
   Microphone,
@@ -42,8 +43,5 @@ void paintSymbol(QPainter &painter, Symbol kind, const QRectF &box, const QColor
 
 //! \p kind alone, \p size points square, in the colour of the theme token
 QPixmap symbolPixmap(Symbol kind, int size, const QString &token);
-
-//! \p kind on a tinted 32 point tile, as the rows of the main window show it
-QPixmap symbolTile(Symbol kind);
 
 } // namespace deskflow::gui

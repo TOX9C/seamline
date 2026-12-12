@@ -1236,6 +1236,15 @@ void MainWindow::setupPanel()
   connect(m_panel, &QuickPanel::settingsRequested, this, &MainWindow::openSettings);
   connect(m_panel, &QuickPanel::fingerprintRequested, this, &MainWindow::showMyFingerprint);
   connect(m_panel, &QuickPanel::logsRequested, m_logDock->toggleViewAction(), &QAction::trigger);
+  // the window follows its rows as they come and go, unless the log shares it
+  connect(
+      m_panel, &QuickPanel::contentHeightChanged, this,
+      [this] {
+        if (m_logDock->isHidden() || m_logDock->isFloating())
+          adjustSize();
+      },
+      Qt::QueuedConnection
+  );
   connect(m_panel, &QuickPanel::setupRequested, this, &MainWindow::openSetup);
   connect(m_panel, &QuickPanel::layoutRequested, this, &MainWindow::openLayout);
   connect(m_panel, &QuickPanel::gameRequested, this, &MainWindow::openGameLock);
