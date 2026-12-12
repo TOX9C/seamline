@@ -12,6 +12,7 @@
 
 #include <QWidget>
 
+class QDialog;
 class QLabel;
 class QPushButton;
 class ServerConfig;
@@ -31,7 +32,9 @@ public:
   void setUpdate(const update::Machine &state);
   void setFingerprintAvailable(bool available);
   static QPixmap screens(int count, int primary, int laptop, bool locked = false);
-  static QString dialogStyle();
+  static void styleDialog(QDialog *dialog);
+  static void applyAppearance();
+  void refreshAppearance();
 
 Q_SIGNALS:
   void toggleSharing();
@@ -45,7 +48,9 @@ Q_SIGNALS:
   void logsRequested();
 
 private:
-  QLabel *m_map;
+  QLabel *m_logo;
+  QLabel *m_indicator;
+  QPushButton *m_settings;
   QLabel *m_status;
   QLabel *m_detail;
   QPushButton *m_toggle;

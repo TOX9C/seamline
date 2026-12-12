@@ -7,15 +7,17 @@
 #include "gui/config/ServerConfig.h"
 #include "gui/widgets/QuickPanel.h"
 
+#include "gui/update/Updater.h"
+#include <QCoreApplication>
+
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFileInfo>
-#include <QGuiApplication>
 #include <QLabel>
 #include <QPushButton>
-#include <QScreen>
 #include <QScrollArea>
 #include <QVBoxLayout>
 
@@ -35,7 +37,7 @@ QVBoxLayout *prepare(QDialog &dialog, const QString &title)
 {
   dialog.setObjectName("quickDialog");
   dialog.setWindowTitle(title);
-  dialog.setStyleSheet(QuickPanel::dialogStyle());
+  QuickPanel::styleDialog(&dialog);
   auto *box = new QVBoxLayout(&dialog);
   box->setContentsMargins(24, 20, 24, 20);
   box->setSpacing(14);
@@ -126,33 +128,52 @@ LayoutResult chooseDisplayLayout(QWidget *parent, ServerConfig &config)
   return LayoutResult::Changed;
 }
 
-void showLocalDisplays(QWidget *parent)
+bool showPreferences(QWidget *parent)
 {
   QDialog dialog(parent);
-  auto *box = prepare(dialog, QCoreApplication::translate("QuickDialogs", "Local displays"));
-  auto displays = QGuiApplication::screens();
-  std::stable_sort(displays.begin(), displays.end(), [](auto *a, auto *b) {
-    return a->geometry().left() < b->geometry().left();
-  });
-  int n = 0;
-  for (auto *display : displays) {
-    const auto size = display->geometry().size();
-    box->addWidget(label(
-        QCoreApplication::translate("QuickDialogs", "Display %1   ·   %2   ·   %3 × %4")
-            .arg(++n)
-            .arg(display->name())
-            .arg(size.width())
-            .arg(size.height())
-    ));
+  auto *box = prepare(dialog, QCoreApplication::translate("QuickDialogs", "Preferences"));
+  auto *row = new QHBoxLayout;
+  row->addWidget(label(QCoreApplication::translate("QuickDialogs", "Appearance")));
+  auto *theme = new QComboBox;
+  theme->setAccessibleName(QCoreApplication::translate("QuickDialogs", "Appearance"));
+  theme->addItem(QCoreApplication::translate("QuickDialogs", "System"), "system");
+  theme->addItem(QCoreApplication::translate("QuickDialogs", "Light"), "light");
+  theme->addItem(QCoreApplication::translate("QuickDialogs", "Dark"), "dark");
+  theme->setCurrentIndex(std::max(0, theme->findData(Settings::value(Settings::Gui::Appearance))));
+  theme->setEnabled(Settings::isWritable());
+  row->addStretch();
+  row->addWidget(theme);
+  box->addLayout(row);
+  auto check = [box](const QString &key, const QString &text) {
+    auto *option = new QCheckBox(text);
+    option->setChecked(Settings::value(key).toBool());
+    option->setEnabled(Settings::isWritable());
+    box->addWidget(option);
+    return option;
+  };
+  auto *background =
+      check(Settings::Gui::Autohide, QCoreApplication::translate("QuickDialogs", "Start with the window hidden"));
+  auto *keep = check(
+      Settings::Gui::CloseToTray, QCoreApplication::translate("QuickDialogs", "Keep running when the window closes")
+  );
+  auto *updates =
+      check(Settings::Gui::AutoUpdateCheck, QCoreApplication::translate("QuickDialogs", "Check for updates on launch"));
+  updates->setVisible(update::Updater::supported());
+  auto *buttons = actions(dialog, true);
+  buttons->button(QDialogButtonBox::Save)->setEnabled(Settings::isWritable());
+  auto *advanced =
+      buttons->addButton(QCoreApplication::translate("QuickDialogs", "Advanced…"), QDialogButtonBox::ActionRole);
+  QObject::connect(advanced, &QPushButton::clicked, &dialog, [&] { dialog.done(2); });
+  int result = dialog.exec();
+  if (result == QDialog::Accepted && Settings::isWritable()) {
+    Settings::setValue(Settings::Gui::Appearance, theme->currentData());
+    Settings::setValue(Settings::Gui::Autohide, background->isChecked());
+    Settings::setValue(Settings::Gui::CloseToTray, keep->isChecked());
+    Settings::setValue(Settings::Gui::AutoUpdateCheck, updates->isChecked());
+    Settings::save(false);
+    QuickPanel::applyAppearance();
   }
-  box->addWidget(label(
-      QCoreApplication::translate(
-          "QuickDialogs", "To change which edge reaches each display, open Display layout on the computer sharing its "
-                          "keyboard and mouse."
-      )
-  ));
-  actions(dialog, false);
-  dialog.exec();
+  return result == 2;
 }
 
 bool editGameRules(QWidget *parent)
@@ -173,7 +194,7 @@ bool editGameRules(QWidget *parent)
   area->setFrameShape(QFrame::NoFrame);
   auto *content = new QWidget;
   content->setObjectName("rules");
-  content->setStyleSheet("#rules { background:#ffffff; }");
+
   auto *rows = new QVBoxLayout(content);
   rows->setAlignment(Qt::AlignTop);
   area->setWidget(content);

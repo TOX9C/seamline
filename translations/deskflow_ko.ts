@@ -567,7 +567,7 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Restart</source>
-        <translation>재시작</translation>
+        <translation type="vanished">재시작</translation>
     </message>
     <message>
         <source>Your current TLS key is smaller than the minimum allowed size, A new key 2048-bit key will be generated.</source>
@@ -626,14 +626,6 @@ Do you want to connect to the server?
         <translation type="unfinished">도움말 보기(&amp;H)</translation>
     </message>
     <message>
-        <source>Invalid Computer Name</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Computer name already exists</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No IP Detected</source>
         <translation>IP를 감지하지 못했습니다</translation>
     </message>
@@ -665,6 +657,10 @@ A bound IP is now invalid, you may need to restart the server.</source>
     </message>
     <message>
         <source>Hostname or IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -729,13 +725,37 @@ A bound IP is now invalid, you may need to restart the server.</source>
         <translation>Ctrl+Q</translation>
     </message>
     <message>
+        <source>No IP detected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggested IP: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings are read-only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a unique computer name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply and reconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The name you have chosen is invalid.
 
 Valid names:
 • Use letters and numbers
 • May also use _ or -
 • Are between 1 and 255 characters</source>
-        <translation>선택한 이름이 유효하지 않습니다.
+        <translation type="vanished">선택한 이름이 유효하지 않습니다.
 
 유효한 이름:
 • 영문자와 숫자 사용
@@ -807,26 +827,6 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Rename</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Share this computer’s keyboard and mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Use another computer’s keyboard and mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose a role above to get started.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Start sharing here. On your other computer, choose to receive input and enter the address above.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Advanced layout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -843,11 +843,31 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pause sharing before changing the name, role or address.</source>
+        <source>Share this keyboard and mouse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Done</source>
+        <source>Receive input from another computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how to use this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the other computer, choose Receive and enter this address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applying changes briefly interrupts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1060,15 +1080,39 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Local displays</source>
+        <source>Preferences</source>
+        <translation type="unfinished">환경설정</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Display %1   ·   %2   ·   %3 × %4</source>
+        <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>To change which edge reaches each display, open Display layout on the computer sharing its keyboard and mouse.</source>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start with the window hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep running when the window closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates on launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1651,10 +1695,6 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Preferences  ›</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Set up Seamline</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1703,15 +1743,7 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished">연결</translation>
     </message>
     <message>
-        <source>Display %1 · %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Choose which keyboard to use</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>From %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1723,7 +1755,11 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 local</source>
+        <source>Receiving from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing with %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

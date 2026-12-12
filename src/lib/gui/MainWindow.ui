@@ -14,17 +14,15 @@
    <item><widget class="QLabel" name="heading"><property name="text"><string>Connection setup</string></property></widget></item>
    <item><layout class="QHBoxLayout" name="identity">
     <item><widget class="QLabel" name="labelComputerName"><property name="text"><string>This computer</string></property></widget></item>
-    <item><widget class="QLabel" name="lblComputerName"><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
     <item><widget class="QLineEdit" name="lineEditName"><property name="placeholderText"><string>Computer name</string></property></widget></item>
-    <item><widget class="QPushButton" name="btnEditName"><property name="text"><string>Rename</string></property></widget></item>
    </layout></item>
-   <item><widget class="QRadioButton" name="rbModeServer"><property name="text"><string>Share this computer’s keyboard and mouse</string></property></widget></item>
-   <item><widget class="QRadioButton" name="rbModeClient"><property name="text"><string>Use another computer’s keyboard and mouse</string></property></widget></item>
-   <item><widget class="QLabel" name="lblNoMode"><property name="text"><string>Choose a role above to get started.</string></property></widget></item>
+   <item><widget class="QRadioButton" name="rbModeServer"><property name="text"><string>Share this keyboard and mouse</string></property></widget></item>
+   <item><widget class="QRadioButton" name="rbModeClient"><property name="text"><string>Receive input from another computer</string></property></widget></item>
+   <item><widget class="QLabel" name="lblNoMode"><property name="text"><string>Choose how to use this computer.</string></property></widget></item>
    <item><widget class="QLabel" name="lblIpAddresses"><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
    <item><widget class="QWidget" name="serverOptions">
     <layout class="QVBoxLayout" name="serverLayout">
-     <item><widget class="QLabel" name="serverTip"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Start sharing here. On your other computer, choose to receive input and enter the address above.</string></property></widget></item>
+     <item><widget class="QLabel" name="serverTip"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>On the other computer, choose Receive and enter this address.</string></property></widget></item>
      <item><layout class="QHBoxLayout" name="serverActions">
       <item><widget class="QPushButton" name="btnConfigureServer"><property name="text"><string>Advanced layout</string></property></widget></item>
       <item><widget class="QPushButton" name="btnSaveServerConfig"><property name="text"><string>Export layout</string></property></widget></item>
@@ -41,11 +39,10 @@
      <item><widget class="QPushButton" name="btnConfigureClient"><property name="text"><string>Mouse and keyboard options</string></property></widget></item>
     </layout>
    </widget></item>
-   <item><widget class="QLabel" name="pauseTip"><property name="text"><string>Pause sharing before changing the name, role or address.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="pauseTip"><property name="text"><string>Applying changes briefly interrupts the connection.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><layout class="QHBoxLayout" name="actions">
-    <item><widget class="QPushButton" name="btnDone"><property name="text"><string>Done</string></property></widget></item>
-    <item><widget class="QPushButton" name="btnRestartCore"><property name="text"><string>Restart</string></property></widget></item>
-    <item><widget class="QPushButton" name="btnToggleCore"/></item>
+    <item><widget class="QPushButton" name="btnCancel"><property name="text"><string>Cancel</string></property></widget></item>
+    <item><widget class="QPushButton" name="btnApply"><property name="default"><bool>true</bool></property><property name="text"><string>Apply</string></property></widget></item>
    </layout></item>
   </layout>
  </widget>

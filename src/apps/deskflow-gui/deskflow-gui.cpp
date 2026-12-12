@@ -16,6 +16,7 @@
 #include "gui/MainWindow.h"
 #include "gui/Messages.h"
 #include "gui/StyleUtils.h"
+#include "gui/widgets/QuickPanel.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -122,6 +123,7 @@ int main(int argc, char *argv[])
     QApplication::setStyle("fusion");
   }
 
+  QuickPanel::applyAppearance();
   // Sets the fallback icon path and fallback theme
   updateIconTheme();
 

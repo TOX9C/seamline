@@ -16,6 +16,6 @@ enum class LayoutResult
   Advanced
 };
 LayoutResult chooseDisplayLayout(QWidget *parent, ServerConfig &config);
-void showLocalDisplays(QWidget *parent);
+bool showPreferences(QWidget *parent);
 bool editGameRules(QWidget *parent);
 } // namespace deskflow::gui

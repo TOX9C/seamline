@@ -131,7 +131,7 @@ MainWindow::MainWindow()
 {
   m_setup = new QDialog(this);
   ui->setupUi(m_setup);
-  m_setup->setStyleSheet(QuickPanel::dialogStyle());
+
   m_panel = new QuickPanel(this);
   setCentralWidget(m_panel);
 
@@ -254,20 +254,11 @@ void MainWindow::setupControls()
   m_statusBar->hide();
   for (auto *button : m_setup->findChildren<QPushButton *>())
     button->setAutoDefault(false);
-  ui->btnToggleCore->setVisible(false);
+  ui->setupLayout->addStrut(376);
+  ui->btnApply->setDefault(true);
   ui->cbHostname->lineEdit()->setPlaceholderText(tr("Hostname or IP address"));
 
-  ui->serverOptions->setVisible(false);
-  ui->clientOptions->setVisible(false);
-
-  const auto coreMode = Settings::value(Settings::Core::CoreMode).value<Settings::CoreMode>();
-  ui->rbModeClient->setChecked(coreMode == Settings::CoreMode::Client);
-  ui->rbModeServer->setChecked(coreMode == Settings::CoreMode::Server);
-
   ui->lineEditName->setValidator(new QRegularExpressionValidator(m_nameRegEx, this));
-  ui->lineEditName->setVisible(false);
-  ui->lineEditName->installEventFilter(this);
-
   if (deskflow::platform::isMac()) {
     ui->rbModeServer->setAttribute(Qt::WA_MacShowFocusRect, false);
     ui->rbModeClient->setAttribute(Qt::WA_MacShowFocusRect, false);
@@ -327,30 +318,18 @@ void MainWindow::connectSlots()
   connect(&m_coreProcess, &CoreProcess::peerFingerprint, this, &MainWindow::handlePeerFingerprint);
   connect(&m_coreProcess, &CoreProcess::missingKeyboardLayouts, this, &MainWindow::handleMissingKeyboardLayouts);
 
-  connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStartCore, &QAction::trigger, Qt::UniqueConnection);
-
-  connect(ui->btnRestartCore, &QPushButton::clicked, this, &MainWindow::resetCore);
-
-  connect(ui->cbHostname->lineEdit(), &QLineEdit::returnPressed, ui->btnToggleCore, &QPushButton::click);
-  connect(ui->cbHostname, &QComboBox::editTextChanged, this, &MainWindow::remoteHostChanged);
-
+  connect(ui->cbHostname, &QComboBox::editTextChanged, this, &MainWindow::refreshSetup);
+  connect(ui->lineEditName, &QLineEdit::textChanged, this, &MainWindow::refreshSetup);
+  connect(ui->rbModeServer, &QRadioButton::toggled, this, &MainWindow::refreshSetup);
+  connect(ui->rbModeClient, &QRadioButton::toggled, this, &MainWindow::refreshSetup);
   connect(ui->btnSaveServerConfig, &QPushButton::clicked, this, &MainWindow::saveServerConfig);
   connect(ui->btnConfigureServer, &QPushButton::clicked, this, [this] { showConfigureServer(""); });
   connect(ui->btnConfigureClient, &QPushButton::clicked, this, [this] { showConfigureClient(); });
-  connect(ui->lblComputerName, &QLabel::linkActivated, this, &MainWindow::openSettings);
-
-  connect(ui->rbModeServer, &QRadioButton::toggled, this, &MainWindow::coreModeToggled);
-  connect(ui->rbModeClient, &QRadioButton::toggled, this, &MainWindow::coreModeToggled);
-
   connect(m_logDock->toggleViewAction(), &QAction::toggled, this, &MainWindow::toggleLogVisible);
 
   connect(m_statusBar, &StatusBar::requestShowMyFingerprints, this, &MainWindow::showMyFingerprint);
 
   connect(m_guiDupeChecker, &QLocalServer::newConnection, this, &MainWindow::showAndActivate);
-
-  connect(ui->btnEditName, &QPushButton::clicked, this, &MainWindow::showHostNameEditor);
-
-  connect(ui->lineEditName, &QLineEdit::editingFinished, this, &MainWindow::setHostName);
 
   connect(m_networkMonitor, &NetworkMonitor::ipAddressesChanged, this, &MainWindow::updateIpLabel);
 }
@@ -498,7 +477,12 @@ void MainWindow::openAboutDialog()
 
 void MainWindow::openSettings()
 {
+  const auto advanced = showPreferences(this);
+  m_panel->refreshAppearance();
+  if (!advanced)
+    return;
   auto dialog = SettingsDialog(this, m_serverConfig);
+  dialog.setWindowTitle(tr("Advanced preferences"));
 
   connect(&dialog, &SettingsDialog::requestRemoveAllSettings, this, &MainWindow::clearSettings, Qt::UniqueConnection);
   if (dialog.exec() == QDialog::Accepted) {
@@ -524,51 +508,10 @@ void MainWindow::showMyFingerprint()
   fingerprintDialog.exec();
 }
 
-void MainWindow::coreModeToggled(bool checked)
-{
-  // this method is called when rbClient or rbServer toggles
-  // with both being in the same group one must be turned on if the other is turned off
-  // only react to toggle on to avoid calling everything twice when the user switches modes
-  if (!checked)
-    return;
-
-  Settings::CoreMode mode = Settings::CoreMode::None;
-
-  if (ui->rbModeServer->isChecked())
-    mode = Settings::CoreMode::Server;
-  if (ui->rbModeClient->isChecked())
-    mode = Settings::CoreMode::Client;
-
-  qDebug() << QStringLiteral("change mode to: %1").arg(QVariant::fromValue(mode).toString());
-
-  if (m_coreProcess.isStarted() && m_coreProcess.mode() != mode)
-    m_coreProcess.stop();
-  m_coreProcess.setMode(mode);
-
-  Settings::setValue(Settings::Core::CoreMode, mode);
-  Settings::save();
-
-  updateModeControls();
-}
-
 void MainWindow::updateModeControls()
 {
-  const auto mode = m_coreProcess.mode();
-  const bool isServer = mode == Settings::CoreMode::Server;
-  const bool isClient = mode == Settings::CoreMode::Client;
-
-  ui->serverOptions->setVisible(isServer);
-  ui->clientOptions->setVisible(isClient);
-  ui->lblNoMode->setVisible(!isServer && !isClient);
+  const bool isServer = coreMode() == CoreMode::Server;
   toggleCanRunCore(canRunCore());
-
-  ui->lblIpAddresses->setVisible(
-      (isClient && !Settings::value(Settings::Core::Interface).toString().isEmpty()) || isServer
-  );
-
-  if (!ui->lblIpAddresses->isHidden())
-    updateNetworkInfo();
-
   if (isServer) {
     m_networkMonitor->startMonitoring();
   } else {
@@ -582,8 +525,6 @@ void MainWindow::updateModeControls()
 void MainWindow::updateModeControlLabels()
 {
   const bool isServer = m_coreProcess.mode() == CoreMode::Server;
-  const bool isStarted = m_coreProcess.isStarted();
-
   QString startText;
   QString stopText;
   QIcon startIcon;
@@ -605,14 +546,6 @@ void MainWindow::updateModeControlLabels()
   m_actionStartCore->setIcon(startIcon);
   m_actionStopCore->setText(stopText);
   m_actionStopCore->setIcon(stopIcon);
-
-  if (isStarted) {
-    ui->btnToggleCore->setText(stopText);
-    ui->btnToggleCore->setIcon(stopIcon);
-  } else {
-    ui->btnToggleCore->setText(startText);
-    ui->btnToggleCore->setIcon(startIcon);
-  }
 }
 
 void MainWindow::updateSecurityIcon(bool visible)
@@ -626,14 +559,8 @@ void MainWindow::updateSecurityIcon(bool visible)
 void MainWindow::updateNetworkInfo()
 {
   const auto mode = m_coreProcess.mode();
-  if (mode == CoreMode::None) {
-    return;
-  }
-
   if (mode == CoreMode::Server)
     updateIpLabel(NetworkMonitor::validAddresses());
-  else
-    updateIpLabel({Settings::value(Settings::Core::Interface).toString()});
 }
 
 void MainWindow::serverConnectionConfigureClient(const QString &clientName)
@@ -745,11 +672,8 @@ void MainWindow::applyConfig()
   }
 
   const auto host = Settings::value(Settings::Client::RemoteHost).toString();
-  QSignalBlocker hostnameBlocker(ui->cbHostname);
-  ui->cbHostname->clear();
-  ui->cbHostname->addItems(Settings::value(Settings::Client::RecentRemoteHosts).toStringList());
-  if (!host.isEmpty())
-    ui->cbHostname->setCurrentText(host);
+  m_coreProcess.setAddress(host);
+  m_coreProcess.setMode(Settings::value(Settings::Core::CoreMode).value<CoreMode>());
 
   updateFingerprintButton();
   setTrayIcon();
@@ -759,20 +683,7 @@ void MainWindow::applyConfig()
     m_serverStartSuggestedIP = ip;
   }
 
-  coreModeToggled(true);
-}
-
-void MainWindow::saveSettings() const
-{
-  if (ui->rbModeClient->isChecked()) {
-    Settings::setValue(Settings::Core::CoreMode, Settings::CoreMode::Client);
-  } else if (ui->rbModeServer->isChecked()) {
-    Settings::setValue(Settings::Core::CoreMode, Settings::CoreMode::Server);
-  }
-  if (!ui->cbHostname->currentText().isEmpty()) {
-    Settings::setValue(Settings::Client::RemoteHost, ui->cbHostname->currentText());
-  }
-  Settings::save();
+  updateModeControls();
 }
 
 void MainWindow::setTrayIcon()
@@ -1005,10 +916,8 @@ void MainWindow::updateStatus()
   const auto connection = m_coreProcess.connectionState();
   const auto process = m_coreProcess.processState();
   const bool isServer = (m_coreProcess.mode() == CoreMode::Server);
-  if (process == Stopped || process == Started) {
+  if (process == Stopped || process == Started)
     updateNetworkInfo();
-    ui->btnEditName->setVisible(process == Stopped);
-  }
   m_statusBar->setStatus(connection, process, isServer);
   refreshPanel();
 }
@@ -1036,23 +945,15 @@ void MainWindow::coreProcessStateChanged(ProcessState state)
   }
 
   if (state == Started || state == Starting || state == RetryPending) {
-    disconnect(ui->btnToggleCore, &QPushButton::clicked, m_actionStartCore, &QAction::trigger);
-    connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStopCore, &QAction::trigger, Qt::UniqueConnection);
-
-    ui->btnRestartCore->setEnabled(true);
     m_actionStartCore->setVisible(false);
     m_actionRestartCore->setVisible(true);
     m_actionStopCore->setEnabled(true);
 
     if (state == Starting) {
-      saveSettings();
+      Settings::save();
     }
 
   } else {
-    disconnect(ui->btnToggleCore, &QPushButton::clicked, m_actionStopCore, &QAction::trigger);
-    connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStartCore, &QAction::trigger, Qt::UniqueConnection);
-
-    ui->btnRestartCore->setEnabled(false);
     m_actionStartCore->setVisible(true);
     m_actionRestartCore->setVisible(false);
     m_actionStopCore->setEnabled(false);
@@ -1073,7 +974,7 @@ void MainWindow::coreConnectionStateChanged(ConnectionState state)
     secureSocket(false);
   } else {
     if (m_coreProcess.mode() == CoreMode::Client) {
-      if (const auto host = ui->cbHostname->currentText(); !host.isEmpty()) {
+      if (const auto host = Settings::value(Settings::Client::RemoteHost).toString(); !host.isEmpty()) {
         QStringList recentHosts = Settings::value(Settings::Client::RecentRemoteHosts).toStringList();
         if (recentHosts.isEmpty() || recentHosts.first() != host) {
           recentHosts.removeAll(host);
@@ -1082,10 +983,6 @@ void MainWindow::coreConnectionStateChanged(ConnectionState state)
             recentHosts.removeLast();
           }
           Settings::setValue(Settings::Client::RecentRemoteHosts, recentHosts);
-          QSignalBlocker hostnameBlocker(ui->cbHostname);
-          ui->cbHostname->clear();
-          ui->cbHostname->addItems(recentHosts);
-          ui->cbHostname->setCurrentText(host);
         }
       }
     }
@@ -1131,20 +1028,6 @@ void MainWindow::changeEvent(QEvent *e)
       updateUpdaterControls();
     }
   }
-}
-
-bool MainWindow::eventFilter(QObject *obj, QEvent *event)
-{
-  if (obj != ui->lineEditName || event->type() != QEvent::KeyPress)
-    return false;
-  if (const auto keyEvent = static_cast<QKeyEvent *>(event); keyEvent->key() != Qt::Key_Escape)
-    return false;
-  ui->lineEditName->hide();
-  ui->lblComputerName->show();
-  ui->btnEditName->show();
-  ui->lineEditName->setText(Settings::value(Settings::Core::ComputerName).toString());
-  toggleCanRunCore(canRunCore());
-  return true;
 }
 
 void MainWindow::updateText()
@@ -1213,9 +1096,6 @@ void MainWindow::secureSocket(bool secureSocket)
 
 void MainWindow::updateComputerName()
 {
-  const auto computerName = Settings::value(Settings::Core::ComputerName).toString();
-  ui->lblComputerName->setText(computerName);
-  ui->lineEditName->setText(computerName);
   m_serverConfig.updateServerName();
 }
 
@@ -1232,61 +1112,6 @@ void MainWindow::showAndActivate()
   m_actionMinimize->setVisible(true);
   if (!wasVisible)
     restoreWindow();
-}
-
-void MainWindow::showHostNameEditor()
-{
-  ui->lineEditName->show();
-  ui->lblComputerName->hide();
-  ui->btnEditName->hide();
-  toggleCanRunCore(false);
-  ui->lineEditName->setFocus();
-}
-
-void MainWindow::setHostName()
-{
-  ui->lineEditName->hide();
-  ui->lblComputerName->show();
-  ui->btnEditName->show();
-  toggleCanRunCore(canRunCore());
-
-  QString text = ui->lineEditName->text();
-  const auto computerName = Settings::value(Settings::Core::ComputerName).toString();
-
-  if (text == computerName)
-    return;
-
-  const bool isServer = ui->rbModeServer->isChecked();
-  bool existingComputer = false;
-  if (isServer)
-    existingComputer = serverConfig().computerExists(text);
-
-  if (!ui->lineEditName->hasAcceptableInput() || text.isEmpty() || existingComputer) {
-    blockSignals(true);
-    ui->lineEditName->setText(computerName);
-    blockSignals(false);
-
-    const auto title = tr("Invalid Computer Name");
-    QString body;
-    if (existingComputer) {
-      body = tr("Computer name already exists");
-    } else {
-      body =
-          tr("The name you have chosen is invalid.\n\n"
-             "Valid names:\n"
-             "• Use letters and numbers\n"
-             "• May also use _ or -\n"
-             "• Are between 1 and 255 characters");
-    }
-    QMessageBox::information(this, title, body);
-    return;
-  }
-
-  ui->lblComputerName->setText(ui->lineEditName->text());
-  Settings::setValue(Settings::Core::ComputerName, ui->lineEditName->text());
-  if (isServer)
-    serverConfig().updateServerName();
-  applyConfig();
 }
 
 QString MainWindow::trustedFingerprintDatabase() const
@@ -1326,30 +1151,15 @@ void MainWindow::daemonIpcClientConnectionFailed()
 void MainWindow::toggleCanRunCore(bool enableButtons)
 {
   const bool isStarted = m_coreProcess.isStarted();
-  ui->btnToggleCore->setEnabled(enableButtons);
-  ui->btnRestartCore->setEnabled(enableButtons && isStarted);
   m_actionStartCore->setEnabled(enableButtons);
   m_actionStopCore->setEnabled(enableButtons && isStarted);
-}
-
-void MainWindow::remoteHostChanged(const QString &newRemoteHost)
-{
-  m_coreProcess.setAddress(newRemoteHost);
-  toggleCanRunCore(!newRemoteHost.trimmed().isEmpty() && ui->rbModeClient->isChecked());
-  if (newRemoteHost.isEmpty()) {
-    Settings::setValue(Settings::Client::RemoteHost);
-  } else {
-    Settings::setValue(Settings::Client::RemoteHost, newRemoteHost);
-  }
-  refreshPanel();
 }
 
 void MainWindow::updateIpLabel(const QStringList &addresses)
 {
   const auto mode = m_coreProcess.mode();
-  if (mode == CoreMode::None) {
+  if (mode != CoreMode::Server)
     return;
-  }
 
   static const auto colorText = QStringLiteral(R"(<span style="color:%1;">%2</span>)");
   const bool serverStarted = m_coreProcess.isStarted();
@@ -1431,10 +1241,9 @@ void MainWindow::showHelpViewer() const
 
 bool MainWindow::canRunCore() const
 {
-  const auto mode = m_coreProcess.mode();
-  const bool isServer = mode == Settings::CoreMode::Server;
-  const bool isClient = mode == Settings::CoreMode::Client;
-  return ((isServer || isClient) && (isClient && !ui->cbHostname->currentText().trimmed().isEmpty()) || isServer);
+  return coreMode() == CoreMode::Server ||
+         (coreMode() == CoreMode::Client &&
+          !Settings::value(Settings::Client::RemoteHost).toString().trimmed().isEmpty());
 }
 
 void MainWindow::setupPanel()
@@ -1473,45 +1282,112 @@ void MainWindow::setupPanel()
     if (m_coreProcess.isStarted())
       resetCore();
   });
-  connect(ui->btnDone, &QPushButton::clicked, m_setup, &QDialog::accept);
-  connect(qApp, &QGuiApplication::screenAdded, this, &MainWindow::refreshPanel);
-  connect(qApp, &QGuiApplication::screenRemoved, this, &MainWindow::refreshPanel);
+  connect(ui->btnCancel, &QPushButton::clicked, m_setup, &QDialog::reject);
+  connect(ui->btnApply, &QPushButton::clicked, m_setup, &QDialog::accept);
   connect(Settings::instance(), &Settings::settingsWritableChanged, this, &MainWindow::refreshPanel);
 }
 
 void MainWindow::refreshPanel()
 {
   const auto state = m_coreProcess.processState();
-  const bool stopped = state == ProcessState::Stopped;
-  ui->rbModeClient->setEnabled(stopped);
-  ui->rbModeServer->setEnabled(stopped);
-  ui->cbHostname->setEnabled(stopped);
-  ui->pauseTip->setVisible(!stopped);
-  ui->btnToggleCore->setVisible(coreMode() != CoreMode::None);
-  ui->btnRestartCore->setVisible(!stopped);
-  ui->btnEditName->setVisible(stopped && ui->lineEditName->isHidden());
+  if (m_setup->isVisible())
+    refreshSetup();
   m_panel->refresh(
       m_serverConfig, coreMode(), state, m_coreProcess.connectionState(), m_clients, m_cursorLock, m_secureSocket
   );
 }
 
+void MainWindow::refreshSetup()
+{
+  const bool server = ui->rbModeServer->isChecked();
+  const bool client = ui->rbModeClient->isChecked();
+  const auto state = m_coreProcess.processState();
+  const auto name = ui->lineEditName->text();
+  const bool renamed = name != Settings::value(Settings::Core::ComputerName).toString();
+  const auto host = ui->cbHostname->currentText().trimmed();
+  const bool changed =
+      renamed || (server && coreMode() != CoreMode::Server) ||
+      (client && (coreMode() != CoreMode::Client || host != Settings::value(Settings::Client::RemoteHost).toString()));
+  const bool writable = Settings::isWritable();
+  const bool active = state != ProcessState::Stopped;
+  const bool busy = state == ProcessState::Starting || state == ProcessState::Stopping;
+  const bool invalidName =
+      renamed && (name.isEmpty() || !ui->lineEditName->hasAcceptableInput() || serverConfig().computerExists(name));
+
+  ui->serverOptions->setVisible(server);
+  ui->clientOptions->setVisible(client);
+  ui->lblNoMode->setVisible(!server && !client);
+  ui->lblIpAddresses->setVisible(server);
+  ui->rbModeServer->setEnabled(writable);
+  ui->rbModeClient->setEnabled(writable);
+  ui->cbHostname->setEnabled(writable);
+  ui->lineEditName->setReadOnly(!writable);
+  ui->btnConfigureServer->setVisible(coreMode() == CoreMode::Server && !changed);
+  ui->btnSaveServerConfig->setVisible(coreMode() == CoreMode::Server && !changed);
+  ui->btnConfigureClient->setVisible(coreMode() == CoreMode::Client && !changed);
+  if (server && coreMode() != CoreMode::Server) {
+    const auto bound = Settings::value(Settings::Core::Interface).toString();
+    const auto ip = bound.isEmpty() ? NetworkMonitor::validAddresses().value(0) : bound;
+    ui->lblIpAddresses->setText(ip.isEmpty() ? tr("No IP detected") : tr("Suggested IP: %1").arg(ip));
+    ui->lblIpAddresses->setToolTip({});
+  }
+  QString hint;
+  if (!writable)
+    hint = tr("Settings are read-only.");
+  else if (invalidName)
+    hint = tr("Enter a unique computer name.");
+  else if (active && changed)
+    hint = tr("Applying changes briefly interrupts the connection.");
+  ui->pauseTip->setText(hint);
+  ui->pauseTip->setVisible(!hint.isEmpty());
+  ui->btnApply->setEnabled(
+      writable && !busy && !invalidName && (server || (client && !host.isEmpty())) && (!active || changed)
+  );
+  ui->btnApply->setText(active ? tr("Apply and reconnect") : server ? tr("Start sharing") : tr("Connect"));
+}
+
 void MainWindow::openSetup()
 {
+  // The dialog is a draft. A reconnect or a cancelled edit must never
+  // overwrite the running role, address or computer name.
+  QuickPanel::styleDialog(m_setup);
+  ui->lineEditName->setText(Settings::value(Settings::Core::ComputerName).toString());
+  ui->cbHostname->clear();
+  ui->cbHostname->addItems(Settings::value(Settings::Client::RecentRemoteHosts).toStringList());
+  ui->cbHostname->setCurrentText(Settings::value(Settings::Client::RemoteHost).toString());
+  for (auto *button : {ui->rbModeServer, ui->rbModeClient}) {
+    button->setAutoExclusive(false);
+    button->setChecked(false);
+    button->setAutoExclusive(true);
+  }
+  ui->rbModeServer->setChecked(coreMode() == CoreMode::Server);
+  ui->rbModeClient->setChecked(coreMode() == CoreMode::Client);
   updateNetworkInfo();
-  refreshPanel();
-  m_setup->exec();
-  Settings::save(false);
-  refreshPanel();
+  refreshSetup();
+  if (m_setup->exec() != QDialog::Accepted || !ui->btnApply->isEnabled() || !Settings::isWritable())
+    return;
+  const auto mode = ui->rbModeServer->isChecked() ? CoreMode::Server : CoreMode::Client;
+  const bool restart = m_coreProcess.processState() != ProcessState::Stopped;
+  if (restart && mode == CoreMode::Server && coreMode() != CoreMode::Server) {
+    m_serverStartIPs = NetworkMonitor::validAddresses();
+    m_serverStartSuggestedIP = m_serverStartIPs.value(0);
+  }
+  Settings::setValue(Settings::Core::CoreMode, mode);
+  if (mode == CoreMode::Client)
+    Settings::setValue(Settings::Client::RemoteHost, ui->cbHostname->currentText().trimmed());
+  Settings::setValue(Settings::Core::ComputerName, ui->lineEditName->text());
+  Settings::save();
+  applyConfig();
+  if (restart)
+    resetCore();
+  else
+    startCore();
   if (m_logDock->isHidden())
     adjustSize();
 }
 
 void MainWindow::openLayout()
 {
-  if (coreMode() == CoreMode::Client) {
-    showLocalDisplays(this);
-    return;
-  }
   if (coreMode() != CoreMode::Server)
     return;
   m_serverConfigDialogVisible = true;

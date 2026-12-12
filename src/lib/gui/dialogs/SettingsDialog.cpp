@@ -16,6 +16,7 @@
 #include "gui/TlsUtility.h"
 #include "gui/core/NetworkMonitor.h"
 #include "gui/update/Updater.h"
+#include "gui/widgets/QuickPanel.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
 
 #include <QComboBox>
@@ -103,6 +104,7 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
   loadFromConfig();
   logLevelChanged();
 
+  QuickPanel::styleDialog(this);
   adjustSize();
   QApplication::processEvents();
   setFixedHeight(height());

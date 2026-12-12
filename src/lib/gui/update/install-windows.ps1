@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
 
 $ErrorActionPreference = 'Stop'
-$installer = $env:SEAMLINE_UPDATE_FILE
+# Windows Installer returns 1619 for Qt-style forward slashes, even when
+# PowerShell can open and hash the same file.
+$installer = [IO.Path]::GetFullPath($env:SEAMLINE_UPDATE_FILE)
 $work = Split-Path -LiteralPath $installer
 $original = $env:SEAMLINE_UPDATE_EXE
 $lock = $null
@@ -32,6 +34,9 @@ try {
     $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments -Verb RunAs -Wait -PassThru
     if ($result.ExitCode -eq 3010) {
         throw 'Windows needs to restart to finish installing Seamline.'
+    }
+    if ($result.ExitCode -eq 1619) {
+        throw 'Windows could not open the update. Download the Windows x64 MSI from the Seamline release and run it directly.'
     }
     if ($result.ExitCode -ne 0) {
         throw "Windows Installer returned $($result.ExitCode)."

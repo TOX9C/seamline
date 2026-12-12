@@ -15,6 +15,8 @@
 #import <UserNotifications/UNUserNotificationCenter.h>
 #import <objc/runtime.h>
 
+#include <QApplication>
+#include <QWidget>
 #import <QtGlobal>
 
 #pragma clang diagnostic push
@@ -154,4 +156,17 @@ void installQuitHandler(std::function<bool()> shouldQuit)
                                                                 Q_UNUSED(note)
                                                                 s_isSystemShuttingDown = YES;
                                                               }];
+}
+
+void blendTitleBar(QWidget *widget, bool dark)
+{
+  if (QApplication::platformName() != QStringLiteral("cocoa"))
+    return;
+  NSView *view = reinterpret_cast<NSView *>(widget->winId());
+  NSWindow *window = view.window;
+  window.titlebarAppearsTransparent = YES;
+  if (@available(macOS 11.0, *))
+    window.titlebarSeparatorStyle = NSTitlebarSeparatorStyleNone;
+  QColor color(dark ? "#202124" : "#f4f5f7");
+  window.backgroundColor = [NSColor colorWithSRGBRed:color.redF() green:color.greenF() blue:color.blueF() alpha:1];
 }

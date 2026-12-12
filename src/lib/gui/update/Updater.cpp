@@ -159,8 +159,8 @@ void Updater::install()
   Q_EMIT changed();
   auto env = QProcessEnvironment::systemEnvironment();
   env.insert("SEAMLINE_UPDATE_PID", QString::number(QCoreApplication::applicationPid()));
-  env.insert("SEAMLINE_UPDATE_FILE", m_file.fileName());
-  env.insert("SEAMLINE_UPDATE_EXE", QCoreApplication::applicationFilePath());
+  env.insert("SEAMLINE_UPDATE_FILE", QDir::toNativeSeparators(m_file.fileName()));
+  env.insert("SEAMLINE_UPDATE_EXE", QDir::toNativeSeparators(QCoreApplication::applicationFilePath()));
   env.insert("SEAMLINE_UPDATE_SHA256", QString::fromLatin1(m_state.release()->asset.sha256.toHex()));
   QProcess helper;
 #if defined(Q_OS_MACOS)

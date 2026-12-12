@@ -5,16 +5,21 @@
 
 #include "QuickPanel.h"
 #include "common/PlatformInfo.h"
+#include "gui/StyleUtils.h"
+#ifdef Q_OS_MACOS
+#include "gui/OSXHelpers.h"
+#endif
 #include "gui/config/ServerConfig.h"
 #include "gui/update/Updater.h"
 
+#include <QDialog>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
-#include <QScreen>
+
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -34,6 +39,28 @@ enum class Symbol
   Gear
 };
 
+bool darkMode()
+{
+  const auto choice = Settings::value(Settings::Gui::Appearance).toString();
+  if (choice == "light" || choice == "dark")
+    return choice == "dark";
+  const auto scheme = QGuiApplication::styleHints()->colorScheme();
+  return scheme == Qt::ColorScheme::Unknown ? isDarkMode() : scheme == Qt::ColorScheme::Dark;
+}
+
+QString themed(QString css)
+{
+  const bool dark = darkMode();
+  return css.replace("@window", dark ? "#202124" : "#f4f5f7")
+      .replace("@card", dark ? "#2c2e32" : "#ffffff")
+      .replace("@line", dark ? "#41444a" : "#dde1e8")
+      .replace("@ink", dark ? "#f2f3f5" : "#1c212a")
+      .replace("@muted", dark ? "#adb3bf" : "#596476")
+      .replace("@accent", dark ? "#8ebaff" : "#1559b9")
+      .replace("@hover", dark ? "#373f4c" : "#e6eefb")
+      .replace("@disabled", dark ? "#858994" : "#737f91");
+}
+
 QPixmap symbol(Symbol kind)
 {
   QPixmap pix(96, 96);
@@ -43,7 +70,7 @@ QPixmap symbol(Symbol kind)
   p.setRenderHint(QPainter::Antialiasing);
   if (kind != Symbol::Brand && kind != Symbol::Shield && kind != Symbol::Gear) {
     p.setPen(Qt::NoPen);
-    p.setBrush(QColor("#eaf2ff"));
+    p.setBrush(QColor(darkMode() ? "#323f54" : "#eaf2ff"));
     p.drawRoundedRect(QRectF(0, 0, 32, 32), 9, 9);
     p.translate(6, 6);
     p.scale(.84, .84);
@@ -51,14 +78,14 @@ QPixmap symbol(Symbol kind)
     p.scale(1.33, 1.33);
   }
   p.setPen(QPen(
-      QColor(kind == Symbol::Gear || kind == Symbol::Shield ? "#4f6182" : "#2467e6"), 1.8, Qt::SolidLine, Qt::RoundCap,
-      Qt::RoundJoin
+      QColor(themed(kind == Symbol::Gear || kind == Symbol::Shield ? "@muted" : "@accent")), 1.8, Qt::SolidLine,
+      Qt::RoundCap, Qt::RoundJoin
   ));
   p.setBrush(Qt::NoBrush);
   QPainterPath path;
   switch (kind) {
   case Symbol::Brand:
-    p.setPen(QPen(QColor("#2669e6"), 3.6, Qt::SolidLine, Qt::RoundCap));
+    p.setPen(QPen(QColor(themed("@accent")), 3.6, Qt::SolidLine, Qt::RoundCap));
     path.moveTo(3, 15);
     path.lineTo(13, 5);
     path.quadTo(17, 1, 20, 5);
@@ -142,7 +169,7 @@ QPixmap symbol(Symbol kind)
 class PanelRow final : public QPushButton
 {
 public:
-  PanelRow(Symbol icon, const QString &title, QWidget *parent) : QPushButton(parent)
+  PanelRow(Symbol icon, const QString &title, QWidget *parent) : QPushButton(parent), m_icon(icon)
   {
     setObjectName("panelRow");
     setAccessibleName(title);
@@ -153,9 +180,8 @@ public:
     auto *box = new QHBoxLayout(this);
     box->setContentsMargins(10, 5, 13, 5);
     box->setSpacing(10);
-    auto *image = new QLabel(this);
-    image->setPixmap(symbol(icon));
-    box->addWidget(image);
+    m_image = new QLabel(this);
+    box->addWidget(m_image);
     box->addWidget(new QLabel(title, this));
     box->addStretch();
     m_value = new QLabel(this);
@@ -187,6 +213,10 @@ public:
     for (auto *child : findChildren<QLabel *>())
       child->setAttribute(Qt::WA_TransparentForMouseEvents);
   }
+  void refreshIcon()
+  {
+    m_image->setPixmap(symbol(m_icon));
+  }
   QSize sizeHint() const override
   {
     return layout()->sizeHint().expandedTo(QSize(0, 53));
@@ -200,6 +230,8 @@ public:
   }
 
 private:
+  Symbol m_icon;
+  QLabel *m_image;
   QLabel *m_value;
 };
 
@@ -292,76 +324,112 @@ QPixmap QuickPanel::screens(int count, int primary, int laptop, bool locked)
   return pix;
 }
 
-QString QuickPanel::dialogStyle()
+void QuickPanel::applyAppearance()
 {
-  return QStringLiteral(R"(
- QDialog#quickDialog { background:#eff4ff; }
- QDialog#quickDialog QLabel, QDialog#quickDialog QRadioButton, QDialog#quickDialog QCheckBox { color:#192743;font-size:13px; }
- QDialog#quickDialog QLabel#heading { font-size:21px; font-weight:600; color:#14223b; }
- QPushButton { background:white; color:#2055b8; padding:8px 13px; border:1px solid #d7e2f6; border-radius:9px; font-weight:500; }
- QPushButton:hover, QPushButton:focus { background:#e0edff; border-color:#80abf5; }
- QPushButton:disabled { color:#8691ac;background:#eef2f8; }
- QPushButton#btnToggleCore:enabled, QPushButton:default:enabled { color:white; background:#2368dc; border-color:#2368dc; }
- QComboBox {color:#1b325a;background:white;border:1px solid #c8d7ef;border-radius:7px;padding:6px 9px; min-width:100px;}
- QComboBox QAbstractItemView {color:#1b325a;background:white; selection-background-color:#2871e9;selection-color:white;}
- QLineEdit { background:white; color:#18243e; border:1px solid #c8d7ef; border-radius:7px; padding:7px; }
- QComboBox QLineEdit { border:none;padding:0;color:#1b325a;background:white; }
- )");
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+  const auto choice = Settings::value(Settings::Gui::Appearance).toString();
+  QGuiApplication::styleHints()->setColorScheme(
+      choice == "dark"    ? Qt::ColorScheme::Dark
+      : choice == "light" ? Qt::ColorScheme::Light
+                          : Qt::ColorScheme::Unknown
+  );
+#endif
+}
+
+void QuickPanel::styleDialog(QDialog *dialog)
+{
+  dialog->setStyleSheet(themed(QStringLiteral(R"(
+ QDialog {background:@window;color:@ink;}
+ QLabel, QRadioButton, QCheckBox, QGroupBox { color:@ink;font-size:13px; }
+ QLabel#heading { font-size:21px; font-weight:600; }
+ QLabel#pauseTip, QLabel#serverTip {color:@muted;}
+ QDialog#quickDialog QRadioButton { spacing:9px;padding:7px 9px;background:@card;border-radius:8px;border:1px solid @line; }
+ QDialog#quickDialog QRadioButton:checked {background:@hover;border-color:@accent;}
+ QPushButton { background:@card; color:@accent; padding:7px 12px; border:1px solid @line; border-radius:8px; font-weight:500; }
+ QPushButton:hover, QPushButton:focus { background:@hover; border-color:@accent; }
+ QPushButton:disabled, QRadioButton:disabled, QCheckBox:disabled, QLabel:disabled { color:@disabled; }
+ QPushButton:default:enabled { color:white; background:#2265cc; border-color:#2265cc; }
+ QComboBox, QLineEdit, QPlainTextEdit, QSpinBox {color:@ink;background:@card;border:1px solid @line;border-radius:7px;padding:6px 9px;}
+ QComboBox {min-width:105px;}
+ QLineEdit:focus, QComboBox:focus {border-color:@accent;}
+ QComboBox QAbstractItemView {color:@ink;background:@card; selection-background-color:#2265cc;selection-color:white;}
+ QComboBox QLineEdit { border:none;padding:0; }
+ QWidget#rules, QTabWidget::pane {background:@card;border-radius:10px;}
+ QTabBar::tab {color:@muted;background:@window;padding:7px 10px;}
+ QTabBar::tab:selected {color:@accent;background:@card;border-radius:7px;}
+ )")));
+#ifdef Q_OS_MACOS
+  blendTitleBar(dialog, darkMode());
+#endif
+}
+
+void QuickPanel::refreshAppearance()
+{
+  setStyleSheet(themed(QStringLiteral(R"(
+   #quickPanel { background:@window; }
+   #quickPanel QLabel, #quickPanel QPushButton { color:@ink; font-size:14px; font-weight:500; background:transparent; border:0; }
+   #quickPanel QLabel#brand { font-size:16px;font-weight:600; }
+   #quickPanel QLabel#status { font-size:24px;font-weight:650; }
+   #quickPanel QLabel#detail { font-size:13px; color:@muted;font-weight:400; }
+   #quickPanel QWidget#card { background:@card;border-radius:13px; }
+   #quickPanel QPushButton { border-radius:9px; padding:5px; font-size:12px;color:@muted; }
+   #quickPanel QPushButton#panelRow, #quickPanel QPushButton#clipboard, #quickPanel QPushButton#displayLayout {padding:0;}
+   #quickPanel QPushButton#toggle { color:@accent; background:@card; font-weight:600; padding:8px 14px; font-size:13px; }
+   #quickPanel QPushButton:hover, #quickPanel QPushButton#toggle:hover {background:@hover;}
+   #quickPanel QPushButton:focus {border:1px solid @accent;}
+   #quickPanel QLabel#rowValue { color:@accent; font-size:12px; font-weight:500; }
+   #quickPanel QLabel#chevron {color:@muted; font-size:20px; font-weight:400;}
+   #quickPanel QPushButton:disabled {color:@disabled;}
+  )")));
+  m_logo->setPixmap(symbol(Symbol::Brand).scaled(72, 72, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+  m_settings->setIcon(QIcon(symbol(Symbol::Gear)));
+  m_security->setIcon(QIcon(symbol(Symbol::Shield)));
+  for (auto *row : {m_game, m_layout, m_clipboard, m_setup, m_update})
+    row->refreshIcon();
+#ifdef Q_OS_MACOS
+  blendTitleBar(window(), darkMode());
+#endif
 }
 
 QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
 {
   setObjectName("quickPanel");
   setAttribute(Qt::WA_StyledBackground);
-  setMinimumWidth(400);
-  setStyleSheet(QStringLiteral(R"(
-   #quickPanel { background:qlineargradient(x1:0,y1:0,x2:0.65,y2:1,stop:0 #f5f8ff,stop:0.44 #eeeffe,stop:1 #dceaff); }
-   #quickPanel QLabel, #quickPanel QPushButton { color:#18243c; font-size:14px; font-weight:500; background:transparent; border:0; }
-   #quickPanel QLabel#brand { font-size:18px;font-weight:650; }
-   #quickPanel QLabel#status { font-size:24px;font-weight:650; }
-   #quickPanel QLabel#detail { font-size:13px; color:#526582;font-weight:400; }
-   #quickPanel QWidget#card { background:rgba(255,255,255,221);border:1px solid rgba(107,128,175,28);border-radius:15px; }
-   #quickPanel QPushButton { border-radius:10px; padding:5px; font-size:12px;color:#465d80; }
-   #quickPanel QPushButton#panelRow, #quickPanel QPushButton#clipboard {padding:0;}
-   #quickPanel QPushButton#toggle { color:#1f5bc1; background:#ffffff; font-weight:600; padding:8px 14px; font-size:13px; }
-   #quickPanel QPushButton:hover, #quickPanel QPushButton#toggle:hover {background:#e2edff;}
-   #quickPanel QPushButton:focus {border:1px solid #649aff;}
-   #quickPanel QLabel#rowValue { color:#245fcf; font-size:12px; font-weight:500; }
-   #quickPanel QLabel#chevron {color:#3768c6; font-size:20px; font-weight:400;}
-   #quickPanel QPushButton:disabled {color:#7588a6;}
-  )"));
+  setMinimumWidth(380);
   auto *body = new QVBoxLayout(this);
   body->setContentsMargins(18, 14, 18, 12);
   body->setSpacing(10);
   auto *header = new QHBoxLayout;
-  auto *logo = new QLabel(this);
-  logo->setPixmap(symbol(Symbol::Brand).scaled(78, 78, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-  header->addWidget(logo);
+  m_logo = new QLabel(this);
+  header->addWidget(m_logo);
   auto *brand = new QLabel(QStringLiteral("Seamline"), this);
   brand->setObjectName("brand");
   header->addWidget(brand);
   header->addStretch();
-  auto *settings = new QPushButton(this);
-  settings->setIcon(QIcon(symbol(Symbol::Gear)));
-  settings->setIconSize({20, 20});
-  settings->setAccessibleName(tr("Preferences"));
-  settings->setToolTip(tr("Preferences"));
-  connect(settings, &QPushButton::clicked, this, &QuickPanel::settingsRequested);
-  header->addWidget(settings);
+  m_settings = new QPushButton(this);
+  m_settings->setIconSize({20, 20});
+  m_settings->setAccessibleName(tr("Preferences"));
+  m_settings->setToolTip(tr("Preferences"));
+  connect(m_settings, &QPushButton::clicked, this, &QuickPanel::settingsRequested);
+  header->addWidget(m_settings);
   body->addLayout(header);
-  m_map = new QLabel(this);
-  m_map->setAlignment(Qt::AlignCenter);
-  body->addWidget(m_map);
+  body->addSpacing(5);
   auto *summary = new QHBoxLayout;
   auto *labels = new QVBoxLayout;
-  labels->setSpacing(2);
+  labels->setSpacing(5);
   m_status = new QLabel(this);
   m_status->setObjectName("status");
   m_detail = new QLabel(this);
   m_detail->setObjectName("detail");
   m_detail->setTextFormat(Qt::PlainText);
   m_detail->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-  labels->addWidget(m_status);
+  auto *headline = new QHBoxLayout;
+  headline->setSpacing(8);
+  m_indicator = new QLabel(this);
+  m_indicator->setFixedSize(10, 10);
+  headline->addWidget(m_indicator);
+  headline->addWidget(m_status, 1);
+  labels->addLayout(headline);
   labels->addWidget(m_detail);
   summary->addLayout(labels, 1);
   m_toggle = new QPushButton(this);
@@ -382,6 +450,7 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   auto *rows = card();
   m_game = new PanelRow(Symbol::Game, tr("Game Lock"), this);
   m_layout = new PanelRow(Symbol::Display, tr("Display layout"), this);
+  m_layout->setObjectName("displayLayout");
   m_clipboard = new PanelRow(Symbol::Clipboard, tr("Share clipboard"), this);
   m_clipboard->setObjectName("clipboard");
   m_setup = new PanelRow(Symbol::Setup, tr("Connection setup"), this);
@@ -397,16 +466,17 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   updates->parentWidget()->setVisible(update::Updater::supported());
   connect(m_update, &QPushButton::clicked, this, &QuickPanel::updateRequested);
   auto *footer = new QHBoxLayout;
-  m_security = new QPushButton(QIcon(symbol(Symbol::Shield)), tr("Security"), this);
+  m_security = new QPushButton(tr("Security"), this);
   connect(m_security, &QPushButton::clicked, this, &QuickPanel::fingerprintRequested);
   footer->addWidget(m_security);
   footer->addStretch();
   auto *logs = new QPushButton(tr("Logs"), this);
   connect(logs, &QPushButton::clicked, this, &QuickPanel::logsRequested);
   footer->addWidget(logs);
-  auto *prefs = new QPushButton(tr("Preferences  ›"), this);
-  connect(prefs, &QPushButton::clicked, this, &QuickPanel::settingsRequested);
-  footer->addWidget(prefs);
+  refreshAppearance();
+  connect(
+      qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, &QuickPanel::refreshAppearance, Qt::QueuedConnection
+  );
   body->addLayout(footer);
   for (auto *button : findChildren<QPushButton *>())
     button->setCursor(Qt::PointingHandCursor);
@@ -445,54 +515,28 @@ void QuickPanel::refresh(
   m_status->setText(status);
   m_toggle->setEnabled(process != Stopping && process != Starting);
   m_toggle->setText(!configured ? tr("Set up") : running ? tr("Pause") : server ? tr("Start") : tr("Connect"));
-  int count = 0, primary = -1, laptop = -1;
-  QStringList names;
-  if (server && !external) {
-    for (const auto &pc : config.computers()) {
-      if (pc.isNull())
-        continue;
-      if (pc.isServer())
-        primary = count;
-      if (pc.display() == 1)
-        laptop = count;
-      names << pc.label().replace('\n', " · ");
-      ++count;
-    }
-  } else if (!server) {
-    auto monitors = QGuiApplication::screens();
-    std::sort(monitors.begin(), monitors.end(), [](auto *a, auto *b) { return a->geometry().x() < b->geometry().x(); });
-    for (auto *screen : monitors) {
-      if (screen == QGuiApplication::primaryScreen())
-        primary = count;
-      names << tr("Display %1 · %2").arg(++count).arg(screen->name());
-    }
-    if (deskflow::platform::isMac() && count > 1)
-      laptop = 0;
-  }
-  if (!count) {
-    count = 1;
-    primary = 0;
-  }
-  m_map->setPixmap(screens(count, primary, laptop, server && lock.locked));
-  m_map->setToolTip(names.join('\n'));
-  m_map->setAccessibleName(names.join(", "));
+  m_indicator->setStyleSheet(QStringLiteral("QLabel {border-radius:5px; background:%1;}")
+                                 .arg(
+                                     connected ? "#32bd83"
+                                     : running ? "#e3a44a"
+                                               : "#8993a1"
+                                 ));
   const auto host = Settings::value(Settings::Client::RemoteHost).toString();
   QString detail;
   if (!configured)
     detail = tr("Choose which keyboard to use");
   else if (client)
-    detail = tr("From %1").arg(host);
+    detail = tr("Receiving from %1").arg(host);
   else if (!clients.isEmpty())
-    detail = clients.join(", ");
+    detail = tr("Sharing with %1").arg(clients.join(", "));
   else
     detail = tr("Share this keyboard and mouse");
   m_detail->setText(m_detail->fontMetrics().elidedText(detail, Qt::ElideMiddle, 240));
   m_detail->setToolTip(detail);
-  m_layout->setValue(
-      external ? tr("External file")
-      : client ? tr("%1 local").arg(count)
-               : (count == 1 ? tr("1 display") : tr("%1 displays").arg(count))
-  );
+  if (server) {
+    const auto count = std::ranges::count_if(config.computers(), [](const auto &pc) { return !pc.isNull(); });
+    m_layout->setValue(external ? tr("External file") : count == 1 ? tr("1 display") : tr("%1 displays").arg(count));
+  }
   m_setup->setValue(server ? tr("Share") : client ? tr("Receive") : tr("Get started"));
   m_game->setVisible(server && deskflow::platform::isWindows());
   const auto reason = lock.reason.startsWith("game: ") ? lock.reason.mid(6) : lock.reason;
@@ -502,7 +546,7 @@ void QuickPanel::refresh(
   m_game->setToolTip(
       lock.locked ? tr("Cursor locked · %1").arg(reason) : tr("Keep the cursor here in full-screen apps")
   );
-  m_layout->setVisible(server || client);
+  m_layout->setVisible(server);
   m_clipboard->setVisible(server && !external);
   m_clipboard->setEnabled(Settings::isWritable());
   m_clipboard->setChecked(Settings::value(Settings::Server::EnableClipboard).toBool());

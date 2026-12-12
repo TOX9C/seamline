@@ -563,7 +563,7 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Restart</source>
-        <translation type="unfinished">Reanudar</translation>
+        <translation type="obsolete">Reanudar</translation>
     </message>
     <message>
         <source>&amp;Minimize to tray</source>
@@ -642,6 +642,10 @@ Do you want to connect to the server?
         <translation type="unfinished">No se pudo guardar la configuración del servidor en el archivo.</translation>
     </message>
     <message>
+        <source>Advanced preferences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Start</source>
         <translation type="unfinished">Comenzar</translation>
     </message>
@@ -666,11 +670,27 @@ Do you want to connect to the server?
         <translation>%1 Error de conexión</translation>
     </message>
     <message>
-        <source>Invalid Computer Name</source>
+        <source>No IP detected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Computer name already exists</source>
+        <source>Suggested IP: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings are read-only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter a unique computer name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply and reconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start sharing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -739,7 +759,7 @@ Valid names:
 • Use letters and numbers
 • May also use _ or -
 • Are between 1 and 255 characters</source>
-        <translation type="unfinished">El nombre que ha elegido no es válido.
+        <translation type="obsolete">El nombre que ha elegido no es válido.
 
 Nombres válidos:
 • Use letras y números
@@ -807,26 +827,6 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Rename</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Share this computer’s keyboard and mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Use another computer’s keyboard and mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose a role above to get started.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Start sharing here. On your other computer, choose to receive input and enter the address above.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Advanced layout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -843,11 +843,31 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pause sharing before changing the name, role or address.</source>
+        <source>Share this keyboard and mouse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Done</source>
+        <source>Receive input from another computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose how to use this computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the other computer, choose Receive and enter this address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applying changes briefly interrupts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1060,15 +1080,39 @@ Además, verifique que puede %1 el archivo de configuración del servidor: %2</t
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Local displays</source>
+        <source>Preferences</source>
+        <translation type="unfinished">Preferencias</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Display %1   ·   %2   ·   %3 × %4</source>
+        <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>To change which edge reaches each display, open Display layout on the computer sharing its keyboard and mouse.</source>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start with the window hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep running when the window closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates on launch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1652,10 +1696,6 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Preferences  ›</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Set up Seamline</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1704,15 +1744,7 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <translation type="unfinished">Conectar</translation>
     </message>
     <message>
-        <source>Display %1 · %2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Choose which keyboard to use</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>From %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1724,7 +1756,11 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 local</source>
+        <source>Receiving from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing with %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

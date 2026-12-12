@@ -82,7 +82,6 @@ public:
 
 protected:
   void changeEvent(QEvent *e) override;
-  bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
   /**
@@ -113,7 +112,6 @@ private:
   void updateSecurityIcon(bool visible);
   void updateNetworkInfo();
 
-  void coreModeToggled(bool checked);
   void updateModeControls();
   void updateModeControlLabels();
   std::unique_ptr<Ui::MainWindow> ui;
@@ -134,7 +132,6 @@ private:
   void setCursorLock(const deskflow::gui::CursorLockStatus &status);
   void updateFingerprintButton();
   void updateComputerName();
-  void saveSettings() const;
   void showConfigureServer(const QString &message);
   void showConfigureClient();
   void restoreWindow();
@@ -142,11 +139,8 @@ private:
   void showFirstConnectedMessage();
   void updateStatus();
   void showAndActivate();
-  void showHostNameEditor();
-  void setHostName();
   void daemonIpcClientConnectionFailed();
   void toggleCanRunCore(bool enableButtons);
-  void remoteHostChanged(const QString &newRemoteHost);
   void updateIpLabel(const QStringList &addresses);
   void updateTimeoutDelay(int newDelay);
   void setHelpFilePath();
@@ -197,6 +191,7 @@ private:
   QStringList m_clients;
   void refreshPanel();
   void openSetup();
+  void refreshSetup();
   void openLayout();
   void openGameLock();
   void setupPanel();

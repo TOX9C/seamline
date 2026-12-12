@@ -75,6 +75,7 @@ public:
   {
     inline static const auto Autohide = QStringLiteral("gui/autoHide");
     inline static const auto AutoStartCore = QStringLiteral("gui/startCoreWithGui");
+    inline static const auto Appearance = QStringLiteral("gui/appearance");
     inline static const auto AutoUpdateCheck = QStringLiteral("gui/enableUpdateCheck");
     inline static const auto CloseReminder = QStringLiteral("gui/closeReminder");
     inline static const auto CloseToTray = QStringLiteral("gui/closeToTray");
@@ -308,6 +309,7 @@ private:
     , Log::Level
     , Log::ToFile
     , Log::GuiDebug
+    , Gui::Appearance
     , Gui::Autohide
     , Gui::AutoStartCore
     , Gui::AutoUpdateCheck

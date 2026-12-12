@@ -57,10 +57,15 @@ private Q_SLOTS:
     auto *clipboard = panel.findChild<QPushButton *>("clipboard");
     QVERIFY(clipboard);
     QVERIFY(clipboard->isVisible());
+    auto *layout = panel.findChild<QPushButton *>("displayLayout");
+    QVERIFY(layout);
+    QVERIFY(layout->isVisible());
     clipboard->click();
     QCOMPARE(copySpy.count(), 1);
     panel.refresh(config, Settings::CoreMode::Client, ProcessState::Started, ConnectionState::Connected, {}, {}, true);
     QVERIFY(clipboard->isHidden());
+    QVERIFY(layout->isHidden());
+    QCOMPARE(panel.findChild<QLabel *>("detail")->text(), "Receiving from Office.local");
     panel.adjustSize();
     panel.refresh(
         config, Settings::CoreMode::Client, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
@@ -70,6 +75,39 @@ private Q_SLOTS:
         config, Settings::CoreMode::None, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
     );
     QCOMPARE(toggle->text(), "Set up");
+  }
+
+  void appearance()
+  {
+    const auto original = Settings::value(Settings::Gui::Appearance);
+    Settings::setValue(Settings::Gui::Appearance, "system");
+    auto choose = [](const QString &mode, bool save) {
+      QTimer::singleShot(0, [mode, save] {
+        auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        QVERIFY(dialog);
+        auto *choice = dialog->findChild<QComboBox *>();
+        const auto index = choice ? choice->findData(mode) : -1;
+        if (index < 0) {
+          dialog->reject();
+          QFAIL("Appearance option unavailable");
+        }
+        choice->setCurrentIndex(index);
+        dialog->done(save ? QDialog::Accepted : QDialog::Rejected);
+      });
+      QVERIFY(!showPreferences(nullptr));
+    };
+    choose("dark", false);
+    QCOMPARE(Settings::value(Settings::Gui::Appearance).toString(), "system");
+    choose("dark", true);
+    QCOMPARE(Settings::value(Settings::Gui::Appearance).toString(), "dark");
+    QuickPanel panel;
+    const auto dark = panel.styleSheet();
+    choose("light", true);
+    panel.refreshAppearance();
+    QVERIFY(panel.styleSheet() != dark);
+    QCOMPARE(Settings::value(Settings::Gui::Appearance).toString(), "light");
+    Settings::setValue(Settings::Gui::Appearance, original);
+    QuickPanel::applyAppearance();
   }
 
   void splitPreview()
