@@ -19,6 +19,10 @@ namespace deskflow::audio {
 constexpr uint32_t kMaxFrames = 480;
 constexpr uint32_t kFrameBytes = 4;
 constexpr unsigned kWindow = 6;
+// Packets in flight without an acknowledgement. Other traffic can delay the
+// acknowledgements well past the playback buffer while audio still arrives on
+// time, so allow 300 ms before treating the receiver as stalled.
+constexpr unsigned kSendWindow = 30;
 
 inline uint32_t sampleRate(uint32_t bytes)
 {

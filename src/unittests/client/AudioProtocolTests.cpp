@@ -17,6 +17,8 @@
 #include <QScopeGuard>
 #include <QTest>
 
+#include <cmath>
+#include <deque>
 #include <limits>
 
 using namespace deskflow::audio;
@@ -260,6 +262,114 @@ private Q_SLOTS:
     }
   }
 
+  // The two sound cards never run at exactly the same speed. Without
+  // correction the slower side eventually drops or runs out of audio.
+  void windowsPlaybackClockDrift_data()
+  {
+    QTest::addColumn<double>("ppm");
+    QTest::newRow("fast sender") << 200.0;
+    QTest::newRow("matched") << 0.0;
+    QTest::newRow("slow sender") << -200.0;
+  }
+
+  void windowsPlaybackClockDrift()
+  {
+    QFETCH(double, ppm);
+    WindowsPlaybackQueue queue;
+    std::deque<std::pair<unsigned, double>> device;
+    unsigned dropped = 0;
+    unsigned drained = 0;
+    unsigned corrected = 0;
+    bool playing = false;
+    // Ten minutes of packets, delivered in pairs as the Mac often does.
+    for (unsigned i = 0; i < 60000; ++i) {
+      if (i % 2 == 0 && playing) {
+        double elapsed = 960 / (1 + ppm / 1e6);
+        while (!device.empty() && elapsed >= device.front().second) {
+          elapsed -= device.front().second;
+          queue.complete(device.front().first);
+          device.pop_front();
+        }
+        if (!device.empty())
+          device.front().second -= elapsed;
+      }
+      const auto packet = queue.reserve();
+      if (!packet) {
+        ++dropped;
+        continue;
+      }
+      if (packet->pauseBeforeWrite) {
+        ++drained;
+        playing = false;
+      }
+      playing |= packet->startAfterWrite;
+      corrected += packet->adjustFrames != 0;
+      QVERIFY(std::abs(packet->adjustFrames) <= 1);
+      device.emplace_back(packet->index, 480 + packet->adjustFrames);
+    }
+    QCOMPARE(dropped, 0u);
+    QCOMPARE(drained, 1u); // Only the initial fill.
+    QVERIFY(device.size() >= 4 && device.size() <= 9);
+    if (ppm == 0)
+      QCOMPARE(corrected, 0u);
+  }
+
+  void adjustPacketLength()
+  {
+    for (const int frames : {441, 480}) {
+      for (const int adjust : {-1, 0, 1}) {
+        Packet packet;
+        packet.size = frames * kFrameBytes;
+        auto wave = [](double at) { return 20000 * std::sin(at * 0.13); };
+        std::array<int16_t, 2 * kMaxFrames> input{};
+        for (int i = 0; i < frames; ++i) {
+          input[2 * i] = static_cast<int16_t>(wave(i));
+          input[2 * i + 1] = i % 2 ? 32767 : -32768;
+        }
+        std::memcpy(packet.data.data(), input.data(), packet.size);
+        AdjustedPacket output{};
+        const auto size = adjustLength(packet, adjust, output);
+        QCOMPARE(size, (frames + adjust) * kFrameBytes);
+        std::array<int16_t, 2 * (kMaxFrames + 1)> samples{};
+        std::memcpy(samples.data(), output.data(), size);
+        const int last = frames + adjust - 1;
+        // Matching ends keep the joins with the neighbouring packets smooth.
+        QCOMPARE(samples[0], input[0]);
+        QCOMPARE(samples[1], input[1]);
+        QCOMPARE(samples[2 * last], input[2 * (frames - 1)]);
+        QCOMPARE(samples[2 * last + 1], input[2 * (frames - 1) + 1]);
+        for (int i = 0; i <= last; ++i)
+          QVERIFY(std::abs(samples[2 * i] - wave(i * (frames - 1.0) / last)) < 40);
+      }
+    }
+  }
+
+  void lateAcknowledgementsKeepAudio()
+  {
+    LoopbackStream stream;
+    HandlerEventQueue events;
+    Capture *input = nullptr;
+    Sender sender(undereferenceableClient(), &stream, &events, [&] {
+      auto source = std::make_unique<Capture>();
+      input = source.get();
+      return source;
+    });
+    sender.receive("CAOF");
+    std::array<float, 480> samples{};
+    auto tick = [&] {
+      input->buffer.push(samples.data(), samples.data(), 1, 480, 480);
+      events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer));
+      return stream.takeWritten().size();
+    };
+    // A busy link can hold acknowledgements for longer than the 60 ms buffer.
+    for (unsigned i = 0; i < kSendWindow; ++i)
+      QCOMPARE(tick(), 1924);
+    // A receiver that stops answering still cannot grow the socket queue.
+    QCOMPARE(tick(), 0);
+    sender.receive("CAAK");
+    QCOMPARE(tick(), 1924);
+  }
+
   void boundedCapture()
   {
     CaptureBuffer buffer;
@@ -379,7 +489,7 @@ private Q_SLOTS:
       QCOMPARE(quieter.mid(4), QByteArray::fromHex("001000e0").repeated(480));
       QCOMPARE(receiver.receive(quieter), "CAAK");
       QCOMPARE(received, QByteArray::fromHex("000800f0").repeated(480));
-      for (unsigned i = 3; i < kWindow; ++i)
+      for (unsigned i = 3; i < kSendWindow; ++i)
         QCOMPARE(produce().size(), 1924);
       QVERIFY(produce().isEmpty());
       sender.receive("CAAK");
@@ -485,10 +595,11 @@ private Q_SLOTS:
     sender.receive("CMOF");
     QCOMPARE(opened, QStringList({"built-in"}));
     const auto previous = active;
-    for (unsigned i = 0; i < kWindow; ++i)
+    for (unsigned i = 0; i < kSendWindow; ++i) {
       queue(previous, .5f);
-    QVERIFY(tick());
-    QCOMPARE(stream.takeWritten().size(), kWindow * 1924);
+      QVERIFY(tick());
+    }
+    QCOMPARE(stream.takeWritten().size(), kSendWindow * 1924);
     change("pc", "usb");
     QCOMPARE(opened, QStringList({"built-in", "usb"}));
     queue(previous, .5f);
@@ -503,7 +614,7 @@ private Q_SLOTS:
     change({}, "usb");
     QCOMPARE(stream.takeWritten(), "CMST");
     QVERIFY(!tick());
-    for (unsigned i = 0; i < kWindow; ++i)
+    for (unsigned i = 0; i < kSendWindow; ++i)
       sender.receive("CMAK");
     change("pc", "usb");
     QVERIFY(tick());

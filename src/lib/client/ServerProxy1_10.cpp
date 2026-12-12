@@ -124,7 +124,7 @@ void ServerProxy1_10::AudioSender::sendPackets()
   Packet packet;
   for (unsigned i = 0; i < kWindow && m_capture->buffer.pop(packet); ++i) {
     m_lastInput = now;
-    if (m_pending >= kWindow)
+    if (m_pending >= kSendWindow)
       continue;
     if (!m_microphone)
       m_volume.apply(packet, sendVolume.load(std::memory_order_relaxed));

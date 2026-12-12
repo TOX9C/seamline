@@ -39,8 +39,8 @@ public:
     m_packetSize = rate / 100 * kFrameBytes;
     for (unsigned i = 0; i < m_slots.size(); ++i) {
       auto &slot = m_slots[i];
-      slot.header.lpData = reinterpret_cast<LPSTR>(slot.packet.data.data());
-      slot.header.dwBufferLength = m_packetSize;
+      slot.header.lpData = reinterpret_cast<LPSTR>(slot.data.data());
+      slot.header.dwBufferLength = m_packetSize + kFrameBytes; // Room for one added frame.
       slot.header.dwUser = i;
       if (waveOutPrepareHeader(m_output, &slot.header, sizeof(WAVEHDR)) != MMSYSERR_NOERROR)
         return false;
@@ -58,7 +58,7 @@ public:
     if (submission->pauseBeforeWrite && waveOutPause(m_output) != MMSYSERR_NOERROR)
       return false;
     auto &slot = m_slots[submission->index];
-    slot.packet = packet;
+    slot.header.dwBufferLength = adjustLength(packet, submission->adjustFrames, slot.data);
     if (waveOutWrite(m_output, &slot.header, sizeof(WAVEHDR)) != MMSYSERR_NOERROR)
       return false;
     return !submission->startAfterWrite || waveOutRestart(m_output) == MMSYSERR_NOERROR;
@@ -67,7 +67,7 @@ public:
 private:
   struct Slot
   {
-    Packet packet{};
+    AdjustedPacket data{};
     WAVEHDR header{};
   };
 
