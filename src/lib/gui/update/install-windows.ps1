@@ -41,6 +41,15 @@ try {
     if ($digest -ne $env:SEAMLINE_UPDATE_SHA256) {
         throw 'The downloaded installer failed verification.'
     }
+
+    # QTemporaryDir gives only the current user access. Windows Installer
+    # reopens the MSI as LocalSystem, even when the client is elevated.
+    $icacls = "$env:SystemRoot\System32\icacls.exe"
+    & $icacls $work /grant '*S-1-5-18:(RX)' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not grant Windows Installer access to the update folder.' }
+    & $icacls $installer /grant '*S-1-5-18:(R)' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not grant Windows Installer read access to the update.' }
+
     $result = Start-Process -FilePath "$env:SystemRoot\System32\msiexec.exe" -ArgumentList $arguments -Verb RunAs -Wait -PassThru
     if ($result.ExitCode -eq 3010) {
         throw 'Windows needs to restart to finish installing Seamline.'

@@ -26,6 +26,11 @@ try {
     # Match Updater.cpp, including Windows PowerShell 5.1 and the encoded command.
     $work = Join-Path $env:RUNNER_TEMP 'Seamline update test'
     $null = New-Item -ItemType Directory -Path $work
+    # QTemporaryDir lets other users read attributes but not file data.
+    # Ordinary CI temp folders grant LocalSystem access and mask MSI error 110.
+    $ownerSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    & icacls.exe $work /inheritance:r /grant "*$($ownerSid):(OI)(CI)F" '*S-1-1-0:(OI)(CI)(RC,S,RA)' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create a private update directory.' }
     $log = "$work.log"
     $env:SEAMLINE_UPDATE_FILE = Join-Path $work 'update.msi'
     $installed = Join-Path $env:ProgramFiles 'Seamline\seamline.exe'
@@ -34,7 +39,12 @@ try {
     $env:SEAMLINE_UPDATE_PID = $install.Id # Already exited.
     $package = Get-Item 'build/seamline-*.msi'
     $env:SEAMLINE_UPDATE_SHA256 = (Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256).Hash
-    Copy-Item -LiteralPath $package.FullName -Destination $env:SEAMLINE_UPDATE_FILE
+    [IO.File]::WriteAllBytes($env:SEAMLINE_UPDATE_FILE, [IO.File]::ReadAllBytes($package.FullName))
+    $rules = (Get-Acl -LiteralPath $env:SEAMLINE_UPDATE_FILE).GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])
+    $readers = @($rules | Where-Object { $_.FileSystemRights -band [Security.AccessControl.FileSystemRights]::ReadData })
+    if ($readers.Count -ne 1 -or $readers[0].IdentityReference.Value -ne $ownerSid) {
+        throw 'The test MSI must start with only the downloading user granted access.'
+    }
     $script = Get-Content -Raw -Encoding UTF8 'src/lib/gui/update/install-windows.ps1'
     $command = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
     $helper = Start-Process powershell.exe -WorkingDirectory "$env:SystemRoot\System32" -PassThru -NoNewWindow `
