@@ -86,5 +86,6 @@ private:
   bool m_interfaceSetOnLoad = false;
   std::unique_ptr<Ui::SettingsDialog> ui;
   const ServerConfig &m_serverConfig;
+  const QString m_openedLanguage;
   SettingsDialogButtonBox *m_buttonBox = nullptr;
 };

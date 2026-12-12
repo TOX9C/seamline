@@ -158,15 +158,15 @@ void installQuitHandler(std::function<bool()> shouldQuit)
                                                               }];
 }
 
-void blendTitleBar(QWidget *widget, bool dark)
+void blendTitleBar(QWidget *widget, const QColor &color, bool hideTitle)
 {
   if (QApplication::platformName() != QStringLiteral("cocoa"))
     return;
   NSView *view = reinterpret_cast<NSView *>(widget->winId());
   NSWindow *window = view.window;
   window.titlebarAppearsTransparent = YES;
+  window.titleVisibility = hideTitle ? NSWindowTitleHidden : NSWindowTitleVisible;
   if (@available(macOS 11.0, *))
     window.titlebarSeparatorStyle = NSTitlebarSeparatorStyleNone;
-  QColor color(dark ? "#202124" : "#f4f5f7");
   window.backgroundColor = [NSColor colorWithSRGBRed:color.redF() green:color.greenF() blue:color.blueF() alpha:1];
 }

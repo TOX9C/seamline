@@ -31,7 +31,6 @@ ActionDialog::ActionDialog(QWidget *parent, const ServerConfig &config, Hotkey &
   connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &ActionDialog::accept);
   connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &ActionDialog::reject);
 
-  ui->keySequenceWidget->setText(m_action.keySequence().toString());
   ui->keySequenceWidget->setKeySequence(m_action.keySequence());
 
   ui->comboSwitchInDirection->setCurrentIndex(m_action.switchDirection());

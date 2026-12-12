@@ -6,10 +6,15 @@
 
 #include "SearchWidget.h"
 
+#include "Symbols.h"
+#include "gui/Theme.h"
+
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QPushButton>
+
+using namespace deskflow::gui;
 
 SearchWidget::SearchWidget(QWidget *parent)
     : QWidget{parent},
@@ -18,42 +23,30 @@ SearchWidget::SearchWidget(QWidget *parent)
       m_btnPrev{new QPushButton(this)},
       m_searchLine{new QLineEdit(this)}
 {
-  setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
-
-  const auto iconSize = QSize(fontMetrics().height() - 2, fontMetrics().height() - 2);
-  const auto maxBtnSize = QSize(fontMetrics().height() + 2, fontMetrics().height() + 2);
-
-  m_btnToggle->setFixedSize(maxBtnSize);
   m_btnToggle->setCheckable(true);
-  m_btnToggle->setChecked(false);
-  m_btnToggle->setFlat(true);
-  m_btnToggle->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::SystemSearch));
-  m_btnToggle->setIconSize(iconSize);
-
-  m_btnNext->setFixedSize(maxBtnSize);
-  m_btnNext->setFlat(true);
-  m_btnNext->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::GoDown));
-  m_btnNext->setIconSize(iconSize);
-
-  m_btnPrev->setFixedSize(maxBtnSize);
-  m_btnPrev->setFlat(true);
-  m_btnPrev->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::GoUp));
-  m_btnPrev->setIconSize(iconSize);
-
-  m_searchLine->setMaximumHeight(maxBtnSize.height());
+  refreshIcons();
+  for (auto *button : {m_btnToggle, m_btnNext, m_btnPrev}) {
+    button->setFixedSize(28, 28);
+    button->setFlat(true);
+    button->setIconSize(QSize(16, 16));
+    theme::setRole(button, QStringLiteral("icon"));
+  }
 
   connect(m_btnToggle, &QPushButton::toggled, this, &SearchWidget::toggleVisible);
   connect(m_btnNext, &QPushButton::clicked, this, &SearchWidget::next);
   connect(m_btnPrev, &QPushButton::clicked, this, &SearchWidget::previous);
-  connect(m_searchLine, &QLineEdit::editingFinished, this, &SearchWidget::next);
+  connect(m_searchLine, &QLineEdit::returnPressed, this, &SearchWidget::next);
 
   setText();
 
   auto mainLayout = new QHBoxLayout;
-  mainLayout->addWidget(m_btnToggle);
-  mainLayout->addWidget(m_searchLine);
-  mainLayout->addWidget(m_btnNext);
+  mainLayout->setContentsMargins(12, 0, 0, 0);
+  mainLayout->setSpacing(2);
+  mainLayout->addStretch();
+  mainLayout->addWidget(m_searchLine, 100);
   mainLayout->addWidget(m_btnPrev);
+  mainLayout->addWidget(m_btnNext);
+  mainLayout->addWidget(m_btnToggle);
 
   setLayout(mainLayout);
   toggleVisible();
@@ -65,6 +58,15 @@ void SearchWidget::changeEvent(QEvent *e)
   QWidget::changeEvent(e);
   if (e->type() == QEvent::LanguageChange)
     setText();
+  else if (e->type() == QEvent::PaletteChange)
+    refreshIcons();
+}
+
+void SearchWidget::refreshIcons()
+{
+  m_btnToggle->setIcon(QIcon(symbolPixmap(Symbol::Search, 16, "@muted")));
+  m_btnNext->setIcon(QIcon(symbolPixmap(Symbol::Down, 16, "@muted")));
+  m_btnPrev->setIcon(QIcon(symbolPixmap(Symbol::Up, 16, "@muted")));
 }
 
 void SearchWidget::toggleVisible(bool visible)
@@ -72,6 +74,8 @@ void SearchWidget::toggleVisible(bool visible)
   m_searchLine->setVisible(visible);
   m_btnNext->setVisible(visible);
   m_btnPrev->setVisible(visible);
+  if (visible)
+    m_searchLine->setFocus();
 }
 
 void SearchWidget::setText()
@@ -79,7 +83,7 @@ void SearchWidget::setText()
   m_btnToggle->setToolTip(tr("Search"));
   m_btnNext->setToolTip(tr("Find next"));
   m_btnPrev->setToolTip(tr("Find previous"));
-  m_searchLine->setPlaceholderText(tr("Find..."));
+  m_searchLine->setPlaceholderText(tr("Find in logs"));
 }
 
 void SearchWidget::next()

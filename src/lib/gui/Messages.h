@@ -19,6 +19,8 @@ void messageHandler(QtMsgType type, const QMessageLogContext &context, const QSt
 
 void raiseCriticalDialog();
 
+void showWarning(QWidget *parent, const QString &text, const QString &details);
+
 void showFirstServerStartMessage(QWidget *parent);
 
 void showFirstConnectedMessage(QWidget *parent);

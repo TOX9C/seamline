@@ -2,48 +2,94 @@
 <ui version="4.0">
  <class>MainWindow</class>
  <widget class="QDialog" name="quickDialog">
-  <property name="windowTitle"><string>Connection setup</string></property>
-  <property name="minimumSize"><size><width>420</width><height>0</height></size></property>
+  <property name="windowTitle"><string>Connection</string></property>
   <layout class="QVBoxLayout" name="setupLayout">
    <property name="spacing"><number>14</number></property>
    <property name="leftMargin"><number>22</number></property>
    <property name="rightMargin"><number>22</number></property>
-   <property name="topMargin"><number>20</number></property>
+   <property name="topMargin"><number>18</number></property>
    <property name="bottomMargin"><number>20</number></property>
    <property name="sizeConstraint"><enum>QLayout::SetFixedSize</enum></property>
-   <item><widget class="QLabel" name="heading"><property name="text"><string>Connection setup</string></property></widget></item>
-   <item><layout class="QHBoxLayout" name="identity">
-    <item><widget class="QLabel" name="labelComputerName"><property name="text"><string>This computer</string></property></widget></item>
-    <item><widget class="QLineEdit" name="lineEditName"><property name="placeholderText"><string>Computer name</string></property></widget></item>
+   <item><widget class="QLabel" name="heading"><property name="text"><string>Connection</string></property></widget></item>
+   <item><layout class="QVBoxLayout" name="roles">
+    <property name="spacing"><number>8</number></property>
+    <item><widget class="QRadioButton" name="rbModeServer"><property name="text"><string>Share this keyboard and mouse</string></property></widget></item>
+    <item><widget class="QRadioButton" name="rbModeClient"><property name="text"><string>Receive input from another computer</string></property></widget></item>
    </layout></item>
-   <item><widget class="QRadioButton" name="rbModeServer"><property name="text"><string>Share this keyboard and mouse</string></property></widget></item>
-   <item><widget class="QRadioButton" name="rbModeClient"><property name="text"><string>Receive input from another computer</string></property></widget></item>
-   <item><widget class="QLabel" name="lblNoMode"><property name="text"><string>Choose how to use this computer.</string></property></widget></item>
-   <item><widget class="QLabel" name="lblIpAddresses"><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+   <item><widget class="QLabel" name="lblNoMode">
+    <property name="role" stdset="0"><string notr="true">muted</string></property>
+    <property name="wordWrap"><bool>true</bool></property>
+    <property name="text"><string>Choose Share on the computer whose keyboard and mouse you want to use, and Receive on the others.</string></property>
+   </widget></item>
    <item><widget class="QWidget" name="serverOptions">
     <layout class="QVBoxLayout" name="serverLayout">
-     <item><widget class="QLabel" name="serverTip"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>On the other computer, choose Receive and enter this address.</string></property></widget></item>
-     <item><layout class="QHBoxLayout" name="serverActions">
-      <item><widget class="QPushButton" name="btnConfigureServer"><property name="text"><string>Advanced layout</string></property></widget></item>
-      <item><widget class="QPushButton" name="btnSaveServerConfig"><property name="text"><string>Export layout</string></property></widget></item>
+     <property name="spacing"><number>6</number></property>
+     <property name="leftMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <item><layout class="QHBoxLayout" name="addressLayout">
+      <property name="spacing"><number>8</number></property>
+      <item><widget class="QLabel" name="addressLabel">
+       <property name="minimumSize"><size><width>112</width><height>0</height></size></property>
+       <property name="text"><string>Address</string></property>
+      </widget></item>
+      <item><widget class="QLabel" name="lblIpAddresses">
+       <property name="role" stdset="0"><string notr="true">section</string></property>
+       <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Preferred"/></property>
+       <property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property>
+      </widget></item>
+      <item><widget class="QPushButton" name="btnCopyAddress"><property name="text"><string>Copy</string></property></widget></item>
      </layout></item>
+     <item><widget class="QLabel" name="serverTip">
+      <property name="role" stdset="0"><string notr="true">muted</string></property>
+      <property name="wordWrap"><bool>true</bool></property>
+      <property name="text"><string>On the other computer, choose Receive and enter this address.</string></property>
+     </widget></item>
     </layout>
    </widget></item>
    <item><widget class="QWidget" name="clientOptions">
-    <layout class="QVBoxLayout" name="clientLayout">
-     <item><widget class="QLabel" name="hostLabel"><property name="text"><string>Address of the computer sharing input</string></property></widget></item>
+    <layout class="QHBoxLayout" name="clientLayout">
+     <property name="spacing"><number>8</number></property>
+     <property name="leftMargin"><number>0</number></property>
+     <property name="rightMargin"><number>0</number></property>
+     <property name="topMargin"><number>0</number></property>
+     <property name="bottomMargin"><number>0</number></property>
+     <item><widget class="QLabel" name="hostLabel">
+      <property name="minimumSize"><size><width>112</width><height>0</height></size></property>
+      <property name="text"><string>Receive from</string></property>
+      <property name="buddy"><cstring>cbHostname</cstring></property>
+     </widget></item>
      <item><widget class="QComboBox" name="cbHostname">
+      <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property>
       <property name="editable"><bool>true</bool></property>
       <property name="insertPolicy"><enum>QComboBox::NoInsert</enum></property>
      </widget></item>
-     <item><widget class="QPushButton" name="btnConfigureClient"><property name="text"><string>Mouse and keyboard options</string></property></widget></item>
     </layout>
    </widget></item>
-   <item><widget class="QLabel" name="pauseTip"><property name="text"><string>Applying changes briefly interrupts the connection.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-   <item><layout class="QHBoxLayout" name="actions">
-    <item><widget class="QPushButton" name="btnCancel"><property name="text"><string>Cancel</string></property></widget></item>
-    <item><widget class="QPushButton" name="btnApply"><property name="default"><bool>true</bool></property><property name="text"><string>Apply</string></property></widget></item>
+   <item><layout class="QHBoxLayout" name="identity">
+    <property name="spacing"><number>8</number></property>
+    <item><widget class="QLabel" name="labelComputerName">
+     <property name="minimumSize"><size><width>112</width><height>0</height></size></property>
+     <property name="text"><string>This computer</string></property>
+     <property name="buddy"><cstring>lineEditName</cstring></property>
+    </widget></item>
+    <item><widget class="QLineEdit" name="lineEditName"><property name="placeholderText"><string>Computer name</string></property></widget></item>
    </layout></item>
+   <item><layout class="QHBoxLayout" name="moreActions">
+    <property name="spacing"><number>18</number></property>
+    <item><widget class="QPushButton" name="btnConfigureServer"><property name="flat"><bool>true</bool></property><property name="role" stdset="0"><string notr="true">link</string></property><property name="text"><string>Advanced layout…</string></property></widget></item>
+    <item><widget class="QPushButton" name="btnSaveServerConfig"><property name="flat"><bool>true</bool></property><property name="role" stdset="0"><string notr="true">link</string></property><property name="text"><string>Export layout…</string></property></widget></item>
+    <item><widget class="QPushButton" name="btnConfigureClient"><property name="flat"><bool>true</bool></property><property name="role" stdset="0"><string notr="true">link</string></property><property name="text"><string>Scrolling and reconnecting…</string></property></widget></item>
+    <item><spacer name="moreSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+   </layout></item>
+   <item><widget class="QLabel" name="pauseTip">
+    <property name="role" stdset="0"><string notr="true">muted</string></property>
+    <property name="text"><string>Applying changes briefly interrupts the connection.</string></property>
+    <property name="wordWrap"><bool>true</bool></property>
+   </widget></item>
+   <item><widget class="QPushButton" name="btnCancel"><property name="text"><string>Cancel</string></property></widget></item>
+   <item><widget class="QPushButton" name="btnApply"><property name="text"><string>Apply</string></property></widget></item>
   </layout>
  </widget>
  <resources/>

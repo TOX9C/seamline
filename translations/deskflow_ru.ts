@@ -13,7 +13,7 @@
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Ubuntu&apos;; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#508ed8;&quot;&gt;License: GNU GPL Version 2&lt;/a&gt;&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+        <translation type="vanished">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Ubuntu&apos;; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
@@ -21,11 +21,11 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Version: </source>
-        <translation>Версия: </translation>
+        <translation type="vanished">Версия: </translation>
     </message>
     <message>
         <source>Copy version info</source>
-        <translation>Скопировать сведения о версии</translation>
+        <translation type="vanished">Скопировать сведения о версии</translation>
     </message>
     <message>
         <source>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -41,18 +41,43 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Icons from &lt;a href=&quot;https://develop.kde.org/frameworks/breeze-icons/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#007af4;&quot;&gt;KDE Breeze&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Иконки &lt;a href=&quot;https://develop.kde.org/frameworks/breeze-icons/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#007af4;&quot;&gt;KDE Breeze&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Иконки &lt;a href=&quot;https://develop.kde.org/frameworks/breeze-icons/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#007af4;&quot;&gt;KDE Breeze&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Important Developers</source>
-        <translation>Ключевые разработчики</translation>
+        <translation type="vanished">Ключевые разработчики</translation>
     </message>
     <message>
         <source>&amp;Close</source>
-        <translation>&amp;Закрыть</translation>
+        <translation type="vanished">&amp;Закрыть</translation>
     </message>
     <message>
         <source>About Seamline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Based on %1, with icons from %2. Free software under the %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GNU GPL version 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built on the work of %1 and many others.</source>
+        <extracomment>%1 is a list of names</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -60,7 +85,7 @@ p, li { white-space: pre-wrap; }
     <name>ActionDialog</name>
     <message>
         <source>Configure Action</source>
-        <translation>Настроить действие</translation>
+        <translation type="vanished">Настроить действие</translation>
     </message>
     <message>
         <source>When the hotkey is pressed</source>
@@ -72,15 +97,15 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Press key(s)</source>
-        <translation>Нажать клавишу(и)</translation>
+        <translation type="vanished">Нажать клавишу(и)</translation>
     </message>
     <message>
         <source>Release key(s)</source>
-        <translation>Отпустить клавишу(и)</translation>
+        <translation type="vanished">Отпустить клавишу(и)</translation>
     </message>
     <message>
         <source>Press and release key(s)</source>
-        <translation>Нажать и отпустить клавишу(и)</translation>
+        <translation type="vanished">Нажать и отпустить клавишу(и)</translation>
     </message>
     <message>
         <source>Switch to a computer</source>
@@ -96,11 +121,11 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Modify the cursor lock</source>
-        <translation>Изменить блокировку курсора</translation>
+        <translation type="vanished">Изменить блокировку курсора</translation>
     </message>
     <message>
         <source>Restart the server</source>
-        <translation>Перезапустить сервер</translation>
+        <translation type="vanished">Перезапустить сервер</translation>
     </message>
     <message>
         <source>Switch to the computer on the left</source>
@@ -120,66 +145,146 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Toggle the cursor lock</source>
-        <translation>Переключить блокировку курсора</translation>
+        <translation type="vanished">Переключить блокировку курсора</translation>
     </message>
     <message>
         <source>Enable the cursor lock</source>
-        <translation>Включить блокировку курсора</translation>
+        <translation type="vanished">Включить блокировку курсора</translation>
     </message>
     <message>
         <source>Disable the cursor lock</source>
-        <translation>Выключить блокировку курсора</translation>
+        <translation type="vanished">Выключить блокировку курсора</translation>
     </message>
     <message>
         <source>Computers to receive this event</source>
-        <translation>Компьютеры, получающие это событие</translation>
+        <translation type="vanished">Компьютеры, получающие это событие</translation>
     </message>
     <message>
         <source>Switch to %1</source>
         <translation>Переключиться на %1</translation>
+    </message>
+    <message>
+        <source>Hotkey action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Release keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press and release keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the cursor lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the cursor lock on or off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock the cursor here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlock the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send the keys to</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ClientConfigDialog</name>
     <message>
         <source>Client Configuration</source>
-        <translation type="unfinished">Конфигурация клиента</translation>
+        <translation type="obsolete">Конфигурация клиента</translation>
     </message>
     <message>
         <source>Use server&apos;s keyboard language on this computer</source>
-        <translation type="unfinished">Использовать язык клавиатуры сервера на этом компьютере</translation>
+        <translation type="obsolete">Использовать язык клавиатуры сервера на этом компьютере</translation>
     </message>
     <message>
         <source>Scroll Modifiers</source>
-        <translation type="unfinished">Модификаторы прокрутки</translation>
+        <translation type="obsolete">Модификаторы прокрутки</translation>
     </message>
     <message>
         <source>Invert</source>
-        <translation type="unfinished">Инвертировать</translation>
+        <translation type="obsolete">Инвертировать</translation>
     </message>
     <message>
         <source>Horizontal Scroll</source>
-        <translation type="unfinished">Горизонтальная прокрутка</translation>
+        <translation type="obsolete">Горизонтальная прокрутка</translation>
     </message>
     <message>
         <source>Vertical Scroll</source>
-        <translation type="unfinished">Вертикальная прокрутка</translation>
+        <translation type="obsolete">Вертикальная прокрутка</translation>
     </message>
     <message>
         <source>Scale</source>
-        <translation type="unfinished">Шкала</translation>
+        <translation type="obsolete">Шкала</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Allow the client to slow the rate it attempts to reconnect to the server when connections attempts are failing. The delay between connection attempts will  start at 1 second intervals and can be a maxium of 5 minutes between connection attempts.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Позволить клиенту замедлять частоту попыток повторного подключения к серверу в случае неудачных попыток соединения. Интервал между попытками подключения будет начинаться с 1 секунды и может достигать максимума в 5 минут.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Позволить клиенту замедлять частоту попыток повторного подключения к серверу в случае неудачных попыток соединения. Интервал между попытками подключения будет начинаться с 1 секунды и может достигать максимума в 5 минут.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Use dynamic reconnection time based on connection attempts</source>
-        <translation type="unfinished">Использовать динамическое время переподключения в зависимости от попыток подключения</translation>
+        <translation type="obsolete">Использовать динамическое время переподключения в зависимости от попыток подключения</translation>
     </message>
     <message>
         <source>Clear Server History</source>
-        <translation type="unfinished">Очистить историю серверов</translation>
+        <translation type="obsolete">Очистить историю серверов</translation>
+    </message>
+    <message>
+        <source>Scrolling and reconnecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the keyboard language of the other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wait longer between tries when reconnecting fails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wait starts at 1 second and grows to at most 5 minutes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forget recent addresses</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -194,11 +299,11 @@ Display %2</source>
     <name>ComputerSettingsDialog</name>
     <message>
         <source>Computer settings</source>
-        <translation type="unfinished">Настройки компьютера</translation>
+        <translation type="obsolete">Настройки компьютера</translation>
     </message>
     <message>
         <source>Computer Info</source>
-        <translation type="unfinished">Информация о компьютере</translation>
+        <translation type="obsolete">Информация о компьютере</translation>
     </message>
     <message>
         <source>Name</source>
@@ -206,7 +311,7 @@ Display %2</source>
     </message>
     <message>
         <source>Modifier Keys</source>
-        <translation type="unfinished">Клавиши-модификаторы</translation>
+        <translation type="obsolete">Клавиши-модификаторы</translation>
     </message>
     <message>
         <source>M&amp;eta</source>
@@ -262,15 +367,15 @@ Display %2</source>
     </message>
     <message>
         <source>Dead Corners</source>
-        <translation type="unfinished">Мертвые зоны в углах</translation>
+        <translation type="obsolete">Мертвые зоны в углах</translation>
     </message>
     <message>
         <source>Top Left</source>
-        <translation type="unfinished">Сверху слева</translation>
+        <translation type="obsolete">Сверху слева</translation>
     </message>
     <message>
         <source>Top Right</source>
-        <translation type="unfinished">Сверху справа</translation>
+        <translation type="obsolete">Сверху справа</translation>
     </message>
     <message>
         <source>Corner si&amp;ze</source>
@@ -278,11 +383,11 @@ Display %2</source>
     </message>
     <message>
         <source>Bottom Left</source>
-        <translation type="unfinished">Снизу слева</translation>
+        <translation type="obsolete">Снизу слева</translation>
     </message>
     <message>
         <source>Bottom Right</source>
-        <translation type="unfinished">Снизу справа</translation>
+        <translation type="obsolete">Снизу справа</translation>
     </message>
     <message>
         <source>Fixes</source>
@@ -290,15 +395,15 @@ Display %2</source>
     </message>
     <message>
         <source>SCROLL LOCK key</source>
-        <translation type="unfinished">Клавиша SCROLL LOCK</translation>
+        <translation type="obsolete">Клавиша SCROLL LOCK</translation>
     </message>
     <message>
         <source>CAPS LOCK key</source>
-        <translation type="unfinished">Клавиша CAPS LOCK</translation>
+        <translation type="obsolete">Клавиша CAPS LOCK</translation>
     </message>
     <message>
         <source>NUM LOCK key</source>
-        <translation type="unfinished">Клавиша NUM LOCK</translation>
+        <translation type="obsolete">Клавиша NUM LOCK</translation>
     </message>
     <message>
         <source>XTest for Xinerama</source>
@@ -306,15 +411,15 @@ Display %2</source>
     </message>
     <message>
         <source>X11 computers Only, When enabled the client will not give focus to its focused window as soon as the client is switched to. This can help prevent unwanted focus stealing with some X11 setups.</source>
-        <translation type="unfinished">Только для систем X11: если эта функция включена, клиент не будет автоматически передавать фокус своему активному окну сразу после переключения на этот клиент. Это помогает предотвратить нежелательный перехват фокуса в некоторых конфигурациях X11.</translation>
+        <translation type="obsolete">Только для систем X11: если эта функция включена, клиент не будет автоматически передавать фокус своему активному окну сразу после переключения на этот клиент. Это помогает предотвратить нежелательный перехват фокуса в некоторых конфигурациях X11.</translation>
     </message>
     <message>
         <source>Weaken X11 Focus</source>
-        <translation type="unfinished">Ослабить фокус X11</translation>
+        <translation type="obsolete">Ослабить фокус X11</translation>
     </message>
     <message>
         <source>Aliases</source>
-        <translation type="unfinished">Псевдонимы</translation>
+        <translation type="obsolete">Псевдонимы</translation>
     </message>
     <message>
         <source>&amp;Add</source>
@@ -356,12 +461,68 @@ Display %2</source>
         <source>The display of this computer the tile stands for. Display 1 is the leftmost display in the computer&apos;s display arrangement, then left to right and top to bottom.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modifier keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners that keep the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll Lock key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Caps Lock key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Num Lock key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for computers that use X11. Stops a window there from taking the focus as soon as the cursor arrives.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weaken X11 focus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other names</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ComputerSetupModel</name>
     <message>
         <source>&lt;center&gt;Computer: &lt;b&gt;%1&lt;/b&gt;&lt;/center&gt;&lt;br&gt;Double click to edit settings&lt;br&gt;Drag computer to the trashcan to remove it</source>
-        <translation type="unfinished">&lt;center&gt;Компьютер: &lt;b&gt;%1&lt;/b&gt;&lt;/center&gt;&lt;br&gt;Дважды щелкните, чтобы изменить настройки&lt;br&gt;Перетащите компьютер в корзину, чтобы удалить его</translation>
+        <translation type="obsolete">&lt;center&gt;Компьютер: &lt;b&gt;%1&lt;/b&gt;&lt;/center&gt;&lt;br&gt;Дважды щелкните, чтобы изменить настройки&lt;br&gt;Перетащите компьютер в корзину, чтобы удалить его</translation>
+    </message>
+    <message>
+        <source>Double-click to change the settings of %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -379,80 +540,136 @@ Display %2</source>
     <name>FingerprintDialog</name>
     <message>
         <source>Local Fingerprints</source>
-        <translation>Локальные отпечатки</translation>
+        <translation type="vanished">Локальные отпечатки</translation>
     </message>
     <message>
         <source>Local computer&apos;s fingerprint</source>
-        <translation>Отпечаток локального компьютера</translation>
+        <translation type="vanished">Отпечаток локального компьютера</translation>
     </message>
     <message>
         <source>Compare the fingerprints in this dialog to those on the %1.
 Only connect if they match!</source>
-        <translation>Сравните отпечатки в этом окне с отпечатками на %1. 
+        <translation type="vanished">Сравните отпечатки в этом окне с отпечатками на %1. 
 Подключайтесь только в случае их совпадения!</translation>
     </message>
     <message>
         <source>New client connecting</source>
-        <translation>Подключение нового клиента</translation>
+        <translation type="vanished">Подключение нового клиента</translation>
     </message>
     <message>
         <source>client</source>
-        <translation>клиент</translation>
+        <translation type="vanished">клиент</translation>
     </message>
     <message>
         <source>
 Trust client and allow connection?
 </source>
-        <translation>
+        <translation type="vanished">
 Доверять клиенту и разрешить подключение?
 </translation>
     </message>
     <message>
         <source>Connecting to a new server</source>
-        <translation>Подключение к новому серверу</translation>
+        <translation type="vanished">Подключение к новому серверу</translation>
     </message>
     <message>
         <source>server</source>
-        <translation>сервер</translation>
+        <translation type="vanished">сервер</translation>
     </message>
     <message>
         <source>
 Do you want to connect to the server?
 </source>
-        <translation>
+        <translation type="vanished">
 Вы хотите подключиться к серверу?
 </translation>
     </message>
     <message>
         <source>Server Fingerprint</source>
-        <translation>Отпечаток сервера</translation>
+        <translation type="vanished">Отпечаток сервера</translation>
     </message>
     <message>
         <source>Client Fingerprint</source>
-        <translation>Отпечаток клиента</translation>
+        <translation type="vanished">Отпечаток клиента</translation>
     </message>
     <message>
         <source>Show image</source>
-        <translation>Показать изображение</translation>
+        <translation type="vanished">Показать изображение</translation>
     </message>
     <message>
         <source>Show hash</source>
-        <translation>Показать хэш</translation>
+        <translation type="vanished">Показать хэш</translation>
     </message>
     <message>
         <source>Display the fingerprint as an image</source>
-        <translation>Показать отпечаток как изображение</translation>
+        <translation type="vanished">Показать отпечаток как изображение</translation>
     </message>
     <message>
         <source>Display the fingerprint as a hash</source>
-        <translation>Показать отпечаток как хэш</translation>
+        <translation type="vanished">Показать отпечаток как хэш</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow this computer to connect?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect to this computer?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look at the same window on the other computer. Both fingerprints have to be the same there. If they differ, someone may be between the two computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They match, allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They match, connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don’t connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your other computer shows this when it connects for the first time. It has to look the same there.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>FingerprintPreview</name>
     <message>
         <source>Invalid hash format</source>
-        <translation>Неверный формат хэша</translation>
+        <translation type="vanished">Неверный формат хэша</translation>
+    </message>
+    <message>
+        <source>This fingerprint cannot be shown</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -465,6 +682,14 @@ Do you want to connect to the server?
         <source>Close</source>
         <translation type="unfinished">Закрывать</translation>
     </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start of the help</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HotkeyDialog</name>
@@ -474,22 +699,45 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Enter the specification for the hotkey:</source>
-        <translation>Введите сочетание для горячей клавиши:</translation>
+        <translation type="vanished">Введите сочетание для горячей клавиши:</translation>
+    </message>
+    <message>
+        <source>Click the field, then press the keys or mouse button to use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>KeySequenceWidget</name>
+    <message>
+        <source>Press keys…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to record</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>LogDock</name>
     <message>
         <source>Log</source>
-        <translation>Журнал</translation>
+        <translation type="vanished">Журнал</translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Detach from window</source>
         <translation>Открепить от окна</translation>
     </message>
     <message>
+        <source>Close logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Close Log</source>
-        <translation>Закрыть журнал</translation>
+        <translation type="vanished">Закрыть журнал</translation>
     </message>
     <message>
         <source>Attach to window</source>
@@ -571,7 +819,7 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Your current TLS key is smaller than the minimum allowed size, A new key 2048-bit key will be generated.</source>
-        <translation>Текущий ключ TLS меньше минимально допустимого размера. Будет создан новый 2048-битный ключ.</translation>
+        <translation type="vanished">Текущий ключ TLS меньше минимально допустимого размера. Будет создан новый 2048-битный ключ.</translation>
     </message>
     <message>
         <source>invalid certificate, generating a new one</source>
@@ -583,19 +831,19 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Please enter the hostname or IP address of the other computer.</source>
-        <translation>Пожалуйста, введите имя хоста или IP-адрес другого компьютера.</translation>
+        <translation type="vanished">Пожалуйста, введите имя хоста или IP-адрес другого компьютера.</translation>
     </message>
     <message>
         <source>Save server configuration as...</source>
-        <translation>Сохранить конфигурацию сервера как...</translation>
+        <translation type="vanished">Сохранить конфигурацию сервера как...</translation>
     </message>
     <message>
         <source>Save failed</source>
-        <translation>Ошибка сохранения</translation>
+        <translation type="vanished">Ошибка сохранения</translation>
     </message>
     <message>
         <source>Could not save server configuration to file.</source>
-        <translation>Не удалось сохранить файл конфигурации сервера.</translation>
+        <translation type="vanished">Не удалось сохранить файл конфигурации сервера.</translation>
     </message>
     <message>
         <source>Start</source>
@@ -603,7 +851,7 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Stop</source>
-        <translation>Стоп</translation>
+        <translation type="vanished">Стоп</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -611,7 +859,7 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>Disconnect</source>
-        <translation>Отключиться</translation>
+        <translation type="vanished">Отключиться</translation>
     </message>
     <message>
         <source>Check for Updates…</source>
@@ -619,40 +867,40 @@ Do you want to connect to the server?
     </message>
     <message>
         <source>&lt;p&gt;Failed to connect to the server &apos;%1&apos;.&lt;/p&gt;&lt;p&gt;A Client with your name is already connected to the server.&lt;/p&gt;Please ensure that you&apos;re using a unique name and that only a single instance of the client process is running.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Не удалось подключиться к серверу &apos;%1&apos;.&lt;/p&gt;&lt;p&gt;Клиент с таким именем уже подключен к серверу.&lt;/p&gt;Убедитесь, что вы используете уникальное имя и запущен только один процесс клиента.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Не удалось подключиться к серверу &apos;%1&apos;.&lt;/p&gt;&lt;p&gt;Клиент с таким именем уже подключен к серверу.&lt;/p&gt;Убедитесь, что вы используете уникальное имя и запущен только один процесс клиента.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>View &amp;Help</source>
-        <translation type="unfinished">Просмотр &amp;справки</translation>
+        <translation type="obsolete">Просмотр &amp;справки</translation>
     </message>
     <message>
         <source>No IP Detected</source>
-        <translation>IP-адрес не обнаружен</translation>
+        <translation type="vanished">IP-адрес не обнаружен</translation>
     </message>
     <message>
         <source>Unable to detect an IP address. Check your network connection is active.</source>
-        <translation>Не удалось определить IP-адрес. Проверьте сетевое соединение.</translation>
+        <translation type="vanished">Не удалось определить IP-адрес. Проверьте сетевое соединение.</translation>
     </message>
     <message>
         <source>Using IP: </source>
-        <translation>Использование IP-адреса: </translation>
+        <translation type="vanished">Использование IP-адреса: </translation>
     </message>
     <message>
         <source>&lt;p&gt;If connecting via the hostname fails, try %1&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Если подключение по имени хоста не удается, попробуйте %1&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Если подключение по имени хоста не удается, попробуйте %1&lt;/p&gt;</translation>
     </message>
     <message>
         <source>the suggested IP.</source>
-        <translation>рекомендуемый IP-адрес.</translation>
+        <translation type="vanished">рекомендуемый IP-адрес.</translation>
     </message>
     <message>
         <source>one of the following IPs:&lt;br/&gt;%1</source>
-        <translation>один из следующих IP-адресов:&lt;br/&gt;%1</translation>
+        <translation type="vanished">один из следующих IP-адресов:&lt;br/&gt;%1</translation>
     </message>
     <message>
         <source>
 A bound IP is now invalid, you may need to restart the server.</source>
-        <translation>
+        <translation type="vanished">
 Привязанный IP-адрес стал недействительным. Возможно требуется перезапуск сервера.</translation>
     </message>
     <message>
@@ -660,7 +908,55 @@ A bound IP is now invalid, you may need to restart the server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Advanced preferences</source>
+        <source>The encryption key of this computer is too short. %1 will create a new 2048-bit key.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the name or IP address of the other computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing could not start.
+Check that you have permission to run %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>
+Also check that you can %1 the configuration file: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The layout could not be written to that file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 refused the connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A computer with this name is already connected there. Give this computer a different name in Connection, and make sure %1 is open only once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing keyboard layouts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some keyboard layouts are missing on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Typing in these layouts of the other computer may give wrong characters until you install them here:
+
+%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -684,6 +980,10 @@ A bound IP is now invalid, you may need to restart the server.</source>
         <translation>&amp;Свернуть в трей</translation>
     </message>
     <message>
+        <source>&amp;Hide window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Quit</source>
         <translation>&amp;Выход</translation>
     </message>
@@ -693,8 +993,42 @@ A bound IP is now invalid, you may need to restart the server.</source>
         <translation>&amp;Открыть %1</translation>
     </message>
     <message>
+        <source>&amp;Preferences…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <extracomment>%1 will be the replaced with the appname</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 &amp;Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No network address found. Check that this computer is online.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This address is no longer in use here. Reconnect to pick up the new one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other addresses to try:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&amp;Preferences</source>
-        <translation>&amp;Настройки</translation>
+        <translation type="vanished">&amp;Настройки</translation>
     </message>
     <message>
         <source>Rest&amp;art</source>
@@ -702,12 +1036,12 @@ A bound IP is now invalid, you may need to restart the server.</source>
     </message>
     <message>
         <source>S&amp;top</source>
-        <translation>Ос&amp;тановить</translation>
+        <translation type="vanished">Ос&amp;тановить</translation>
     </message>
     <message>
         <source>About %1...</source>
         <extracomment>%1 will be the replaced with the appname</extracomment>
-        <translation>О %1...</translation>
+        <translation type="vanished">О %1...</translation>
     </message>
     <message>
         <source>Ctrl+S</source>
@@ -723,14 +1057,6 @@ A bound IP is now invalid, you may need to restart the server.</source>
         <source>Ctrl+Q</source>
         <extracomment>Quit shortcut</extracomment>
         <translation>Ctrl+Q</translation>
-    </message>
-    <message>
-        <source>No IP detected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Suggested IP: %1</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Settings are read-only.</source>
@@ -764,11 +1090,11 @@ Valid names:
     </message>
     <message>
         <source>%1 Connection Error</source>
-        <translation>Ошибка соединения %1</translation>
+        <translation type="vanished">Ошибка соединения %1</translation>
     </message>
     <message>
         <source>Suggested IP: </source>
-        <translation>Рекомендуемый IP-адрес: </translation>
+        <translation type="vanished">Рекомендуемый IP-адрес: </translation>
     </message>
     <message>
         <source>&amp;Configure Client</source>
@@ -793,29 +1119,17 @@ Valid names:
     <message>
         <source>The Core executable could not be started.
 Please check if you have sufficient permissions to run %1.</source>
-        <translation type="unfinished">Не удалось запустить исполняемый файл Core.
+        <translation type="obsolete">Не удалось запустить исполняемый файл Core.
 Проверьте, достаточно ли у вас прав для запуска %1.</translation>
     </message>
     <message>
         <source>
 Additionally, check you are able to %1 the server config file: %2</source>
-        <translation type="unfinished">
+        <translation type="obsolete">
 Также убедитесь, что вы можете %1 файл конфигурации сервера: %2</translation>
     </message>
     <message>
         <source>Don&apos;t show this again</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Missing Keyboard Layouts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Connection setup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -827,19 +1141,7 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Advanced layout</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Export layout</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Address of the computer sharing input</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mouse and keyboard options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -848,10 +1150,6 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Receive input from another computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose how to use this computer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -870,6 +1168,38 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Share on the computer whose keyboard and mouse you want to use, and Receive on the others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Receive from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced layout…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export layout…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrolling and reconnecting…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NewComputerWidget</name>
@@ -883,78 +1213,146 @@ Additionally, check you are able to %1 the server config file: %2</source>
     <name>QObject</name>
     <message>
         <source>fatal error</source>
-        <translation>критическая ошибка</translation>
+        <translation type="vanished">критическая ошибка</translation>
     </message>
     <message>
         <source>error</source>
-        <translation>ошибка</translation>
+        <translation type="vanished">ошибка</translation>
     </message>
     <message>
         <source>&lt;p&gt;Sorry, a fatal error has occurred and the application must now exit.&lt;/p&gt;
 </source>
-        <translation>&lt;p&gt;К сожалению, произошла критическая ошибка, приложение будет закрыто.&lt;/p&gt;
+        <translation type="vanished">&lt;p&gt;К сожалению, произошла критическая ошибка, приложение будет закрыто.&lt;/p&gt;
 </translation>
     </message>
     <message>
         <source>&lt;p&gt;Sorry, a critical error has occurred.&lt;/p&gt;
 </source>
-        <translation>&lt;p&gt;К сожалению, произошла критическая ошибка.&lt;/p&gt;
+        <translation type="vanished">&lt;p&gt;К сожалению, произошла критическая ошибка.&lt;/p&gt;
 </translation>
     </message>
     <message>
         <source>&lt;p&gt;%1 will continue to run in the background and can be accessed via the %1 icon in your system notifications area. This setting can be disabled.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;%1 продолжит работу в фоновом режиме. Доступ к нему можно получить через иконку в области уведомлений. Эту настройку можно отключить.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;%1 продолжит работу в фоновом режиме. Доступ к нему можно получить через иконку в области уведомлений. Эту настройку можно отключить.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Please &lt;a href=&quot;%1&quot;&gt;report a bug&lt;/a&gt; and copy/paste the following error:&lt;/p&gt;&lt;pre&gt;v%2
 %3
 %4&lt;/pre&gt;</source>
-        <translation>&lt;p&gt;Пожалуйста, &lt;a href=&quot;%1&quot;&gt;сообщите об ошибке&lt;/a&gt; и приложите следующий текст:&lt;/p&gt;&lt;pre&gt;v%2
+        <translation type="vanished">&lt;p&gt;Пожалуйста, &lt;a href=&quot;%1&quot;&gt;сообщите об ошибке&lt;/a&gt; и приложите следующий текст:&lt;/p&gt;&lt;pre&gt;v%2
 %3
 %4&lt;/pre&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;On Linux systems using GNOME 3, the notification area might be disabled. You may need to &lt;a href=&quot;%1&quot;&gt;enable an extension&lt;/a&gt; to see the %2 tray icon.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;В системах Linux с GNOME 3 область уведомлений может быть отключена. Возможно, потребуется &lt;a href=&quot;%1&quot;&gt;включить расширение&lt;/a&gt;, чтобы видеть иконку %2.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;В системах Linux с GNOME 3 область уведомлений может быть отключена. Возможно, потребуется &lt;a href=&quot;%1&quot;&gt;включить расширение&lt;/a&gt;, чтобы видеть иконку %2.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>%1 Server</source>
-        <translation>Сервер %1</translation>
+        <translation type="vanished">Сервер %1</translation>
     </message>
     <message>
         <source>&lt;p&gt;Great, the %1 server is now running.&lt;/p&gt;&lt;p&gt;Now you can connect your client computers to this server. You should see a prompt here on the server when a new client tries to connect.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Сервер %1 запущен.&lt;/p&gt;&lt;p&gt;Теперь вы можете подключить клиентские компьютеры к этому серверу. При попытке подключения нового клиента на сервере появится соответствующий запрос.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Сервер %1 запущен.&lt;/p&gt;&lt;p&gt;Теперь вы можете подключить клиентские компьютеры к этому серверу. При попытке подключения нового клиента на сервере появится соответствующий запрос.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;%1 is now connected!&lt;/p&gt;</source>
-        <translation>&lt;p&gt;%1 подключен!&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;%1 подключен!&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Try moving your mouse to your other computer. Once there, go ahead and type something.&lt;/p&gt;&lt;p&gt;Don&apos;t forget, you can copy and paste between computers too.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Попробуйте переместить курсор на другой компьютер и что-нибудь напечатать.&lt;/p&gt;&lt;p&gt;Не забывайте, что вы также можете использовать общий буфер обмена.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Попробуйте переместить курсор на другой компьютер и что-нибудь напечатать.&lt;/p&gt;&lt;p&gt;Не забывайте, что вы также можете использовать общий буфер обмена.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Try controlling this computer remotely.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Попробуйте управлять этим компьютером удаленно.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Попробуйте управлять этим компьютером удаленно.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;As you do not have the setting enabled to keep %1 running in the background, you&apos;ll need to keep this window open or minimized to keep %1 running.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Так как работа в фоновом режиме отключена, необходимо держать это окно открытым или свернутым для работы %1.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Так как работа в фоновом режиме отключена, необходимо держать это окно открытым или свернутым для работы %1.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;You can now close this window and %1 will continue to run in the background. This setting can be disabled.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Теперь вы можете закрыть это окно, %1 продолжит работу в фоне. Эту настройку можно отключить.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Теперь вы можете закрыть это окно, %1 продолжит работу в фоне. Эту настройку можно отключить.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>%1 Connected</source>
-        <translation>%1 подключено</translation>
+        <translation type="vanished">%1 подключено</translation>
     </message>
     <message>
         <source>%1 - New Client</source>
-        <translation>%1 - Новый клиент</translation>
+        <translation type="vanished">%1 - Новый клиент</translation>
     </message>
     <message>
-        <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
+        <source>%1 has to close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Please &lt;a href=&quot;%1&quot;&gt;report this&lt;/a&gt; and include the error below.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open it again from the menu bar. You can change this in Preferences.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open it again from the icon near the clock. You can change this in Preferences.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;On GNOME the icon may be hidden. &lt;a href=&quot;%1&quot;&gt;Enable an extension&lt;/a&gt; to see it.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is still running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready to share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open %1 on your other computer and choose Receive. This computer asks you before it adds a new one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the mouse past the edge of the screen to reach the other computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other computer can now control this one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep this window open or minimized. Closing it ends the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can close this window. The connection stays on in the background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your computers are connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 can connect now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next, place it in the display layout so the cursor can reach it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 wants to connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add it to let this keyboard and mouse control it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -962,12 +1360,38 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation>Игнорировать</translation>
     </message>
     <message>
+        <source>Add computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The background service is not running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 needs it to work on the login screen and in administrator prompts.
+
+Try again, or restart the %1 service in Windows Services. If you stopped it on purpose, turn it off here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add client</source>
-        <translation>Добавить клиента</translation>
+        <translation type="vanished">Добавить клиента</translation>
     </message>
     <message>
         <source>A new client called &apos;%1&apos; wants to connect</source>
-        <translation>Новый клиент &apos;%1&apos; хочет подключиться</translation>
+        <translation type="vanished">Новый клиент &apos;%1&apos; хочет подключиться</translation>
     </message>
     <message>
         <source>No thanks</source>
@@ -983,19 +1407,19 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Background service offline</source>
-        <translation>Фоновая служба отключена</translation>
+        <translation type="vanished">Фоновая служба отключена</translation>
     </message>
     <message>
         <source>Retry</source>
-        <translation>Повторить</translation>
+        <translation type="vanished">Повторить</translation>
     </message>
     <message>
         <source>Disable</source>
-        <translation>Отключить</translation>
+        <translation type="vanished">Отключить</translation>
     </message>
     <message>
         <source>&lt;p&gt;There was a problem finding the %1 background service (daemon).&lt;/p&gt;&lt;p&gt;The background service makes %1 work with UAC prompts and the login screen.&lt;/p&gt;&lt;p&gt;If don&apos;t want to use the background service and intentionally stopped it, you can prevent it&apos;s use by disabling this feature.&lt;/p&gt;&lt;p&gt;If you did not stop the background service intentionally, there may be a problem with it. Please retry or try restarting the %1 service from the Windows services program.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Возникла проблема с поиском фоновой службы (демона) %1.&lt;/p&gt;&lt;p&gt;Эта служба позволяет %1 работать с запросами UAC и на экране входа.&lt;/p&gt;&lt;p&gt;Если вы не хотите использовать службу, вы можете отключить эту функцию.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Возникла проблема с поиском фоновой службы (демона) %1.&lt;/p&gt;&lt;p&gt;Эта служба позволяет %1 работать с запросами UAC и на экране входа.&lt;/p&gt;&lt;p&gt;Если вы не хотите использовать службу, вы можете отключить эту функцию.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>failed to read key from certificate file: %1</source>
@@ -1056,27 +1480,23 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Use both displays of %1, one on each side of this computer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Swap sides</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Display 1 is the leftmost screen in the other computer’s display settings. Saving restarts sharing.</source>
+        <source>Match this to your desk: one display of %1 on each side.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Full grid…</source>
+        <source>Display 1 is the leftmost one in %1’s own display settings. Saving restarts sharing.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Display %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1100,7 +1520,11 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start with the window hidden</source>
+        <source>The cursor stays on this computer while an app fills the screen. Add an app here to always keep the cursor, even in a window, or to never keep it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No apps added. Every app follows the rule above.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1108,23 +1532,19 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Check for updates on launch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Advanced…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start in the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates when Seamline starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Game Lock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Full-screen and borderless apps keep the cursor here. Choose Always to lock even in a window, or Never to let the cursor leave.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Full screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,6 +1553,10 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1163,31 +1587,35 @@ Additionally, check you are able to %1 the server config file: %2</source>
         <translation type="unfinished">Найти предыдущее</translation>
     </message>
     <message>
+        <source>Find in logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Find...</source>
-        <translation type="unfinished">Поиск...</translation>
+        <translation type="obsolete">Поиск...</translation>
     </message>
 </context>
 <context>
     <name>ServerConfigDialog</name>
     <message>
         <source>Server Configuration</source>
-        <translation>Конфигурация сервера</translation>
+        <translation type="vanished">Конфигурация сервера</translation>
     </message>
     <message>
         <source>Computers</source>
-        <translation>Компьютеры</translation>
+        <translation type="vanished">Компьютеры</translation>
     </message>
     <message>
         <source>Drag a computer from the grid to the trashcan to remove it.</source>
-        <translation>Перетащите компьютер в корзину, чтобы удалить его.</translation>
+        <translation type="vanished">Перетащите компьютер в корзину, чтобы удалить его.</translation>
     </message>
     <message>
         <source>Configure the layout of your computer displays by dragging to where you want.</source>
-        <translation>Настройте расположение мониторов, перетаскивая их в нужные места.</translation>
+        <translation type="vanished">Настройте расположение мониторов, перетаскивая их в нужные места.</translation>
     </message>
     <message>
         <source>Drag to the grid to add a new computer.</source>
-        <translation>Перетащите на сетку, чтобы добавить компьютер.</translation>
+        <translation type="vanished">Перетащите на сетку, чтобы добавить компьютер.</translation>
     </message>
     <message>
         <source>Hotkeys</source>
@@ -1195,35 +1623,35 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>&amp;Hotkeys</source>
-        <translation>&amp;Горячие клавиши</translation>
+        <translation type="vanished">&amp;Горячие клавиши</translation>
     </message>
     <message>
         <source>&amp;New</source>
-        <translation>&amp;Создать</translation>
+        <translation type="vanished">&amp;Создать</translation>
     </message>
     <message>
         <source>&amp;Edit</source>
-        <translation>&amp;Правка</translation>
+        <translation type="vanished">&amp;Правка</translation>
     </message>
     <message>
         <source>&amp;Remove</source>
-        <translation>&amp;Удалить</translation>
+        <translation type="vanished">&amp;Удалить</translation>
     </message>
     <message>
         <source>A&amp;ctions</source>
-        <translation>Дей&amp;ствия</translation>
+        <translation type="vanished">Дей&amp;ствия</translation>
     </message>
     <message>
         <source>Ne&amp;w</source>
-        <translation>Но&amp;вое</translation>
+        <translation type="vanished">Но&amp;вое</translation>
     </message>
     <message>
         <source>E&amp;dit</source>
-        <translation>Реда&amp;ктировать</translation>
+        <translation type="vanished">Реда&amp;ктировать</translation>
     </message>
     <message>
         <source>Re&amp;move</source>
-        <translation>Уда&amp;лить</translation>
+        <translation type="vanished">Уда&amp;лить</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -1231,47 +1659,47 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>&amp;Misc</source>
-        <translation>&amp;Разное</translation>
+        <translation type="vanished">&amp;Разное</translation>
     </message>
     <message>
         <source>Disable lock to computer (scroll lock key)</source>
-        <translation>Отключить привязку к компьютеру (Scroll Lock)</translation>
+        <translation type="vanished">Отключить привязку к компьютеру (Scroll Lock)</translation>
     </message>
     <message>
         <source>Use &amp;relative mouse movements</source>
-        <translation>Использовать &amp;относительные перемещения мыши</translation>
+        <translation type="vanished">Использовать &amp;относительные перемещения мыши</translation>
     </message>
     <message>
         <source>Don&apos;t take &amp;foreground window (Windows only)</source>
-        <translation>Не захватывать &amp;переднее окно (только для Windows)</translation>
+        <translation type="vanished">Не захватывать &amp;переднее окно (только для Windows)</translation>
     </message>
     <message>
         <source>Enable clipboard sharing</source>
-        <translation>Включить общий буфер обмена</translation>
+        <translation type="vanished">Включить общий буфер обмена</translation>
     </message>
     <message>
         <source>Limit to:</source>
-        <translation>Ограничить до:</translation>
+        <translation type="vanished">Ограничить до:</translation>
     </message>
     <message>
         <source>MB</source>
-        <translation>МБ</translation>
+        <translation type="vanished">МБ</translation>
     </message>
     <message>
         <source>&amp;Network</source>
-        <translation>&amp;Сеть</translation>
+        <translation type="vanished">&amp;Сеть</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables the network heartbeat to ping clients every &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; seconds. This may help to diagnose network problems by retrying the connection if the client becomes unresponsive.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Включает сетевой пульс для проверки клиентов каждые &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; секунд. Это помогает диагностировать проблемы сети.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Включает сетевой пульс для проверки клиентов каждые &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; секунд. Это помогает диагностировать проблемы сети.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>&amp;Check clients every</source>
-        <translation>&amp;Проверять клиентов каждые</translation>
+        <translation type="vanished">&amp;Проверять клиентов каждые</translation>
     </message>
     <message>
         <source>ms</source>
-        <translation>мс</translation>
+        <translation type="vanished">мс</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables compatibility with programs that use either the Synergy or Barrier protocols:&lt;/p&gt;&lt;ul style=&quot;margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; -qt-list-indent: 1;&quot;&gt;&lt;li style=&quot; margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Synergy 3 uses the Synergy protocol.&lt;/li&gt;&lt;li style=&quot; margin-top:0px; margin-bottom:12px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Barrier, Input-Leap and Synergy 1 uses the Barrier protocol.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;A Deskflow client will automatically use either the Synergy or Barrier protocol depending on the server protocol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -1279,49 +1707,178 @@ Additionally, check you are able to %1 the server config file: %2</source>
     </message>
     <message>
         <source>Network protocol</source>
-        <translation>Сетевой протокол</translation>
+        <translation type="vanished">Сетевой протокол</translation>
     </message>
     <message>
         <source>&amp;Switching</source>
-        <translation>&amp;Переключение</translation>
+        <translation type="vanished">&amp;Переключение</translation>
     </message>
     <message>
         <source>Switch &amp;after waiting</source>
-        <translation>Переключать &amp;после задержки</translation>
+        <translation type="vanished">Переключать &amp;после задержки</translation>
     </message>
     <message>
         <source>Switch on double &amp;tap within</source>
-        <translation>Переключать по двойному &amp;касанию за</translation>
+        <translation type="vanished">Переключать по двойному &amp;касанию за</translation>
     </message>
     <message>
         <source>Use a server config file to create complex computer layouts that are not possible with the simple grid-based computer layout editor.
 
 Enabling this setting will disable the server config GUI.</source>
-        <translation>Используйте файл конфигурации для сложных макетов. Включение этой опции отключит графический редактор.</translation>
+        <translation type="vanished">Используйте файл конфигурации для сложных макетов. Включение этой опции отключит графический редактор.</translation>
     </message>
     <message>
         <source>Use a server config file</source>
-        <translation>Использовать файл конфигурации сервера</translation>
+        <translation type="vanished">Использовать файл конфигурации сервера</translation>
     </message>
     <message>
         <source>Config file path</source>
-        <translation>Путь к файлу конфигурации</translation>
+        <translation type="vanished">Путь к файлу конфигурации</translation>
     </message>
     <message>
         <source>%1 Configurations (*.conf);;All files (*.*)</source>
         <extracomment>%1 is replaced with the application names (*.conf) and (*.*) should not be translated</extracomment>
-        <translation>Конфигурации %1 (*.conf);;Все файлы (*.*)</translation>
+        <translation type="vanished">Конфигурации %1 (*.conf);;Все файлы (*.*)</translation>
     </message>
     <message>
         <source>Browse for a config file</source>
-        <translation>Выбор файла конфигурации</translation>
+        <translation type="vanished">Выбор файла конфигурации</translation>
     </message>
     <message>
         <source>Enable lock to computer at startup</source>
-        <translation>Включать привязку к компьютеру при запуске</translation>
+        <translation type="vanished">Включать привязку к компьютеру при запуске</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables compatibility with programs that use either the Synergy or Barrier protocols:&lt;/p&gt;&lt;ul style=&quot;margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; -qt-list-indent: 1;&quot;&gt;&lt;li style=&quot; margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Synergy 3 uses the Synergy protocol.&lt;/li&gt;&lt;li style=&quot; margin-top:0px; margin-bottom:12px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Barrier, Input-Leap and Synergy 1 uses the Barrier protocol.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;A Seamline client will automatically use either the Synergy or Barrier protocol depending on the server protocol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>Advanced layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the screens to match your desk. Double-click one to change its settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag this onto the layout to add a computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a screen here to remove it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a hotkey, then choose what it does.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actions of the selected hotkey</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cursor and clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore Scroll Lock (it normally keeps the cursor on one computer)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start with the cursor locked to this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send relative mouse movements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave the active window of this computer in front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share the clipboard, up to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving to another computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wait at the edge for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touch the edge twice within</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check that computers answer every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reconnects a computer that stopped answering.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Synergy 3 uses the Synergy protocol. Barrier, Input Leap and Synergy 1 use the Barrier protocol. Seamline works with either.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protocol for other programs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a configuration file instead of this layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop here to remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to add a computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That configuration file does not exist. Choose another one?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 configurations (*.conf);;All files (*.*)</source>
+        <extracomment>%1 is replaced with the application names (*.conf) and (*.*) should not be translated</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a configuration file</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1329,31 +1886,31 @@ Enabling this setting will disable the server config GUI.</source>
     <name>SettingsDialog</name>
     <message>
         <source>Preferences</source>
-        <translation>Настройки</translation>
+        <translation type="vanished">Настройки</translation>
     </message>
     <message>
         <source>Check for updates on startup</source>
-        <translation>Проверять обновления при запуске</translation>
+        <translation type="vanished">Проверять обновления при запуске</translation>
     </message>
     <message>
         <source>Prevent this computer from going to sleep</source>
-        <translation>Запретить компьютеру переходить в спящий режим</translation>
+        <translation type="vanished">Запретить компьютеру переходить в спящий режим</translation>
     </message>
     <message>
         <source>Tray icon style</source>
-        <translation>Стиль иконки трея</translation>
+        <translation type="vanished">Стиль иконки трея</translation>
     </message>
     <message>
         <source>Colorful</source>
-        <translation>Цветной</translation>
+        <translation type="vanished">Цветной</translation>
     </message>
     <message>
         <source>Monocolor</source>
-        <translation>Монохромный</translation>
+        <translation type="vanished">Монохромный</translation>
     </message>
     <message>
         <source>Enable TLS Encryption</source>
-        <translation>Включить шифрование TLS</translation>
+        <translation type="vanished">Включить шифрование TLS</translation>
     </message>
     <message>
         <source>Certificate</source>
@@ -1365,15 +1922,15 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Regenerate certificate</source>
-        <translation>Перевыпустить сертификат</translation>
+        <translation type="vanished">Перевыпустить сертификат</translation>
     </message>
     <message>
         <source>Require client certificates</source>
-        <translation>Требовать сертификаты клиентов</translation>
+        <translation type="vanished">Требовать сертификаты клиентов</translation>
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation>&amp;Расширенные</translation>
+        <translation type="vanished">&amp;Расширенные</translation>
     </message>
     <message>
         <source>Port</source>
@@ -1381,27 +1938,27 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Network IP</source>
-        <translation>Сетевой IP-адрес</translation>
+        <translation type="vanished">Сетевой IP-адрес</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation>Уровень</translation>
+        <translation type="vanished">Уровень</translation>
     </message>
     <message>
         <source>Log path</source>
-        <translation>Путь к журналам</translation>
+        <translation type="vanished">Путь к журналам</translation>
     </message>
     <message>
         <source>Enable GUI debug messages</source>
-        <translation>Включить отладочные сообщения интерфейса</translation>
+        <translation type="vanished">Включить отладочные сообщения интерфейса</translation>
     </message>
     <message>
         <source>Use background service (daemon)</source>
-        <translation>Использовать фоновую службу (демон)</translation>
+        <translation type="vanished">Использовать фоновую службу (демон)</translation>
     </message>
     <message>
         <source>Always run as system (work at login screen and UAC)</source>
-        <translation>Всегда запускать от имени системы (работает на экране входа и UAC)</translation>
+        <translation type="vanished">Всегда запускать от имени системы (работает на экране входа и UAC)</translation>
     </message>
     <message>
         <source>Language</source>
@@ -1409,11 +1966,11 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>TLS Certificate Regenerated</source>
-        <translation>Сертификат TLS перевыпущен</translation>
+        <translation type="vanished">Сертификат TLS перевыпущен</translation>
     </message>
     <message>
         <source>TLS certificate regenerated successfully.</source>
-        <translation>Сертификат TLS успешно перевыпущен.</translation>
+        <translation type="vanished">Сертификат TLS успешно перевыпущен.</translation>
     </message>
     <message>
         <source>Select a TLS certificate to use...</source>
@@ -1421,15 +1978,35 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Save log file to...</source>
-        <translation>Сохранить файл журнала в...</translation>
+        <translation type="vanished">Сохранить файл журнала в...</translation>
     </message>
     <message>
         <source>%1 Clear Settings</source>
-        <translation type="unfinished">%1 Сброс настроек</translation>
+        <translation type="obsolete">%1 Сброс настроек</translation>
     </message>
     <message>
         <source>&lt;p&gt;Are you sure you want to clear all settings and restart %1?&lt;/p&gt; &lt;p&gt;This action cannot be undone.&lt;/p&gt;</source>
-        <translation type="unfinished">&lt;p&gt;Вы уверены, что хотите сбросить все настройки и перезапустить %1?&lt;/p&gt; &lt;p&gt;Это действие нельзя отменить.&lt;/p&gt;</translation>
+        <translation type="obsolete">&lt;p&gt;Вы уверены, что хотите сбросить все настройки и перезапустить %1?&lt;/p&gt; &lt;p&gt;Это действие нельзя отменить.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>This computer has a new certificate. The other computer will ask you to approve it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save logs to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove all settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 forgets your computers, display layout and preferences, then restarts. This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Required messages</source>
@@ -1461,102 +2038,186 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Include version in the window title</source>
-        <translation type="unfinished">Включить номер версии в заголовок окна</translation>
+        <translation type="obsolete">Включить номер версии в заголовок окна</translation>
     </message>
     <message>
         <source>Log to file</source>
-        <translation>Записывать в файл</translation>
+        <translation type="vanished">Записывать в файл</translation>
     </message>
     <message>
         <source>&amp;Logs</source>
-        <translation>&amp;Журнал</translation>
+        <translation type="vanished">&amp;Журнал</translation>
     </message>
     <message>
         <source>&amp;General</source>
-        <translation type="unfinished">&amp;Общий</translation>
+        <translation type="obsolete">&amp;Общий</translation>
     </message>
     <message>
         <source>&amp;Network</source>
-        <translation>&amp;Сеть</translation>
+        <translation type="vanished">&amp;Сеть</translation>
     </message>
     <message>
         <source>&amp;Window</source>
-        <translation type="unfinished">&amp;Окно</translation>
+        <translation type="obsolete">&amp;Окно</translation>
     </message>
     <message>
         <source>When the main window is closed</source>
-        <translation type="unfinished">Когда главное окно закрыто</translation>
+        <translation type="obsolete">Когда главное окно закрыто</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished">Выход</translation>
+        <translation type="obsolete">Выход</translation>
     </message>
     <message>
         <source>Send to background</source>
-        <translation type="unfinished">Отправить в фоновый режим</translation>
+        <translation type="obsolete">Отправить в фоновый режим</translation>
     </message>
     <message>
         <source>When the application starts</source>
-        <translation type="unfinished">Когда приложение запускается</translation>
+        <translation type="obsolete">Когда приложение запускается</translation>
     </message>
     <message>
         <source>Show the main window</source>
-        <translation type="unfinished">Показать главное окно</translation>
+        <translation type="obsolete">Показать главное окно</translation>
     </message>
     <message>
         <source>Run command on enter</source>
-        <translation type="unfinished">Выполнять команду по нажатию Enter</translation>
+        <translation type="obsolete">Выполнять команду по нажатию Enter</translation>
     </message>
     <message>
         <source>Run command on exit</source>
-        <translation type="unfinished">Выполнить команду при выходе</translation>
+        <translation type="obsolete">Выполнить команду при выходе</translation>
     </message>
     <message>
         <source>Using a log level higher than Info may affect performance.</source>
-        <translation type="unfinished">Использование уровня логирования выше Info может повлиять на производительность.</translation>
+        <translation type="obsolete">Использование уровня логирования выше Info может повлиять на производительность.</translation>
     </message>
     <message>
         <source>Remove all settings</source>
-        <translation type="unfinished">Удалить все настройки</translation>
+        <translation type="obsolete">Удалить все настройки</translation>
     </message>
     <message>
-        <source>&amp;Game lock</source>
+        <source>Advanced preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>While the cursor is on this computer and an app covers its whole monitor, the cursor stays here. List one program per line, such as game.exe.</source>
+        <source>Tray icon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Never lock for these programs:</source>
+        <source>Keep this computer awake while sharing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>chrome.exe</source>
+        <source>Show the version in the window title</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Always lock for these programs, even in a window:</source>
+        <source>Network address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>game.exe</source>
+        <source>Encrypt the connection (TLS)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Available on Windows x64 and Apple Silicon Macs.</source>
+        <source>Browse…</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only accept computers I have approved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More detail than Info can slow sharing down.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include details about this window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save logs to a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run as a background service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also work on the login screen and in administrator prompts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run a command when the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enters this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaves this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove all settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monochrome</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished">Расширенные</translation>
     </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
     <message>
         <source>Settings are read only</source>
-        <translation type="unfinished">Настройки доступны только для чтения</translation>
+        <translation type="obsolete">Настройки доступны только для чтения</translation>
+    </message>
+    <message>
+        <source>Settings are read-only</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 is not writable</source>
         <translation type="unfinished">%1 недоступен для записи</translation>
+    </message>
+    <message>
+        <source>Undo changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use defaults</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Close and save changes</source>
@@ -1567,48 +2228,56 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished">Закройте изменения и забудьте о них</translation>
     </message>
     <message>
+        <source>Go back to the saved settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go back to the settings %1 came with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset to stored values</source>
-        <translation type="unfinished">Сбросить до сохраненных значений</translation>
+        <translation type="obsolete">Сбросить до сохраненных значений</translation>
     </message>
     <message>
         <source>Reset to default values</source>
-        <translation type="unfinished">Сбросить до значений по умолчанию</translation>
+        <translation type="obsolete">Сбросить до значений по умолчанию</translation>
     </message>
 </context>
 <context>
     <name>StatusBar</name>
     <message>
         <source>%1 is not running</source>
-        <translation>%1 не запущен</translation>
+        <translation type="vanished">%1 не запущен</translation>
     </message>
     <message>
         <source>%1 is starting...</source>
-        <translation>%1 запускается...</translation>
+        <translation type="vanished">%1 запускается...</translation>
     </message>
     <message>
         <source>%1 will retry in a moment...</source>
-        <translation>%1 скоро повторит попытку...</translation>
+        <translation type="vanished">%1 скоро повторит попытку...</translation>
     </message>
     <message>
         <source>%1 is stopping...</source>
-        <translation>%1 останавливается...</translation>
+        <translation type="vanished">%1 останавливается...</translation>
     </message>
     <message>
         <source>%1 is waiting for clients</source>
-        <translation>%1 ожидает подключения клиентов</translation>
+        <translation type="vanished">%1 ожидает подключения клиентов</translation>
     </message>
     <message>
         <source>%1 is connected as client of %2</source>
-        <translation>%1 подключен как клиент к %2</translation>
+        <translation type="vanished">%1 подключен как клиент к %2</translation>
     </message>
     <message>
         <source>%1 is disconnected</source>
-        <translation>%1 отключен</translation>
+        <translation type="vanished">%1 отключен</translation>
     </message>
     <message numerus="yes">
         <source>%1 is connected, with %n client(s): %2</source>
         <extracomment>Shown when in server mode and at least 1 client is connected %1 is replaced by the app name %2 will be a list of at least one client %n will be replaced by the number of clients (n is &gt;=1), it is not requried to be in the translation</extracomment>
-        <translation>
+        <translation type="vanished">
             <numerusform>%1 подключен к %n клиенту: %2</numerusform>
             <numerusform>%1 подключен к %n клиентам: %2</numerusform>
             <numerusform>%1 подключен к %n клиентам: %2</numerusform>
@@ -1617,7 +2286,7 @@ Enabling this setting will disable the server config GUI.</source>
     <message>
         <source>Clients:
  %1</source>
-        <translation>Клиенты:
+        <translation type="vanished">Клиенты:
  %1</translation>
     </message>
     <message>
@@ -1626,7 +2295,7 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>View local fingerprint</source>
-        <translation>Показать локальный отпечаток</translation>
+        <translation type="vanished">Показать локальный отпечаток</translation>
     </message>
     <message>
         <source>Update available</source>
@@ -1634,19 +2303,19 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>%1 is connecting...</source>
-        <translation>%1 подключается...</translation>
+        <translation type="vanished">%1 подключается...</translation>
     </message>
     <message>
         <source>%1 is waiting %2 seconds before the next retry</source>
-        <translation type="unfinished">%1 ожидает %2 секунд перед следующей попыткой</translation>
+        <translation type="obsolete">%1 ожидает %2 секунд перед следующей попыткой</translation>
     </message>
     <message>
         <source>%1 Encryption Enabled</source>
-        <translation>Шифрование %1 включено</translation>
+        <translation type="vanished">Шифрование %1 включено</translation>
     </message>
     <message>
         <source>Encryption Disabled</source>
-        <translation>Шифрование отключено</translation>
+        <translation type="vanished">Шифрование отключено</translation>
     </message>
 </context>
 <context>
@@ -1679,10 +2348,6 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Connection setup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Software update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1692,6 +2357,10 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show or hide the log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1716,6 +2385,10 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cursor locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1747,7 +2420,35 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Share this keyboard and mouse</source>
+        <source>Nothing is shared right now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not set up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 is ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1759,7 +2460,31 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Locked by you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Staying on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Held by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Sharing with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Seamline on the other computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1771,32 +2496,12 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Get started</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Receive</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Автоматически</translation>
-    </message>
-    <message>
-        <source>Locked · %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cursor locked · %1</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Keep the cursor here in full-screen apps</source>
@@ -1827,6 +2532,10 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Check for updates</source>
+        <translation type="unfinished">Проверить обновления</translation>
+    </message>
+    <message>
         <source>Check now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1836,10 +2545,6 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Up to date</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Install build %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1856,10 +2561,6 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Restarting…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Failed · Retry</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

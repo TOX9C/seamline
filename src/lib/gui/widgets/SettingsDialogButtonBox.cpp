@@ -5,6 +5,7 @@
  */
 
 #include "SettingsDialogButtonBox.h"
+#include "common/Constants.h"
 #include "common/Settings.h"
 
 #include <QDialogButtonBox>
@@ -27,7 +28,10 @@ SettingsDialogButtonBox::SettingsDialogButtonBox(QWidget *parent)
   m_buttonBox->addButton(QDialogButtonBox::RestoreDefaults);
   settingsWritableChanged(Settings::isWritable());
 
+  m_buttonBox->button(QDialogButtonBox::Save)->setDefault(true);
+
   auto layout = new QHBoxLayout(this);
+  layout->setContentsMargins(0, 0, 0, 0);
   layout->addWidget(m_lblIcon);
   layout->addWidget(m_lblText);
   layout->addWidget(m_buttonBox);
@@ -71,13 +75,16 @@ void SettingsDialogButtonBox::changeEvent(QEvent *e)
 
 void SettingsDialogButtonBox::updateText()
 {
-  m_lblText->setText(tr("Settings are read only"));
+  m_lblText->setText(tr("Settings are read-only"));
   m_lblText->setToolTip(tr("%1 is not writable").arg(Settings::settingsFile()));
 
+  m_buttonBox->button(QDialogButtonBox::Reset)->setText(tr("Undo changes"));
+  m_buttonBox->button(QDialogButtonBox::RestoreDefaults)->setText(tr("Use defaults"));
   m_buttonBox->button(QDialogButtonBox::Save)->setToolTip(tr("Close and save changes"));
   m_buttonBox->button(QDialogButtonBox::Cancel)->setToolTip(tr("Close and forget changes"));
-  m_buttonBox->button(QDialogButtonBox::Reset)->setToolTip(tr("Reset to stored values"));
-  m_buttonBox->button(QDialogButtonBox::RestoreDefaults)->setToolTip(tr("Reset to default values"));
+  m_buttonBox->button(QDialogButtonBox::Reset)->setToolTip(tr("Go back to the saved settings"));
+  m_buttonBox->button(QDialogButtonBox::RestoreDefaults)
+      ->setToolTip(tr("Go back to the settings %1 came with").arg(kAppName));
 }
 
 void SettingsDialogButtonBox::settingsWritableChanged(bool writable)

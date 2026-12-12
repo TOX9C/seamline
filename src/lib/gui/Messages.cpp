@@ -35,25 +35,51 @@ void raiseCriticalDialog()
   }
 }
 
+namespace {
+
+//! \p text says what happened in a few words, \p details the rest
+void compose(QMessageBox &box, QMessageBox::Icon icon, const QString &text, const QString &details)
+{
+  box.setIcon(icon);
+  box.setWindowTitle(kAppName);
+  box.setText(text);
+  box.setInformativeText(details);
+}
+
+void showMessage(QWidget *parent, QMessageBox::Icon icon, const QString &text, const QString &details)
+{
+  QMessageBox box(parent);
+  compose(box, icon, text, details);
+  box.exec();
+}
+
+} // namespace
+
+void showWarning(QWidget *parent, const QString &text, const QString &details)
+{
+  showMessage(parent, QMessageBox::Warning, text, details);
+}
+
 void showErrorDialog(const QString &message, const QString &fileLine, QtMsgType type)
 {
-  auto errorType = QtFatalMsg ? QObject::tr("fatal error") : QObject::tr("error");
-  auto title = QStringLiteral("%1 %2").arg(kAppName, errorType);
-  auto text = QObject::tr(
-                  R"(<p>Please <a href="%1">report a bug</a>)"
-                  " and copy/paste the following error:</p><pre>v%2\n%3\n%4</pre>"
-  )
-                  .arg(kUrlHelp, kVersion, message, fileLine);
+  const bool fatal = type == QtFatalMsg;
+  const auto text = fatal ? QObject::tr("%1 has to close").arg(kAppName) : QObject::tr("Something went wrong");
+  // the two parts of the error are not ours, so nothing in them may act as markup
+  const auto details =
+      QObject::tr(R"(<p>Please <a href="%1">report this</a> and include the error below.</p>)").arg(kUrlHelp) +
+      QStringLiteral("<pre>v%1\n%2\n%3</pre>")
+          .arg(QLatin1String(kVersion), message.toHtmlEscaped(), fileLine.toHtmlEscaped());
 
-  if (type == QtFatalMsg) {
-    text.prepend(QObject::tr("<p>Sorry, a fatal error has occurred and the application must now exit.</p>\n"));
+  if (fatal) {
     // create a blocking message box for fatal errors, as we want to wait
     // until the dialog is dismissed before aborting the app.
-    QMessageBox::critical(nullptr, title, text, QMessageBox::Abort);
+    QMessageBox box;
+    compose(box, QMessageBox::Critical, text, details);
+    box.setStandardButtons(QMessageBox::Close);
+    box.exec();
     return;
   }
 
-  text.prepend(QObject::tr("<p>Sorry, a critical error has occurred.</p>\n"));
   if (!Errors::s_ignoredErrors.contains(message)) {
     // prevent message boxes piling up by deleting the last one if it exists.
     // if none exists yet, then nothing will happen.
@@ -63,8 +89,9 @@ void showErrorDialog(const QString &message, const QString &fileLine, QtMsgType 
     // message box. this is so that we don't block the message handler; if we
     // did, we would prevent new messages from being logged properly.
     // the memory will stay allocated until the app exits, which is acceptable.
-    Errors::s_criticalMessage =
-        std::make_unique<QMessageBox>(QMessageBox::Critical, title, text, QMessageBox::Ok | QMessageBox::Ignore);
+    Errors::s_criticalMessage = std::make_unique<QMessageBox>();
+    compose(*Errors::s_criticalMessage, QMessageBox::Critical, text, details);
+    Errors::s_criticalMessage->setStandardButtons(QMessageBox::Ok | QMessageBox::Ignore);
 
     QObject::connect(
         Errors::s_criticalMessage.get(), &QMessageBox::finished, //
@@ -110,78 +137,50 @@ void messageHandler(QtMsgType type, const QMessageLogContext &context, const QSt
 
 void showCloseReminder(QWidget *parent)
 {
-  auto message = QObject::tr(
-                     "<p>%1 will continue to run in the background and can be accessed via the %1 icon in your "
-                     "system notifications area. This setting can be disabled.</p>"
-  )
-                     .arg(kAppName);
+#if defined(Q_OS_MACOS)
+  auto details = QObject::tr("Open it again from the menu bar. You can change this in Preferences.");
+#else
+  auto details = QObject::tr("Open it again from the icon near the clock. You can change this in Preferences.");
+#endif
 
 #if defined(Q_OS_LINUX)
-  message.append(
+  details.append(
       QObject::tr(
-          "<p>On Linux systems using GNOME 3, the notification area might be disabled. "
-          R"(You may need to <a href="%1">enable an extension</a> to see the %2 tray icon.</p>)"
+          "<p>On GNOME the icon may be hidden. "
+          R"(<a href="%1">Enable an extension</a> to see it.</p>)"
       )
-          .arg(kUrlGnomeTrayFix, kAppName)
+          .arg(kUrlGnomeTrayFix)
   );
 #endif
 
-  QMessageBox::information(parent, kAppName, message);
+  showMessage(parent, QMessageBox::Information, QObject::tr("%1 is still running").arg(kAppName), details);
 }
 
 void showFirstServerStartMessage(QWidget *parent)
 {
-  QMessageBox::information(
-      parent, QObject::tr("%1 Server").arg(kAppName),
-      QObject::tr(
-          "<p>Great, the %1 server is now running.</p>"
-          "<p>Now you can connect your client computers to this server. "
-          "You should see a prompt here on the server when a new client tries to connect.</p>"
-      )
+  showMessage(
+      parent, QMessageBox::Information, QObject::tr("Ready to share"),
+      QObject::tr("Open %1 on your other computer and choose Receive. This computer asks you before it adds a new one.")
           .arg(kAppName)
   );
 }
 
 void showFirstConnectedMessage(QWidget *parent)
 {
-  auto message = QObject::tr("<p>%1 is now connected!</p>").arg(kAppName);
+  const bool server =
+      Settings::value(Settings::Core::CoreMode).value<Settings::CoreMode>() == Settings::CoreMode::Server;
+  auto details = server ? QObject::tr("Move the mouse past the edge of the screen to reach the other computer.")
+                        : QObject::tr("The other computer can now control this one.");
 
-  if (Settings::value(Settings::Core::CoreMode).value<Settings::CoreMode>() == Settings::Server) {
-    message.append(
-        QObject::tr(
-            "<p>Try moving your mouse to your other computer. Once there, go ahead "
-            "and type something.</p>"
-            "<p>Don't forget, you can copy and paste between computers too.</p>"
-        )
-    );
-  } else {
-    message.append(QObject::tr("<p>Try controlling this computer remotely.</p>"));
-  }
-
-  using ProcessMode = Settings::ProcessMode;
-
-  if (Settings::value(Settings::Core::ProcessMode).value<ProcessMode>() == ProcessMode::Desktop &&
-      !Settings::value(Settings::Gui::CloseToTray).toBool()) {
-    message.append(
-        QObject::tr(
-            "<p>As you do not have the setting enabled to keep %1 running in "
-            "the background, you'll need to keep this window open or minimized "
-            "to keep %1 running.</p>"
-        )
-            .arg(kAppName)
-    );
-  } else {
-    message.append(
-        QObject::tr(
-            "<p>You can now close this window and %1 will continue to run in "
-            "the background. This setting can be disabled.</p>"
-        )
-            .arg(kAppName)
-    );
-  }
-
-  const auto title = QObject::tr("%1 Connected").arg(kAppName);
-  QMessageBox::information(parent, title, message);
+  const bool stopsWithWindow =
+      Settings::value(Settings::Core::ProcessMode).value<Settings::ProcessMode>() == Settings::ProcessMode::Desktop &&
+      !Settings::value(Settings::Gui::CloseToTray).toBool();
+  details.append(QStringLiteral("\n\n"));
+  details.append(
+      stopsWithWindow ? QObject::tr("Keep this window open or minimized. Closing it ends the connection.")
+                      : QObject::tr("You can close this window. The connection stays on in the background.")
+  );
+  showMessage(parent, QMessageBox::Information, QObject::tr("Your computers are connected"), details);
 }
 
 bool showNewClientPrompt(QWidget *parent, const QString &clientName)
@@ -190,19 +189,20 @@ bool showNewClientPrompt(QWidget *parent, const QString &clientName)
       Settings::value(Settings::Security::CheckPeers).toBool()) {
     // When peer auth is enabled you will be prompted to allow the connection before seeing this dialog.
     // This is why we do not show a dialog with an option to ignore the new client
-    QMessageBox::information(
-        parent, QObject::tr("%1 - New Client").arg(kAppName),
-        QObject::tr(
-            "A new client called '%1' has been accepted. You'll need to add it to your server's computer layout."
-        )
-            .arg(clientName)
+    showMessage(
+        parent, QMessageBox::Information, QObject::tr("%1 can connect now").arg(clientName),
+        QObject::tr("Next, place it in the display layout so the cursor can reach it.")
     );
     return true;
   }
   QMessageBox message(parent);
+  compose(
+      message, QMessageBox::Question, QObject::tr("%1 wants to connect").arg(clientName),
+      QObject::tr("Add it to let this keyboard and mouse control it.")
+  );
   message.addButton(QObject::tr("Ignore"), QMessageBox::RejectRole);
-  message.addButton(QObject::tr("Add client"), QMessageBox::AcceptRole);
-  message.setText(QObject::tr("A new client called '%1' wants to connect").arg(clientName));
+  const auto add = message.addButton(QObject::tr("Add computer"), QMessageBox::AcceptRole);
+  message.setDefaultButton(add);
   message.exec();
   return message.buttonRole(message.clickedButton()) == QMessageBox::AcceptRole;
 }
@@ -210,34 +210,27 @@ bool showNewClientPrompt(QWidget *parent, const QString &clientName)
 bool showDaemonOffline(QWidget *parent)
 {
   QMessageBox message(parent);
-  message.setIcon(QMessageBox::Warning);
-  message.setWindowTitle(QObject::tr("Background service offline"));
-
-  message.addButton(QObject::tr("Retry"), QMessageBox::AcceptRole);
-  const auto ignore = message.addButton(QObject::tr("Ignore"), QMessageBox::RejectRole);
-  const auto disable = message.addButton(QObject::tr("Disable"), QMessageBox::NoRole);
-
-  message.setText(
+  compose(
+      message, QMessageBox::Warning, QObject::tr("The background service is not running"),
       QObject::tr(
-          "<p>There was a problem finding the %1 background service (daemon).</p>"
-          "<p>The background service makes %1 work with UAC prompts and the login screen.</p>"
-          "<p>If don't want to use the background service and intentionally stopped it, "
-          "you can prevent it's use by disabling this feature.</p>"
-          "<p>If you did not stop the background service intentionally, there may be a problem with it. "
-          "Please retry or try restarting the %1 service from the Windows services program.</p>"
+          "%1 needs it to work on the login screen and in administrator prompts.\n\n"
+          "Try again, or restart the %1 service in Windows Services. If you stopped it on purpose, turn it off here."
       )
           .arg(kAppName)
   );
+
+  const auto retry = message.addButton(QObject::tr("Try again"), QMessageBox::AcceptRole);
+  const auto ignore = message.addButton(QObject::tr("Not now"), QMessageBox::RejectRole);
+  const auto disable = message.addButton(QObject::tr("Turn off service"), QMessageBox::ActionRole);
+  message.setDefaultButton(retry);
+  message.setEscapeButton(ignore);
   message.exec();
 
-  if (message.clickedButton() == ignore) {
-    return false;
-  } else if (message.clickedButton() == disable) {
+  if (message.clickedButton() == disable) {
     Settings::setValue(Settings::Core::ProcessMode, Settings::ProcessMode::Desktop);
     return false;
   }
-
-  return true;
+  return message.clickedButton() != ignore;
 }
 
 } // namespace deskflow::gui::messages

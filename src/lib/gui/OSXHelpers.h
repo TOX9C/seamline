@@ -17,5 +17,6 @@ bool isOSXInterfaceStyleDark();
 void forceAppActive();
 void macOSNativeHide();
 void installQuitHandler(std::function<bool()> shouldQuit);
+class QColor;
 class QWidget;
-void blendTitleBar(QWidget *widget, bool dark);
+void blendTitleBar(QWidget *widget, const QColor &color, bool hideTitle);

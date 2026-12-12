@@ -33,7 +33,6 @@ class QPushButton;
 
 class DeskflowApplication;
 class LogDock;
-class StatusBar;
 class QDialog;
 namespace deskflow::gui {
 class QuickPanel;
@@ -88,7 +87,7 @@ private:
    * @brief updateText Update all text not in the UI
    */
   void updateText();
-  void toggleLogVisible(bool visible);
+  void toggleLogVisible();
 
   void settingsChanged(const QString &key = QString());
   void serverConfigSaving();
@@ -109,7 +108,6 @@ private:
   void resetCore();
 
   void showMyFingerprint();
-  void updateSecurityIcon(bool visible);
   void updateNetworkInfo();
 
   void updateModeControls();
@@ -142,7 +140,8 @@ private:
   void daemonIpcClientConnectionFailed();
   void toggleCanRunCore(bool enableButtons);
   void updateIpLabel(const QStringList &addresses);
-  void updateTimeoutDelay(int newDelay);
+  //! Shows \p address in the setup, and \p problem in place of the usual advice
+  void showAddress(const QString &address, const QString &problem = {});
   void setHelpFilePath();
   void showHelpViewer() const;
 
@@ -183,7 +182,6 @@ private:
   deskflow::gui::ipc::DaemonIpcClient *m_daemonIpcClient = nullptr;
 
   LogDock *m_logDock;
-  StatusBar *m_statusBar = nullptr;
   deskflow::gui::update::Updater m_updater;
   QAction *m_checkUpdates = nullptr;
   deskflow::gui::QuickPanel *m_panel = nullptr;

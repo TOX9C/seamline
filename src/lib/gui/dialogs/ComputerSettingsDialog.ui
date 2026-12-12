@@ -11,9 +11,14 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Computer settings</string>
+   <string>Computer</string>
   </property>
   <layout class="QVBoxLayout" name="_2">
+   <property name="spacing"><number>14</number></property>
+   <property name="leftMargin"><number>18</number></property>
+   <property name="topMargin"><number>16</number></property>
+   <property name="rightMargin"><number>18</number></property>
+   <property name="bottomMargin"><number>18</number></property>
    <item>
     <widget class="QGroupBox" name="groupComputerName">
      <property name="sizePolicy">
@@ -23,7 +28,7 @@
       </sizepolicy>
      </property>
      <property name="title">
-      <string>Computer Info</string>
+      <string>Computer</string>
      </property>
      <layout class="QVBoxLayout" name="_3">
       <item>
@@ -108,7 +113,7 @@
        <item>
         <widget class="QGroupBox" name="groupModifers">
          <property name="title">
-          <string>Modifier Keys</string>
+          <string>Modifier keys</string>
          </property>
          <layout class="QFormLayout" name="formLayout_2">
           <item row="0" column="0">
@@ -438,18 +443,21 @@
        <item>
         <widget class="QGroupBox" name="groupDeadCorners">
          <property name="title">
-          <string>Dead Corners</string>
+          <string>Corners that keep the cursor</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_2">
           <property name="spacing">
-           <number>20</number>
+           <number>10</number>
           </property>
           <property name="sizeConstraint">
            <enum>QLayout::SizeConstraint::SetMinAndMaxSize</enum>
           </property>
           <item>
-           <layout class="QHBoxLayout" name="layoutDeadCornersTop">
-            <item>
+           <layout class="QGridLayout" name="layoutDeadCorners">
+            <property name="horizontalSpacing">
+             <number>12</number>
+            </property>
+            <item row="0" column="0">
              <widget class="QCheckBox" name="chkDeadTopLeft">
               <property name="minimumSize">
                <size>
@@ -457,15 +465,15 @@
                 <height>0</height>
                </size>
               </property>
-              <property name="toolTip">
-               <string>Top Left</string>
+              <property name="text">
+               <string>Top left</string>
               </property>
               <property name="autoRepeatInterval">
                <number>100</number>
               </property>
              </widget>
             </item>
-            <item>
+            <item row="0" column="1">
              <widget class="QCheckBox" name="chkDeadTopRight">
               <property name="minimumSize">
                <size>
@@ -473,11 +481,34 @@
                 <height>0</height>
                </size>
               </property>
-              <property name="toolTip">
-               <string>Top Right</string>
+              <property name="text">
+               <string>Top right</string>
               </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::RightToLeft</enum>
+             </widget>
+            </item>
+            <item row="1" column="0">
+             <widget class="QCheckBox" name="chkDeadBottomLeft">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="text">
+               <string>Bottom left</string>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="1">
+             <widget class="QCheckBox" name="chkDeadBottomRight">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="text">
+               <string>Bottom right</string>
               </property>
              </widget>
             </item>
@@ -522,39 +553,6 @@
             </item>
            </layout>
           </item>
-          <item>
-           <layout class="QHBoxLayout" name="layoutDeadCornersBottom">
-            <item>
-             <widget class="QCheckBox" name="chkDeadBottomLeft">
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Bottom Left</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QCheckBox" name="chkDeadBottomRight">
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Bottom Right</string>
-              </property>
-              <property name="layoutDirection">
-               <enum>Qt::LayoutDirection::RightToLeft</enum>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
          </layout>
         </widget>
        </item>
@@ -577,7 +575,7 @@
              </sizepolicy>
             </property>
             <property name="text">
-             <string>SCROLL LOCK key</string>
+             <string>Scroll Lock key</string>
             </property>
            </widget>
           </item>
@@ -590,7 +588,7 @@
              </sizepolicy>
             </property>
             <property name="text">
-             <string>CAPS LOCK key</string>
+             <string>Caps Lock key</string>
             </property>
            </widget>
           </item>
@@ -603,7 +601,7 @@
              </sizepolicy>
             </property>
             <property name="text">
-             <string>NUM LOCK key</string>
+             <string>Num Lock key</string>
             </property>
            </widget>
           </item>
@@ -626,10 +624,10 @@
           <item>
            <widget class="QCheckBox" name="chkWeakX11Focus">
             <property name="toolTip">
-             <string>X11 computers Only, When enabled the client will not give focus to its focused window as soon as the client is switched to. This can help prevent unwanted focus stealing with some X11 setups.</string>
+             <string>Only for computers that use X11. Stops a window there from taking the focus as soon as the cursor arrives.</string>
             </property>
             <property name="text">
-             <string>Weaken X11 Focus</string>
+             <string>Weaken X11 focus</string>
             </property>
            </widget>
           </item>
@@ -645,7 +643,7 @@
           </sizepolicy>
          </property>
          <property name="title">
-          <string>Aliases</string>
+          <string>Other names</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout">
           <item>

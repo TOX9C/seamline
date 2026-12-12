@@ -144,14 +144,14 @@ struct CursorLock {
 
 The watcher reports facts and does not apply the decision table. The platform library does not link the server library, so `ServerApp` applies `gameHoldingLock` to each report and calls `Server::setAutoGameLock`. The hooks are out of context, so Windows delivers them to the thread that set them while it pumps messages. That thread is the server's main thread, which runs the event queue, so the watcher needs no thread of its own.
 
-The two lists live in the settings keys `server/gameLockNever` and `server/gameLockAlways`. The **Game lock** tab of the settings dialog, shown on Windows only, edits them with one exe name per line. `ServerApp` reads them through `Settings::value` when the server starts. A server that disables the lock to computer ignores the game lock too.
+The two lists live in the settings keys `server/gameLockNever` and `server/gameLockAlways`. The **Game Lock** row of the main window, shown on Windows only, opens a dialog that edits them, one app per row. `ServerApp` reads them through `Settings::value` when the server starts. A server that disables the lock to computer ignores the game lock too.
 
 ### Lock indicator
 
 The lock state shows in two places only. Nothing appears over the screen.
 
 - The tray icon changes to a locked variant while the lock is on.
-- The main window status bar shows the lock and its reason, for example `Locked to Windows-PC (game: valorant.exe)`.
+- The main window shows **Cursor locked** and what holds it, for example `Held by League of Legends`.
 
 The GUI learns the lock state from the core log. `Server::publishCursorLock` writes one line when the server starts and one each time the lock or its reason changes:
 
@@ -159,7 +159,7 @@ The GUI learns the lock state from the core log. `Server::publishCursorLock` wri
 - `cursor locked to current computer (manual)`, which also covers the default lock state
 - `cursor unlocked from current computer`
 
-`parseCursorLockLine` in `src/lib/gui/core/CursorLockStatus.h` reads these lines, and `MainWindow` updates the tray icon and status bar from it.
+`parseCursorLockLine` in `src/lib/gui/core/CursorLockStatus.h` reads these lines, and `MainWindow` updates the tray icon and the main window from it.
 
 In service mode the GUI follows the daemon's log file from its end, so a core that was already running may hold a lock that only earlier lines tell of. When the GUI starts to follow the file and its core is a server in state Started, `recoverCursorLock` takes the state from the last lock line of the current run. Every core process logs `starting core` from `App::run` when it starts, so a lock line before the last such line belongs to an earlier run and is ignored. The server logs its lock state once when it starts, so the current run always has a lock line after its `starting core` line. `lastCursorLockInLog` reads the whole log file, at most its last 2 MiB, from the end back to the first lock line or `starting core` line. The daemon renames a log over 1 MiB to `<log>.1` and starts a new file, so when the whole current file has neither line, the search goes on from the end of `<log>.1`. A client core, or a core the GUI does not show as running, recovers nothing. When the run started before `<log>.1` began, the GUI shows no lock until the next change. A `starting core` line that arrives while the GUI follows the file also clears the indicator, because the run that held the lock has ended. The GUI shows no lock while the core is not running. The lines are INFO lines, so a log level that hides INFO lines, such as Warning, also hides the indicator.
 
@@ -172,4 +172,4 @@ The Windows PC runs the server, so both changes need a Windows build. The fork's
 1. Split displays: protocol message, Mac client sender, server routing, and unit tests for edge routing.
 2. Split displays: layout editor **Display** setting.
 3. Game lock: `CursorLock` model and the Windows detector.
-4. Game lock: settings lists, tray icon, and status bar.
+4. Game lock: settings lists, tray icon, and main window.

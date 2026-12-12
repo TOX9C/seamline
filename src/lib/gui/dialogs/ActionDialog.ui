@@ -17,9 +17,14 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Configure Action</string>
+   <string>Hotkey action</string>
   </property>
   <layout class="QVBoxLayout" name="_2">
+   <property name="spacing"><number>12</number></property>
+   <property name="leftMargin"><number>18</number></property>
+   <property name="topMargin"><number>16</number></property>
+   <property name="rightMargin"><number>18</number></property>
+   <property name="bottomMargin"><number>18</number></property>
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_4">
      <item>
@@ -40,17 +45,17 @@
       <widget class="QComboBox" name="comboActionType">
        <item>
         <property name="text">
-         <string>Press key(s)</string>
+         <string>Press keys</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Release key(s)</string>
+         <string>Release keys</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Press and release key(s)</string>
+         <string>Press and release keys</string>
         </property>
        </item>
        <item>
@@ -70,12 +75,12 @@
        </item>
        <item>
         <property name="text">
-         <string>Modify the cursor lock</string>
+         <string>Change the cursor lock</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Restart the server</string>
+         <string>Restart sharing</string>
         </property>
        </item>
       </widget>
@@ -125,17 +130,17 @@
        </property>
        <item>
         <property name="text">
-         <string>Toggle the cursor lock</string>
+         <string>Turn the cursor lock on or off</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Enable the cursor lock</string>
+         <string>Lock the cursor here</string>
         </property>
        </item>
        <item>
         <property name="text">
-         <string>Disable the cursor lock</string>
+         <string>Unlock the cursor</string>
         </property>
        </item>
       </widget>
@@ -147,6 +152,9 @@
    </item>
    <item>
     <widget class="QGroupBox" name="groupComputers">
+     <property name="flat">
+      <bool>true</bool>
+     </property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
        <horstretch>0</horstretch>
@@ -154,9 +162,13 @@
       </sizepolicy>
      </property>
      <property name="title">
-      <string>Computers to receive this event</string>
+      <string>Send the keys to</string>
      </property>
      <layout class="QHBoxLayout" name="_3">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>2</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
       <item>
        <widget class="QListWidget" name="listComputers">
         <property name="sizeAdjustPolicy">

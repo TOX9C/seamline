@@ -8,7 +8,6 @@
 #include "LineEditValidator.h"
 #include "ValidationError.h"
 
-#include <QApplication>
 #include <QLineEdit>
 #include <QStyle>
 #include <QValidator>
@@ -47,30 +46,10 @@ QValidator::State LineEditValidator::validate(QString &input, int &) const
 
   const bool isEmpty = errorMessage.isEmpty();
 
-  if (isEmpty) {
-    m_pLineEdit->setStyleSheet({});
-  } else { // The values here are for fusion style
-    int radius = 3;
-    int padVer = 2;
-    int padHor = 0;
-    int borderWidth = 1;
-    if (const auto wStyle = QApplication::style()->name().toLower(); wStyle == QStringLiteral("breeze")) {
-      radius = 6;
-      padVer = 5;
-      padHor = 5;
-    } else if (wStyle == QStringLiteral("macos")) {
-      radius = 4;
-      padVer = 1;
-      borderWidth = 3;
-    } else if (wStyle == QStringLiteral("windows")) {
-      padVer = 1;
-      padHor = 1;
-    }
-    m_pLineEdit->setStyleSheet(QStringLiteral("border-radius: %1px; padding: %2px %3px; border: %4px solid crimson;")
-                                   .arg(
-                                       QString::number(radius), QString::number(padVer), QString::number(padHor),
-                                       QString::number(borderWidth)
-                                   ));
+  if (m_pLineEdit->property("invalid").toBool() == isEmpty) {
+    m_pLineEdit->setProperty("invalid", !isEmpty);
+    m_pLineEdit->style()->unpolish(m_pLineEdit);
+    m_pLineEdit->style()->polish(m_pLineEdit);
   }
 
   if (m_pError) {

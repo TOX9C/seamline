@@ -12,7 +12,6 @@
 
 #include <QWidget>
 
-class QDialog;
 class QLabel;
 class QPushButton;
 class ServerConfig;
@@ -31,9 +30,8 @@ public:
   );
   void setUpdate(const update::Machine &state);
   void setFingerprintAvailable(bool available);
-  static QPixmap screens(int count, int primary, int laptop, bool locked = false);
-  static void styleDialog(QDialog *dialog);
-  static void applyAppearance();
+  //! The name people know \p executable by, such as "Google Chrome" for chrome.exe
+  static QString appName(const QString &executable);
   void refreshAppearance();
 
 Q_SIGNALS:
@@ -47,6 +45,9 @@ Q_SIGNALS:
   void fingerprintRequested();
   void logsRequested();
 
+protected:
+  void showEvent(QShowEvent *event) override;
+
 private:
   QLabel *m_logo;
   QLabel *m_indicator;
@@ -59,6 +60,7 @@ private:
   PanelRow *m_clipboard;
   PanelRow *m_setup;
   QPushButton *m_security;
+  QPushButton *m_logs;
   PanelRow *m_update;
 };
 

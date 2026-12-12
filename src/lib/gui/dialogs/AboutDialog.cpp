@@ -14,37 +14,48 @@
 #include "common/VersionInfo.h"
 
 #include <QClipboard>
+#include <QPushButton>
+
+namespace {
+
+const auto kUrlDeskflow = QStringLiteral("https://github.com/deskflow/deskflow");
+const auto kUrlBreezeIcons = QStringLiteral("https://develop.kde.org/frameworks/breeze-icons/");
+const auto kUrlLicense = QStringLiteral("https://www.gnu.org/licenses/old-licenses/gpl-2.0.html");
+
+QString link(const QString &url, const QString &text)
+{
+  return QStringLiteral("<a href=\"%1\">%2</a>").arg(url, text);
+}
+
+} // namespace
 
 AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent), ui{std::make_unique<Ui::AboutDialog>()}
 {
   ui->setupUi(this);
 
-  const int px = (fontMetrics().height() * 6);
-  const QSize pixmapSize(px, px);
-  ui->lblIcon->setFixedSize(pixmapSize);
-
-  ui->lblIcon->setPixmap(QPixmap(QIcon::fromTheme(kRevFqdnName).pixmap(QSize().scaled(pixmapSize, Qt::KeepAspectRatio)))
-  );
-
-  ui->btnCopyVersion->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::EditCopy));
-  connect(ui->btnCopyVersion, &QPushButton::clicked, this, &AboutDialog::copyVersionText);
-
-  ui->lblVersion->setText(kDisplayVersion);
+  constexpr int kIconSize = 56;
+  constexpr int kTextWidth = 400;
+  ui->lblIcon->setPixmap(QIcon::fromTheme(kRevFqdnName).pixmap(QSize(kIconSize, kIconSize), devicePixelRatioF()));
+  ui->lblVersion->setText(tr("Version %1").arg(kDisplayVersion));
   ui->lblDescription->setText(kAppDescription);
+  ui->linkContributors->setText(tr("Based on %1, with icons from %2. Free software under the %3.")
+                                    .arg(
+                                        link(kUrlDeskflow, QStringLiteral("Deskflow")),
+                                        link(kUrlBreezeIcons, QStringLiteral("KDE Breeze")),
+                                        link(kUrlLicense, tr("GNU GPL version 2"))
+                                    ));
   ui->lblCopyright->setText(kCopyright);
+  //: %1 is a list of names
+  ui->lblImportantDevs->setText(tr("Built on the work of %1 and many others.").arg(s_awesomeDevs.join(", ")));
+  ui->linkContributors->setFixedWidth(kTextWidth);
+  ui->lblImportantDevs->setFixedWidth(kTextWidth);
+  layout()->setSizeConstraint(QLayout::SetFixedSize);
 
-  // Use non-breaking space in each awesome dev name so names are not split across lines.
-  QStringList devsNbsp;
-  for (const auto &dev : s_awesomeDevs) {
-    QString withNbsp = dev;
-    devsNbsp.append(withNbsp.replace(" ", QStringLiteral("&nbsp;")));
-  }
-
-  ui->lblImportantDevs->setTextFormat(Qt::RichText);
-  ui->lblImportantDevs->setText(QStringLiteral("%1\n").arg(devsNbsp.join(", ")));
-
-  ui->btnOk->setDefault(true);
-  connect(ui->btnOk, &QPushButton::clicked, this, &AboutDialog::close);
+  connect(ui->btnCopyVersion, &QPushButton::clicked, this, &AboutDialog::copyVersionText);
+  auto *close = ui->buttonBox->button(QDialogButtonBox::Close);
+  close->setDefault(true);
+  close->setFocus();
+  connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 }
 
 void AboutDialog::copyVersionText() const
@@ -63,6 +74,7 @@ void AboutDialog::copyVersionText() const
                         .arg(qEnvironmentVariable("XDG_CURRENT_DESKTOP"), qEnvironmentVariable("XDG_SESSION_TYPE")));
 #endif
   QGuiApplication::clipboard()->setText(infoString);
+  ui->btnCopyVersion->setText(tr("Copied"));
 }
 
 AboutDialog::~AboutDialog() = default;

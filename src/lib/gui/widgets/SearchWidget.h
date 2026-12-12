@@ -25,6 +25,7 @@ protected:
   void changeEvent(QEvent *e) override;
 
 private:
+  void refreshIcons();
   void toggleVisible(bool visible = false);
   void setText();
   void next();

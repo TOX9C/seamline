@@ -14,10 +14,15 @@
    <string>Hotkey</string>
   </property>
   <layout class="QVBoxLayout">
+   <property name="spacing"><number>14</number></property>
+   <property name="leftMargin"><number>20</number></property>
+   <property name="topMargin"><number>18</number></property>
+   <property name="rightMargin"><number>20</number></property>
+   <property name="bottomMargin"><number>18</number></property>
    <item>
     <widget class="QLabel" name="label">
      <property name="text">
-      <string>Enter the specification for the hotkey:</string>
+      <string>Click the field, then press the keys or mouse button to use.</string>
      </property>
     </widget>
    </item>

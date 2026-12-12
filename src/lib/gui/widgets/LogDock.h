@@ -26,6 +26,7 @@ protected:
   void changeEvent(QEvent *e) override;
 
 private:
+  void refreshIcons();
   LogWidget *m_textLog = nullptr;
   QPushButton *m_btnClose = nullptr;
   QPushButton *m_btnFloat = nullptr;

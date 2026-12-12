@@ -4,19 +4,22 @@
  */
 
 #include "QuickDialogs.h"
+#include "gui/Theme.h"
 #include "gui/config/ServerConfig.h"
-#include "gui/widgets/QuickPanel.h"
-
 #include "gui/update/Updater.h"
-#include <QCoreApplication>
+#include "gui/widgets/QuickPanel.h"
+#include "gui/widgets/Symbols.h"
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QHBoxLayout>
 #include <QLabel>
+#include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QVBoxLayout>
@@ -37,15 +40,80 @@ QVBoxLayout *prepare(QDialog &dialog, const QString &title)
 {
   dialog.setObjectName("quickDialog");
   dialog.setWindowTitle(title);
-  QuickPanel::styleDialog(&dialog);
   auto *box = new QVBoxLayout(&dialog);
-  box->setContentsMargins(24, 20, 24, 20);
+  box->setContentsMargins(22, 18, 22, 20);
   box->setSpacing(14);
-  dialog.setMinimumWidth(430);
+  box->addStrut(400);
   auto *heading = label(title);
   heading->setObjectName("heading");
   box->addWidget(heading);
   return box;
+}
+
+QLabel *mutedLabel(const QString &text)
+{
+  auto *result = label(text);
+  theme::setRole(result, QStringLiteral("muted"));
+  return result;
+}
+
+//! A raised group of rows, like the ones in the main window
+QVBoxLayout *addCard(QVBoxLayout *box)
+{
+  auto *card = new QWidget;
+  theme::setRole(card, QStringLiteral("card"));
+  card->setAttribute(Qt::WA_StyledBackground);
+  auto *rows = new QVBoxLayout(card);
+  rows->setContentsMargins(14, 12, 14, 12);
+  rows->setSpacing(10);
+  box->addWidget(card);
+  return rows;
+}
+
+struct Screen
+{
+  QString name;
+  QString computer;
+  bool here = false;
+};
+
+//! The screens side by side as they stand on the desk, each with its name on it
+QPixmap drawScreens(const QList<Screen> &screens, const QFont &font)
+{
+  constexpr int kWidth = 400;
+  constexpr int kHeight = 96;
+  constexpr int kGap = 8;
+  constexpr int kPixmapRatio = 3;
+  QPixmap pixmap(QSize(kWidth, kHeight) * kPixmapRatio);
+  pixmap.setDevicePixelRatio(kPixmapRatio);
+  pixmap.fill(Qt::transparent);
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing);
+  auto strong = font;
+  strong.setWeight(QFont::DemiBold);
+  auto small = font;
+  small.setPixelSize(12);
+  const qreal width = (kWidth - kGap * (screens.size() - 1.)) / static_cast<qreal>(screens.size());
+  qreal x = 0;
+  for (const auto &screen : screens) {
+    const QRectF tile(x + .5, .5, width - 1, kHeight - 1);
+    painter.setPen(QPen(theme::color(screen.here ? "@primary" : "@line"), 1));
+    painter.setBrush(theme::color(screen.here ? "@primary" : "@card"));
+    painter.drawRoundedRect(tile, 9, 9);
+    const auto text = tile.adjusted(8, 0, -8, 0);
+    const auto write = [&](const QFont &face, const QColor &color, qreal top, const QString &words) {
+      painter.setFont(face);
+      painter.setPen(color);
+      painter.drawText(
+          QRectF(text.left(), top, text.width(), 20), Qt::AlignCenter,
+          QFontMetrics(face).elidedText(words, Qt::ElideMiddle, static_cast<int>(text.width()))
+      );
+    };
+    write(strong, screen.here ? Qt::white : theme::color("@ink"), 28, screen.name);
+    write(small, screen.here ? Qt::white : theme::color("@muted"), 48, screen.computer);
+    x += width + kGap;
+  }
+  return pixmap;
 }
 
 QDialogButtonBox *actions(QDialog &dialog, bool edit)
@@ -73,43 +141,43 @@ LayoutResult chooseDisplayLayout(QWidget *parent, ServerConfig &config)
   });
   if (peer == tiles.end())
     return LayoutResult::Advanced;
+  const auto peerName = peer->name();
   QDialog dialog(parent);
   auto *box = prepare(dialog, QCoreApplication::translate("QuickDialogs", "Display layout"));
-  box->addWidget(label(
-      QCoreApplication::translate("QuickDialogs", "Use both displays of %1, one on each side of this computer.")
-          .arg(peer->name())
+  box->addWidget(mutedLabel(
+      QCoreApplication::translate("QuickDialogs", "Match this to your desk: one display of %1 on each side.")
+          .arg(peerName)
   ));
   auto *picture = new QLabel;
   picture->setAlignment(Qt::AlignCenter);
   box->addWidget(picture);
-  auto *edges = new QHBoxLayout;
-  auto *left = label({});
-  auto *right = label({});
-  for (auto *item : {left, label(QCoreApplication::translate("QuickDialogs", "This PC")), right}) {
-    item->setAlignment(Qt::AlignCenter);
-    edges->addWidget(item, 1);
-  }
-  box->addLayout(edges);
   auto *swap = new QPushButton(QCoreApplication::translate("QuickDialogs", "Swap sides"));
-  box->addWidget(swap);
-  box->addWidget(label(
+  box->addWidget(swap, 0, Qt::AlignHCenter);
+  box->addWidget(mutedLabel(
       QCoreApplication::translate(
-          "QuickDialogs",
-          "Display 1 is the leftmost screen in the other computer’s display settings. Saving restarts sharing."
+          "QuickDialogs", "Display 1 is the leftmost one in %1’s own display settings. Saving restarts sharing."
       )
+          .arg(peerName)
   ));
   auto *buttons = actions(dialog, true);
   auto *advanced =
-      buttons->addButton(QCoreApplication::translate("QuickDialogs", "Full grid…"), QDialogButtonBox::ActionRole);
+      buttons->addButton(QCoreApplication::translate("QuickDialogs", "Advanced…"), QDialogButtonBox::ActionRole);
   QObject::connect(advanced, &QPushButton::clicked, &dialog, [&] { dialog.done(2); });
   auto reversed = config;
   if (!reversed.splitPeerDisplays(true))
     return LayoutResult::Advanced;
   bool swapped = reversed == config;
   auto redraw = [&] {
-    picture->setPixmap(QuickPanel::screens(3, 1, swapped ? 2 : 0));
-    left->setText(QCoreApplication::translate("QuickDialogs", "Display %1").arg(swapped ? 2 : 1));
-    right->setText(QCoreApplication::translate("QuickDialogs", "Display %1").arg(swapped ? 1 : 2));
+    const auto display = [&peerName](int number) {
+      return Screen{QCoreApplication::translate("QuickDialogs", "Display %1").arg(number), peerName};
+    };
+    const Screen here{
+        QCoreApplication::translate("QuickDialogs", "This computer"),
+        Settings::value(Settings::Core::ComputerName).toString(), true
+    };
+    const QList<Screen> screens{display(swapped ? 2 : 1), here, display(swapped ? 1 : 2)};
+    picture->setPixmap(drawScreens(screens, dialog.font()));
+    picture->setAccessibleName(QStringLiteral("%1, %2, %3").arg(screens[0].name, screens[1].name, screens[2].name));
     buttons->button(QDialogButtonBox::Save)
         ->setEnabled(Settings::isWritable() && !((swapped ? reversed : preview) == config));
   };
@@ -132,6 +200,7 @@ bool showPreferences(QWidget *parent)
 {
   QDialog dialog(parent);
   auto *box = prepare(dialog, QCoreApplication::translate("QuickDialogs", "Preferences"));
+  auto *card = addCard(box);
   auto *row = new QHBoxLayout;
   row->addWidget(label(QCoreApplication::translate("QuickDialogs", "Appearance")));
   auto *theme = new QComboBox;
@@ -143,21 +212,23 @@ bool showPreferences(QWidget *parent)
   theme->setEnabled(Settings::isWritable());
   row->addStretch();
   row->addWidget(theme);
-  box->addLayout(row);
-  auto check = [box](const QString &key, const QString &text) {
+  card->addLayout(row);
+  auto check = [card](const QString &key, const QString &text) {
     auto *option = new QCheckBox(text);
     option->setChecked(Settings::value(key).toBool());
     option->setEnabled(Settings::isWritable());
-    box->addWidget(option);
+    card->addWidget(option);
     return option;
   };
   auto *background =
-      check(Settings::Gui::Autohide, QCoreApplication::translate("QuickDialogs", "Start with the window hidden"));
+      check(Settings::Gui::Autohide, QCoreApplication::translate("QuickDialogs", "Start in the background"));
   auto *keep = check(
       Settings::Gui::CloseToTray, QCoreApplication::translate("QuickDialogs", "Keep running when the window closes")
   );
-  auto *updates =
-      check(Settings::Gui::AutoUpdateCheck, QCoreApplication::translate("QuickDialogs", "Check for updates on launch"));
+  auto *updates = check(
+      Settings::Gui::AutoUpdateCheck,
+      QCoreApplication::translate("QuickDialogs", "Check for updates when Seamline starts")
+  );
   updates->setVisible(update::Updater::supported());
   auto *buttons = actions(dialog, true);
   buttons->button(QDialogButtonBox::Save)->setEnabled(Settings::isWritable());
@@ -171,89 +242,143 @@ bool showPreferences(QWidget *parent)
     Settings::setValue(Settings::Gui::CloseToTray, keep->isChecked());
     Settings::setValue(Settings::Gui::AutoUpdateCheck, updates->isChecked());
     Settings::save(false);
-    QuickPanel::applyAppearance();
+    theme::apply();
   }
   return result == 2;
 }
 
 bool editGameRules(QWidget *parent)
 {
+  enum Rule
+  {
+    Always,
+    Never
+  };
+  struct Editor
+  {
+    QString executable;
+    QWidget *row;
+    QComboBox *rule;
+  };
+  constexpr int kRowHeight = 40;
+  constexpr int kVisibleRows = 7;
+
   QDialog dialog(parent);
   auto *box = prepare(dialog, QCoreApplication::translate("QuickDialogs", "Game Lock"));
-  box->addWidget(label(
+  box->addWidget(mutedLabel(
       QCoreApplication::translate(
-          "QuickDialogs",
-          "Full-screen and borderless apps keep the cursor here. Choose Always to lock even in a window, or Never to "
-          "let the cursor leave."
+          "QuickDialogs", "The cursor stays on this computer while an app fills the screen. Add an app here to always "
+                          "keep the cursor, even in a window, or to never keep it."
       )
   ));
   const auto never = Settings::value(Settings::Server::GameLockNever).toStringList();
   const auto always = Settings::value(Settings::Server::GameLockAlways).toStringList();
+  const bool writable = Settings::isWritable();
+
+  auto *rows = addCard(box);
+  rows->setContentsMargins(4, 6, 4, 6);
   auto *area = new QScrollArea;
   area->setWidgetResizable(true);
-  area->setFrameShape(QFrame::NoFrame);
+  area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   auto *content = new QWidget;
   content->setObjectName("rules");
-
-  auto *rows = new QVBoxLayout(content);
-  rows->setAlignment(Qt::AlignTop);
+  auto *list = new QVBoxLayout(content);
+  list->setContentsMargins(10, 0, 6, 0);
+  list->setSpacing(0);
+  list->setAlignment(Qt::AlignTop);
+  auto *empty =
+      mutedLabel(QCoreApplication::translate("QuickDialogs", "No apps added. Every app follows the rule above."));
+  empty->setAlignment(Qt::AlignCenter);
+  empty->setFixedHeight(kRowHeight);
+  list->addWidget(empty);
   area->setWidget(content);
-  box->addWidget(area);
-  QList<QComboBox *> editors;
-  auto add = [&](const QString &name, int index) {
+  content->setAutoFillBackground(false); // setWidget() turns it on
+  area->viewport()->setAutoFillBackground(false);
+  rows->addWidget(area);
+
+  QList<Editor> editors;
+  const auto refresh = [&] {
+    const auto shown = std::ranges::count_if(editors, [](const Editor &item) { return !item.row->isHidden(); });
+    empty->setVisible(shown == 0);
+    area->setFixedHeight(std::clamp(static_cast<int>(shown), 1, kVisibleRows) * kRowHeight);
+  };
+  const auto add = [&](const QString &name, Rule rule) {
     if (name.isEmpty())
       return;
-    for (auto *editor : std::as_const(editors)) {
-      if (editor->property("executable").toString().compare(name, Qt::CaseInsensitive) == 0) {
-        area->ensureWidgetVisible(editor);
-        editor->setFocus();
+    for (const auto &editor : std::as_const(editors)) {
+      if (editor.executable.compare(name, Qt::CaseInsensitive) == 0) {
+        if (editor.row->isHidden()) {
+          editor.row->show();
+          editor.rule->setCurrentIndex(rule);
+        }
+        refresh();
+        editor.rule->setFocus();
         return;
       }
     }
-    auto *row = new QHBoxLayout;
-    auto *title = label(name);
-    title->setToolTip(name);
-    row->addWidget(title, 1);
-    auto *rule = new QComboBox;
-    rule->setAccessibleName(name);
-    rule->setProperty("executable", name);
-    rule->addItems(
-        {QCoreApplication::translate("QuickDialogs", "Full screen"),
-         QCoreApplication::translate("QuickDialogs", "Always"), QCoreApplication::translate("QuickDialogs", "Never")}
+    auto *row = new QWidget;
+    row->setFixedHeight(kRowHeight);
+    auto *line = new QHBoxLayout(row);
+    line->setContentsMargins(0, 0, 0, 0);
+    line->setSpacing(6);
+    const auto title = QuickPanel::appName(name);
+    auto *app = label(title);
+    app->setWordWrap(false);
+    app->setToolTip(name);
+    line->addWidget(app, 1);
+    auto *choice = new QComboBox;
+    choice->setAccessibleName(title);
+    choice->addItems(
+        {QCoreApplication::translate("QuickDialogs", "Always"), QCoreApplication::translate("QuickDialogs", "Never")}
     );
-    rule->setCurrentIndex(index);
-    rule->setEnabled(Settings::isWritable());
-    editors.append(rule);
-    row->addWidget(rule);
-    rows->addLayout(row);
+    choice->setCurrentIndex(rule);
+    choice->setEnabled(writable);
+    line->addWidget(choice);
+    auto *remove = new QPushButton;
+    remove->setFlat(true);
+    theme::setRole(remove, QStringLiteral("icon"));
+    remove->setFixedSize(28, 28);
+    remove->setIcon(QIcon(symbolPixmap(Symbol::Close, 14, "@muted")));
+    remove->setIconSize({14, 14});
+    remove->setAutoDefault(false);
+    remove->setToolTip(QCoreApplication::translate("QuickDialogs", "Remove %1").arg(title));
+    remove->setAccessibleName(remove->toolTip());
+    remove->setEnabled(writable);
+    QObject::connect(remove, &QPushButton::clicked, &dialog, [row, &refresh] {
+      row->hide();
+      refresh();
+    });
+    line->addWidget(remove);
+    editors.append({name, row, choice});
+    list->addWidget(row);
+    refresh();
   };
-  for (const auto &name : never)
-    add(name, 2);
   for (const auto &name : always)
-    add(name, 1);
-  area->setMinimumHeight(std::clamp(24 + static_cast<int>(editors.size()) * 39, 165, 335));
+    add(name, Always);
+  for (const auto &name : never)
+    add(name, Never);
+  refresh();
+
   auto *buttons = actions(dialog, true);
-  buttons->button(QDialogButtonBox::Save)->setEnabled(Settings::isWritable());
+  buttons->button(QDialogButtonBox::Save)->setEnabled(writable);
   auto *browse =
       buttons->addButton(QCoreApplication::translate("QuickDialogs", "Add app…"), QDialogButtonBox::ActionRole);
-  browse->setEnabled(Settings::isWritable());
+  browse->setEnabled(writable);
   QObject::connect(browse, &QPushButton::clicked, &dialog, [&] {
     const auto path = QFileDialog::getOpenFileName(
         &dialog, QCoreApplication::translate("QuickDialogs", "Choose a Windows app"), {},
         QCoreApplication::translate("QuickDialogs", "Applications (*.exe)")
     );
-    if (path.isEmpty())
-      return;
-    add(QFileInfo(path).fileName(), 1);
+    add(QFileInfo(path).fileName(), Always);
   });
-  if (dialog.exec() != QDialog::Accepted || !Settings::isWritable())
+  if (dialog.exec() != QDialog::Accepted || !writable)
     return false;
-  QStringList nextNever, nextAlways;
-  for (auto *rule : std::as_const(editors)) {
-    if (rule->currentIndex() == 2)
-      nextNever.append(rule->property("executable").toString());
-    if (rule->currentIndex() == 1)
-      nextAlways.append(rule->property("executable").toString());
+
+  QStringList nextNever;
+  QStringList nextAlways;
+  for (const auto &editor : std::as_const(editors)) {
+    if (!editor.row->isHidden())
+      (editor.rule->currentIndex() == Never ? nextNever : nextAlways).append(editor.executable);
   }
   if (never == nextNever && always == nextAlways)
     return false;

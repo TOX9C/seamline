@@ -29,6 +29,9 @@ add_library(${target} STATIC
   Messages.cpp
   Messages.h
   StyleUtils.h
+  Theme.cpp
+  Theme.h
+  theme/theme.qrc
   TlsUtility.cpp
   TlsUtility.h
   update/Update.cpp
@@ -111,6 +114,8 @@ add_library(${target} STATIC
   widgets/KeySequenceWidget.h
   widgets/LogDock.cpp
   widgets/LogDock.h
+  widgets/Symbols.cpp
+  widgets/Symbols.h
   widgets/QuickPanel.cpp
   widgets/QuickPanel.h
   widgets/LogWidget.h
@@ -121,8 +126,6 @@ add_library(${target} STATIC
   widgets/RemoveComputerWidget.h
   widgets/SearchWidget.h
   widgets/SearchWidget.cpp
-  widgets/StatusBar.cpp
-  widgets/StatusBar.h
   widgets/SettingsDialogButtonBox.cpp
   widgets/SettingsDialogButtonBox.h
 )
@@ -134,3 +137,7 @@ target_link_libraries(${target}
     net
     Qt6::Widgets
 )
+
+if(WIN32)
+  target_link_libraries(${target} PRIVATE dwmapi)
+endif()

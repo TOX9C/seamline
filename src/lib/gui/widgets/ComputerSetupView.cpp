@@ -9,7 +9,9 @@
 #include "ComputerSetupView.h"
 
 #include "ComputerSetupModel.h"
+#include "Symbols.h"
 #include "dialogs/ComputerSettingsDialog.h"
+#include "gui/Theme.h"
 
 #include <QDrag>
 #include <QDragEnterEvent>
@@ -17,10 +19,72 @@
 #include <QHeaderView>
 #include <QMimeData>
 #include <QMouseEvent>
+#include <QPainter>
 #include <QResizeEvent>
+#include <QStyledItemDelegate>
+
+using namespace deskflow::gui;
+
+namespace {
+
+void paintScreen(QPainter &painter, const QRectF &cell, const Computer &computer, bool selected)
+{
+  constexpr qreal kGap = 4;
+  constexpr qreal kRadius = 9;
+  constexpr qreal kIcon = 22;
+  constexpr qreal kLine = 18;
+  const auto tile = cell.adjusted(kGap, kGap, -kGap, -kGap);
+  painter.save();
+  painter.setRenderHint(QPainter::Antialiasing);
+  if (computer.isNull()) {
+    painter.setPen(QPen(theme::color("@line"), 1, Qt::DashLine));
+    painter.setBrush(Qt::NoBrush);
+    painter.drawRoundedRect(tile, kRadius, kRadius);
+    painter.restore();
+    return;
+  }
+
+  const bool here = computer.isServer();
+  painter.setPen(QPen(theme::color(selected ? "@accent" : here ? "@primary" : "@control"), selected ? 2 : 1));
+  painter.setBrush(theme::color(here ? "@primary" : "@hover"));
+  painter.drawRoundedRect(tile, kRadius, kRadius);
+
+  const auto ink = here ? QColor(Qt::white) : theme::color("@ink");
+  const auto lines = computer.label().split(QLatin1Char('\n'));
+  auto top = tile.center().y() - (kIcon + 4 + kLine * lines.size()) / 2;
+  paintSymbol(painter, Symbol::Display, QRectF(tile.center().x() - kIcon / 2, top, kIcon, kIcon), ink);
+  top += kIcon + 4;
+  painter.setPen(ink);
+  const auto width = tile.width() - 12;
+  for (const auto &line : lines) {
+    painter.drawText(
+        QRectF(tile.left() + 6, top, width, kLine), Qt::AlignCenter,
+        painter.fontMetrics().elidedText(line, Qt::ElideMiddle, static_cast<int>(width))
+    );
+    top += kLine;
+  }
+  painter.restore();
+}
+
+class ScreenDelegate final : public QStyledItemDelegate
+{
+public:
+  using QStyledItemDelegate::QStyledItemDelegate;
+
+  void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+  {
+    const auto *model = qobject_cast<const ComputerSetupModel *>(index.model());
+    painter->setFont(option.font);
+    paintScreen(*painter, option.rect, model->computer(index), option.state.testFlag(QStyle::State_Selected));
+  }
+};
+
+} // namespace
 
 ComputerSetupView::ComputerSetupView(QWidget *parent) : QTableView(parent)
 {
+  setItemDelegate(new ScreenDelegate(this));
+  setShowGrid(false);
   setDropIndicatorShown(true);
   setDragDropMode(DragDrop);
   setSelectionMode(SingleSelection);
@@ -28,7 +92,6 @@ ComputerSetupView::ComputerSetupView(QWidget *parent) : QTableView(parent)
   setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
   setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 
-  setIconSize(QSize(96, 96));
   horizontalHeader()->hide();
   verticalHeader()->hide();
 }
@@ -54,16 +117,16 @@ void ComputerSetupView::showComputerConfig(int col, int row)
 void ComputerSetupView::setTableSize()
 {
   for (int i = 0; i < model()->columnCount(); i++)
-    setColumnWidth(i, width() / model()->columnCount());
+    setColumnWidth(i, viewport()->width() / model()->columnCount());
 
   for (int i = 0; i < model()->rowCount(); i++)
-    setRowHeight(i, height() / model()->rowCount());
+    setRowHeight(i, viewport()->height() / model()->rowCount());
 }
 
 void ComputerSetupView::resizeEvent(QResizeEvent *event)
 {
   setTableSize();
-  event->ignore();
+  QTableView::resizeEvent(event);
 }
 
 void ComputerSetupView::mouseDoubleClickEvent(QMouseEvent *event)
@@ -125,11 +188,18 @@ void ComputerSetupView::startDrag(Qt::DropActions)
   if (pData == nullptr)
     return;
 
-  const QPixmap &pixmap = model()->computer(indexes[0]).pixmap();
+  const auto size = visualRect(indexes[0]).size();
+  QPixmap pixmap(size * devicePixelRatioF());
+  pixmap.setDevicePixelRatio(devicePixelRatioF());
+  pixmap.fill(Qt::transparent);
+  QPainter painter(&pixmap);
+  painter.setFont(font());
+  paintScreen(painter, QRectF(QPointF(), size), model()->computer(indexes[0]), false);
+  painter.end();
   auto *pDrag = new QDrag(this);
   pDrag->setPixmap(pixmap);
   pDrag->setMimeData(pData);
-  pDrag->setHotSpot(QPoint(iconSize().width() / 2, iconSize().height() / 2));
+  pDrag->setHotSpot(QPoint(size.width() / 2, size.height() / 2));
 
   if (pDrag->exec(Qt::MoveAction, Qt::MoveAction) == Qt::MoveAction) {
     selectionModel()->clear();
@@ -143,20 +213,4 @@ void ComputerSetupView::startDrag(Qt::DropActions)
 
     Q_EMIT model()->computersChanged();
   }
-}
-
-void ComputerSetupView::initViewItemOption(QStyleOptionViewItem *option) const
-{
-  // HACK make a basic widget and init from it
-  auto w = new QWidget();
-  option->initFrom(w);
-  w->deleteLater();
-  delete w;
-
-  option->decorationSize = QSize(96, 96);
-  option->showDecorationSelected = true;
-  option->decorationPosition = QStyleOptionViewItem::Top;
-  option->decorationAlignment = Qt::AlignHCenter | Qt::AlignVCenter;
-  option->displayAlignment = Qt::AlignTop | Qt::AlignHCenter;
-  option->textElideMode = Qt::ElideMiddle;
 }

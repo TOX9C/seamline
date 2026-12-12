@@ -53,6 +53,10 @@ public:
   QStringList mimeTypes() const override;
   QMimeData *mimeData(const QModelIndexList &indexes) const override;
   bool isFull() const;
+  const Computer &computer(const QModelIndex &index) const
+  {
+    return computer(index.column(), index.row());
+  }
 
 Q_SIGNALS:
   void computersChanged();
@@ -60,10 +64,6 @@ Q_SIGNALS:
 protected:
   bool
   dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
-  const Computer &computer(const QModelIndex &index) const
-  {
-    return computer(index.column(), index.row());
-  }
   Computer &computer(const QModelIndex &index)
   {
     return computer(index.column(), index.row());

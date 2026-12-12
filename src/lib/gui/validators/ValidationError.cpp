@@ -7,8 +7,9 @@
 
 #include "ValidationError.h"
 
+#include "gui/Theme.h"
+
 #include <QLabel>
-#include <QPalette>
 
 namespace validators {
 
@@ -18,12 +19,8 @@ ValidationError::ValidationError(QObject *parent, QLabel *label) : QObject(paren
     return;
 
   m_label->clear();
-  m_label->setContentsMargins(5, 3, 5, 3);
-
-  auto palette = m_label->palette();
-  palette.setColor(QPalette::WindowText, Qt::white);
-  palette.setColor(QPalette::Window, QStringLiteral("crimson"));
-  m_label->setPalette(palette);
+  m_label->hide();
+  deskflow::gui::theme::setRole(m_label, QStringLiteral("danger"));
 }
 
 const QString &ValidationError::message() const
@@ -41,8 +38,8 @@ void ValidationError::setMessage(const QString &message)
   if (!m_label)
     return;
 
-  m_label->setAutoFillBackground(!message.isEmpty());
   m_label->setText(message);
+  m_label->setVisible(!message.isEmpty());
 }
 
 } // namespace validators

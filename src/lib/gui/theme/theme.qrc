@@ -1,0 +1,11 @@
+<!-- SPDX-FileCopyrightText: (C) 2026 Seamline contributors
+SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception -->
+<RCC>
+ <qresource prefix="/theme">
+  <file>check.svg</file>
+  <file>down-dark.svg</file>
+  <file>down-light.svg</file>
+  <file>up-dark.svg</file>
+  <file>up-light.svg</file>
+ </qresource>
+</RCC>

@@ -49,6 +49,7 @@ void KeySequenceWidget::startRecording()
   setFocus();
   grabKeyboard();
   setStatus(Recording);
+  updateOutput();
 }
 
 void KeySequenceWidget::stopRecording()
@@ -62,6 +63,7 @@ void KeySequenceWidget::stopRecording()
   focusNextChild();
   releaseKeyboard();
   setStatus(Stopped);
+  updateOutput();
   Q_EMIT keySequenceChanged();
 }
 
@@ -109,6 +111,11 @@ void KeySequenceWidget::keyPressEvent(QKeyEvent *event)
 
 void KeySequenceWidget::updateOutput()
 {
+  if (m_KeySequence.toString().isEmpty()) {
+    setText(status() == Recording ? tr("Press keys…") : tr("Click to record"));
+    return;
+  }
+
   QString s;
 
   if (m_KeySequence.isMouseButton())

@@ -15,42 +15,20 @@
 #include "common/Settings.h"
 #include "gui/TlsUtility.h"
 #include "gui/core/NetworkMonitor.h"
-#include "gui/update/Updater.h"
-#include "gui/widgets/QuickPanel.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
 
 #include <QComboBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QMessageBox>
-#include <QPlainTextEdit>
 
 using namespace deskflow::gui;
-
-namespace {
-
-QStringList exeList(const QPlainTextEdit *edit)
-{
-  QStringList list;
-  for (const auto &line : edit->toPlainText().split(QLatin1Char('\n'))) {
-    if (const auto exe = line.trimmed(); !exe.isEmpty()) {
-      list.append(exe);
-    }
-  }
-  return list;
-}
-
-void showExeList(QPlainTextEdit *edit, const QVariant &list)
-{
-  edit->setPlainText(list.toStringList().join(QLatin1Char('\n')));
-}
-
-} // namespace
 
 SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig)
     : QDialog(parent),
       ui{std::make_unique<Ui::SettingsDialog>()},
       m_serverConfig(serverConfig),
+      m_openedLanguage(I18N::currentLanguage()),
       m_buttonBox{new SettingsDialogButtonBox(this)}
 {
 
@@ -60,10 +38,9 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
 
   // the game lock only watches the foreground window on a Windows server
   if (!deskflow::platform::isWindows())
-    ui->tabWidget->removeTab(ui->tabWidget->indexOf(ui->tabGameLock));
 
-  // these are enabled by the control next to them
-  ui->lineCommandEnter->setEnabled(false);
+    // these are enabled by the control next to them
+    ui->lineCommandEnter->setEnabled(false);
   ui->lineCommandExit->setEnabled(false);
 
   // set up the language combo
@@ -73,15 +50,10 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
 
   updateText();
 
-  ui->btnClearAllSettings->setIcon(QIcon::fromTheme(QStringLiteral("edit-clear-all")));
-
-  ui->comboTlsKeyLength->setItemIcon(0, QIcon::fromTheme(QStringLiteral("security-medium")));
-  ui->comboTlsKeyLength->setItemIcon(1, QIcon::fromTheme(QIcon::ThemeIcon::SecurityHigh));
-  ui->lblTlsCertInfo->setFixedSize(28, 28);
+  ui->lblTlsCertInfo->setFixedSize(20, 20);
 
   ui->rbIconMono->setIcon(QIcon::fromTheme(QStringLiteral("%1-symbolic").arg(kRevFqdnName)));
   ui->rbIconColorful->setIcon(QIcon::fromTheme(kRevFqdnName));
-  ui->cbAutoUpdate->setVisible(update::Updater::supported());
 
   // force the first tab, since qt creator sets the active tab as the last one
   // the developer was looking at, and it's easy to accidentally save that.
@@ -104,7 +76,6 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
   loadFromConfig();
   logLevelChanged();
 
-  QuickPanel::styleDialog(this);
   adjustSize();
   QApplication::processEvents();
   setFixedHeight(height());
@@ -127,6 +98,8 @@ void SettingsDialog::initConnections() const
 {
   connect(m_buttonBox, &SettingsDialogButtonBox::accepted, this, &SettingsDialog::accept);
   connect(m_buttonBox, &SettingsDialogButtonBox::rejected, this, &QDialog::reject);
+  // the language is previewed while choosing, so leaving without saving has to take it back
+  connect(this, &QDialog::rejected, this, [this] { I18N::setLanguage(m_openedLanguage); });
   connect(m_buttonBox, &SettingsDialogButtonBox::reset, this, &SettingsDialog::loadFromConfig);
   connect(m_buttonBox, &SettingsDialogButtonBox::restoreDefault, this, &SettingsDialog::resetToDefault);
 
@@ -154,11 +127,8 @@ void SettingsDialog::initConnections() const
   connect(ui->comboInterface, &QComboBox::currentIndexChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->comboTlsKeyLength, &QComboBox::currentIndexChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->comboLanguage, &QComboBox::currentIndexChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
-  connect(ui->rbAutoHide, &QRadioButton::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->cbPreventSleep, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
-  connect(ui->rbCloseToTray, &QRadioButton::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->cbElevateDaemon, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
-  connect(ui->cbAutoUpdate, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->cbGuiDebug, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->cbShowVersion, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->cbRequireClientCert, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
@@ -171,15 +141,15 @@ void SettingsDialog::initConnections() const
   connect(ui->cbRunExitCommand, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->lineCommandEnter, &QLineEdit::textChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->lineCommandExit, &QLineEdit::textChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
-  connect(ui->textGameLockNever, &QPlainTextEdit::textChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
-  connect(ui->textGameLockAlways, &QPlainTextEdit::textChanged, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(Settings::instance(), &Settings::settingsWritableChanged, this, &SettingsDialog::updateControls);
 }
 
 void SettingsDialog::regenCertificates()
 {
   if (TlsUtility::generateCertificate()) {
-    QMessageBox::information(this, tr("TLS Certificate Regenerated"), tr("TLS certificate regenerated successfully."));
+    QMessageBox::information(
+        this, kAppName, tr("This computer has a new certificate. The other computer will ask you to approve it.")
+    );
     const auto certificate = Settings::value(Settings::Security::Certificate).toString();
     updateKeyLengthOnFile(certificate);
   }
@@ -206,7 +176,7 @@ void SettingsDialog::browseCertificatePath()
 void SettingsDialog::browseLogPath()
 {
   QString fileName =
-      QFileDialog::getSaveFileName(this, tr("Save log file to..."), ui->lineLogFilename->text(), "Logs (*.log *.txt)");
+      QFileDialog::getSaveFileName(this, tr("Save logs to"), ui->lineLogFilename->text(), "Logs (*.log *.txt)");
 
   if (!fileName.isEmpty()) {
     ui->lineLogFilename->setText(fileName);
@@ -220,12 +190,15 @@ void SettingsDialog::setLogToFile(bool logToFile)
 
 void SettingsDialog::resetAllSettings()
 {
-  auto result = QMessageBox::question(
-      this, tr("%1 Clear Settings").arg(kAppName),
-      tr("<p>Are you sure you want to clear all settings and restart %1?</p> <p>This action cannot be undone.</p>")
+  QMessageBox box(QMessageBox::Warning, kAppName, tr("Remove all settings?"), QMessageBox::Cancel, this);
+  box.setInformativeText(
+      tr("%1 forgets your computers, display layout and preferences, then restarts. This cannot be undone.")
           .arg(kAppName)
   );
-  if (result == QMessageBox::Yes)
+  const auto *remove = box.addButton(tr("Remove"), QMessageBox::DestructiveRole);
+  box.setDefaultButton(QMessageBox::Cancel);
+  box.exec();
+  if (box.clickedButton() == remove)
     Q_EMIT requestRemoveAllSettings();
 }
 
@@ -257,13 +230,10 @@ void SettingsDialog::accept()
   Settings::setValue(Settings::Log::ToFile, ui->groupLogToFile->isChecked());
   Settings::setValue(Settings::Log::File, ui->lineLogFilename->text());
   Settings::setValue(Settings::Daemon::Elevate, ui->cbElevateDaemon->isChecked());
-  Settings::setValue(Settings::Gui::Autohide, ui->rbAutoHide->isChecked());
-  Settings::setValue(Settings::Gui::AutoUpdateCheck, ui->cbAutoUpdate->isChecked());
   Settings::setValue(Settings::Core::PreventSleep, ui->cbPreventSleep->isChecked());
   Settings::setValue(Settings::Security::Certificate, ui->lineTlsCertPath->text());
   Settings::setValue(Settings::Security::KeySize, ui->comboTlsKeyLength->currentText().toInt());
   Settings::setValue(Settings::Security::TlsEnabled, ui->groupSecurity->isChecked());
-  Settings::setValue(Settings::Gui::CloseToTray, ui->rbCloseToTray->isChecked());
   Settings::setValue(Settings::Gui::SymbolicTrayIcon, ui->rbIconMono->isChecked());
   Settings::setValue(Settings::Security::CheckPeers, ui->cbRequireClientCert->isChecked());
   Settings::setValue(Settings::Core::Language, I18N::nativeTo639Name(ui->comboLanguage->currentText()));
@@ -273,8 +243,6 @@ void SettingsDialog::accept()
   Settings::setValue(Settings::Core::EnableExitCommand, ui->cbRunExitCommand->isChecked());
   Settings::setValue(Settings::Core::ComputerEnterCommand, ui->lineCommandEnter->text());
   Settings::setValue(Settings::Core::ComputerExitCommand, ui->lineCommandExit->text());
-  Settings::setValue(Settings::Server::GameLockNever, exeList(ui->textGameLockNever));
-  Settings::setValue(Settings::Server::GameLockAlways, exeList(ui->textGameLockAlways));
 
   Settings::ProcessMode mode;
   if (ui->groupService->isChecked())
@@ -288,6 +256,7 @@ void SettingsDialog::accept()
 
 void SettingsDialog::loadFromConfig()
 {
+  ui->comboLanguage->setCurrentText(I18N::toNativeName(m_openedLanguage));
   ui->sbPort->setValue(Settings::value(Settings::Core::Port).toInt());
   ui->comboLogLevel->setCurrentIndex(
       ui->comboLogLevel->findData(Settings::logLevelText(), Qt::UserRole, Qt::MatchFixedString)
@@ -296,15 +265,12 @@ void SettingsDialog::loadFromConfig()
   ui->lineLogFilename->setText(Settings::value(Settings::Log::File).toString());
   ui->cbPreventSleep->setChecked(Settings::value(Settings::Core::PreventSleep).toBool());
   ui->cbElevateDaemon->setChecked(Settings::value(Settings::Daemon::Elevate).toBool());
-  ui->cbAutoUpdate->setChecked(Settings::value(Settings::Gui::AutoUpdateCheck).toBool());
   ui->cbGuiDebug->setChecked(Settings::value(Settings::Log::GuiDebug).toBool());
   ui->cbShowVersion->setChecked(Settings::value(Settings::Gui::ShowVersionInTitle).toBool());
   ui->cbRunEnterCommand->setChecked(Settings::value(Settings::Core::EnableEnterCommand).toBool());
   ui->cbRunExitCommand->setChecked(Settings::value(Settings::Core::EnableExitCommand).toBool());
   ui->lineCommandEnter->setText(Settings::value(Settings::Core::ComputerEnterCommand).toString());
   ui->lineCommandExit->setText(Settings::value(Settings::Core::ComputerExitCommand).toString());
-  showExeList(ui->textGameLockNever, Settings::value(Settings::Server::GameLockNever));
-  showExeList(ui->textGameLockAlways, Settings::value(Settings::Server::GameLockAlways));
 
   const auto processMode = Settings::value(Settings::Core::ProcessMode).value<Settings::ProcessMode>();
   ui->groupService->setChecked(processMode == Settings::ProcessMode::Service);
@@ -316,14 +282,6 @@ void SettingsDialog::loadFromConfig()
     ui->rbIconMono->setChecked(true);
   else
     ui->rbIconColorful->setChecked(true);
-
-  const auto autoHide = Settings::value(Settings::Gui::Autohide).toBool();
-  ui->rbAutoHide->setChecked(autoHide);
-  ui->rbShowOnStart->setChecked(!autoHide);
-
-  const auto closeToTray = Settings::value(Settings::Gui::CloseToTray).toBool();
-  ui->rbCloseToTray->setChecked(closeToTray);
-  ui->rbExitOnClose->setChecked(!closeToTray);
 
   ui->lblDebugWarning->setVisible(
       Settings::value(Settings::Log::Level).toInt() > static_cast<int>(LogLevel::Level::Info)
@@ -387,11 +345,11 @@ void SettingsDialog::updateKeyLengthOnFile(const QString &path)
   }
 
   auto length = TlsUtility::getCertKeyLength(path);
-  auto labelIcon = QPixmap(QIcon::fromTheme(QIcon::ThemeIcon::SecurityLow).pixmap(24, 24));
+  auto labelIcon = QPixmap(QIcon::fromTheme(QIcon::ThemeIcon::SecurityLow).pixmap(20, 20));
   if (length == 2048)
-    labelIcon = QPixmap(QIcon::fromTheme(QStringLiteral("security-medium")).pixmap(24, 24));
+    labelIcon = QPixmap(QIcon::fromTheme(QStringLiteral("security-medium")).pixmap(20, 20));
   if (length == 4096)
-    labelIcon = QPixmap(QIcon::fromTheme(QIcon::ThemeIcon::SecurityHigh).pixmap(24, 24));
+    labelIcon = QPixmap(QIcon::fromTheme(QIcon::ThemeIcon::SecurityHigh).pixmap(20, 20));
 
   ui->lblTlsCertInfo->setPixmap(labelIcon);
   ui->lblTlsCertInfo->setToolTip(QStringLiteral("Key length: %1 bits").arg(QString::number(length)));
@@ -412,21 +370,14 @@ void SettingsDialog::updateControls()
   ui->cbGuiDebug->setEnabled(writable);
   ui->rbIconColorful->setEnabled(writable);
   ui->rbIconMono->setEnabled(writable);
-  ui->rbAutoHide->setEnabled(writable);
-  ui->rbShowOnStart->setEnabled(writable);
   ui->btnClearAllSettings->setEnabled(writable);
-  ui->cbAutoUpdate->setEnabled(writable);
   ui->cbPreventSleep->setEnabled(writable);
   ui->lineTlsCertPath->setEnabled(writable);
   ui->comboTlsKeyLength->setEnabled(writable);
-  ui->rbCloseToTray->setEnabled(writable);
-  ui->rbExitOnClose->setEnabled(writable);
   ui->cbRunEnterCommand->setEnabled(writable);
   ui->cbRunExitCommand->setEnabled(writable);
   ui->lineCommandEnter->setEnabled(writable && ui->cbRunEnterCommand->isChecked());
   ui->lineCommandExit->setEnabled(writable && ui->cbRunExitCommand->isChecked());
-  ui->textGameLockNever->setEnabled(writable);
-  ui->textGameLockAlways->setEnabled(writable);
 
   // Portable mode only ever applies to Windows.
   // Daemon options should only be available on Windows when *not* in portable mode.
@@ -461,14 +412,11 @@ bool SettingsDialog::isModified() const
 
   bool modified =
       (ui->sbPort->value() != Settings::value(Settings::Core::Port).toInt()) ||
-      (ui->comboLogLevel->currentData() != Settings::logLevelText()) ||
+      (ui->comboLogLevel->currentData().toString().compare(Settings::logLevelText(), Qt::CaseInsensitive) != 0) ||
       (ui->groupLogToFile->isChecked() != Settings::value(Settings::Log::ToFile).toBool()) ||
       (ui->lineLogFilename->text() != Settings::value(Settings::Log::File).toString()) ||
-      (ui->rbAutoHide->isChecked() != Settings::value(Settings::Gui::Autohide).toBool()) ||
       (ui->cbPreventSleep->isChecked() != Settings::value(Settings::Core::PreventSleep).toBool()) ||
-      (ui->rbCloseToTray->isChecked() != Settings::value(Settings::Gui::CloseToTray).toBool()) ||
       (ui->cbElevateDaemon->isChecked() != Settings::value(Settings::Daemon::Elevate).toBool()) ||
-      (ui->cbAutoUpdate->isChecked() != Settings::value(Settings::Gui::AutoUpdateCheck).toBool()) ||
       (ui->cbGuiDebug->isChecked() != Settings::value(Settings::Log::GuiDebug).toBool()) ||
       (ui->cbShowVersion->isChecked() != Settings::value(Settings::Gui::ShowVersionInTitle).toBool()) ||
       (ui->rbIconMono->isChecked() != Settings::value(Settings::Gui::SymbolicTrayIcon).toBool()) ||
@@ -481,9 +429,7 @@ bool SettingsDialog::isModified() const
       (ui->cbRunExitCommand->isChecked() != Settings::value(Settings::Core::EnableExitCommand).toBool()) ||
       (ui->lineCommandEnter->text() != Settings::value(Settings::Core::ComputerEnterCommand).toString()) ||
       (ui->lineCommandExit->text() != Settings::value(Settings::Core::ComputerExitCommand).toString()) ||
-      (exeList(ui->textGameLockNever) != Settings::value(Settings::Server::GameLockNever).toStringList()) ||
-      (exeList(ui->textGameLockAlways) != Settings::value(Settings::Server::GameLockAlways).toStringList()) ||
-      (I18N::nativeTo639Name(ui->comboLanguage->currentText()) != Settings::value(Settings::Core::Language).toString());
+      (ui->comboLanguage->currentText() != I18N::toNativeName(m_openedLanguage));
 
   if (!ignoreInterface)
     modified = modified || ui->comboInterface->currentText() != Settings::value(Settings::Core::Interface).toString();
@@ -501,11 +447,8 @@ bool SettingsDialog::isDefault() const
       (ui->comboLogLevel->currentIndex() == logLevelIndex) &&
       (ui->groupLogToFile->isChecked() == Settings::defaultValue(Settings::Log::ToFile).toBool()) &&
       (ui->lineLogFilename->text() == Settings::defaultValue(Settings::Log::File).toString()) &&
-      (ui->rbAutoHide->isChecked() == Settings::defaultValue(Settings::Gui::Autohide).toBool()) &&
       (ui->cbPreventSleep->isChecked() == Settings::defaultValue(Settings::Core::PreventSleep).toBool()) &&
-      (ui->rbCloseToTray->isChecked() == Settings::defaultValue(Settings::Gui::CloseToTray).toBool()) &&
       (ui->cbElevateDaemon->isChecked() == Settings::defaultValue(Settings::Daemon::Elevate).toBool()) &&
-      (ui->cbAutoUpdate->isChecked() == Settings::defaultValue(Settings::Gui::AutoUpdateCheck).toBool()) &&
       (ui->cbGuiDebug->isChecked() == Settings::defaultValue(Settings::Log::GuiDebug).toBool()) &&
       (ui->cbShowVersion->isChecked() == Settings::defaultValue(Settings::Gui::ShowVersionInTitle).toBool()) &&
       (ui->rbIconMono->isChecked() == Settings::defaultValue(Settings::Gui::SymbolicTrayIcon).toBool()) &&
@@ -519,8 +462,6 @@ bool SettingsDialog::isDefault() const
       (ui->lineCommandExit->text() == Settings::defaultValue(Settings::Core::ComputerExitCommand).toString()) &&
       (ui->cbRunEnterCommand->isChecked() == Settings::defaultValue(Settings::Core::EnableEnterCommand).toBool()) &&
       (ui->cbRunExitCommand->isChecked() == Settings::defaultValue(Settings::Core::EnableExitCommand).toBool()) &&
-      (exeList(ui->textGameLockNever) == Settings::defaultValue(Settings::Server::GameLockNever).toStringList()) &&
-      (exeList(ui->textGameLockAlways) == Settings::defaultValue(Settings::Server::GameLockAlways).toStringList()) &&
       (ui->comboLanguage->currentText() == "English")
   );
 }
@@ -535,23 +476,12 @@ void SettingsDialog::resetToDefault()
   ui->lineLogFilename->setText(Settings::defaultValue(Settings::Log::File).toString());
   ui->cbPreventSleep->setChecked(Settings::defaultValue(Settings::Core::PreventSleep).toBool());
   ui->cbElevateDaemon->setChecked(Settings::defaultValue(Settings::Daemon::Elevate).toBool());
-  ui->cbAutoUpdate->setChecked(Settings::defaultValue(Settings::Gui::AutoUpdateCheck).toBool());
   ui->cbGuiDebug->setChecked(Settings::defaultValue(Settings::Log::GuiDebug).toBool());
   ui->cbShowVersion->setChecked(Settings::defaultValue(Settings::Gui::ShowVersionInTitle).toBool());
   ui->cbRunEnterCommand->setChecked(Settings::defaultValue(Settings::Core::EnableEnterCommand).toBool());
   ui->cbRunExitCommand->setChecked(Settings::defaultValue(Settings::Core::EnableExitCommand).toBool());
   ui->lineCommandEnter->setText(Settings::defaultValue(Settings::Core::ComputerEnterCommand).toString());
   ui->lineCommandExit->setText(Settings::defaultValue(Settings::Core::ComputerExitCommand).toString());
-  showExeList(ui->textGameLockNever, Settings::defaultValue(Settings::Server::GameLockNever));
-  showExeList(ui->textGameLockAlways, Settings::defaultValue(Settings::Server::GameLockAlways));
-
-  const auto autoHide = Settings::defaultValue(Settings::Gui::Autohide).toBool();
-  ui->rbCloseToTray->setChecked(autoHide);
-  ui->rbExitOnClose->setChecked(!autoHide);
-
-  const auto closeToTray = Settings::defaultValue(Settings::Gui::CloseToTray).toBool();
-  ui->rbCloseToTray->setChecked(closeToTray);
-  ui->rbExitOnClose->setChecked(!closeToTray);
 
   const auto processMode = Settings::defaultValue(Settings::Core::ProcessMode).value<Settings::ProcessMode>();
   ui->groupService->setChecked(processMode == Settings::ProcessMode::Service);

@@ -16,12 +16,46 @@
 #include "dialogs/ActionDialog.h"
 #include "dialogs/ComputerSettingsDialog.h"
 #include "dialogs/HotkeyDialog.h"
+#include "gui/Theme.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
+#include "gui/widgets/Symbols.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QPainter>
 
 using enum ComputerConfig::SwitchCorner;
+
+using namespace deskflow::gui;
+
+namespace {
+
+//! A dashed chip with a symbol and a few words, for the two ends of a drag
+QPixmap dragChip(Symbol symbol, const QString &text, QFont font)
+{
+  constexpr int kHeight = 40;
+  constexpr int kIcon = 18;
+  constexpr int kPadding = 14;
+  constexpr int kGap = 9;
+  constexpr int kPixmapRatio = 3;
+  font.setWeight(QFont::Medium);
+  const int width = kPadding + kIcon + kGap + QFontMetrics(font).horizontalAdvance(text) + kPadding;
+  QPixmap pixmap(QSize(width, kHeight) * kPixmapRatio);
+  pixmap.setDevicePixelRatio(kPixmapRatio);
+  pixmap.fill(Qt::transparent);
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(QPen(theme::color("@control"), 1, Qt::DashLine));
+  painter.setBrush(theme::color("@card"));
+  painter.drawRoundedRect(QRectF(.5, .5, width - 1, kHeight - 1), 9, 9);
+  paintSymbol(painter, symbol, QRectF(kPadding, (kHeight - kIcon) / 2., kIcon, kIcon), theme::color("@accent"));
+  painter.setPen(theme::color("@ink"));
+  painter.setFont(font);
+  painter.drawText(QRectF(kPadding + kIcon + kGap, 0, width, kHeight), Qt::AlignVCenter | Qt::AlignLeft, text);
+  return pixmap;
+}
+
+} // namespace
 
 ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
     : QDialog(parent, Qt::WindowTitleHint | Qt::WindowSystemMenuHint),
@@ -41,10 +75,9 @@ ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
 
   loadFromConfig();
 
-  ui->lblRemoveComputer->setPixmap(QIcon::fromTheme("user-trash").pixmap(QSize(64, 64)));
+  ui->lblRemoveComputer->setPixmap(dragChip(Symbol::Trash, tr("Drop here to remove"), font()));
   ui->lblNewComputer->setEnabled(!model().isFull());
-  ui->lblNewComputer->setPixmap(QIcon::fromTheme("video-display").pixmap(QSize(64, 64)));
-  ui->btnBrowseConfigFile->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentOpen));
+  ui->lblNewComputer->setPixmap(dragChip(Symbol::Plus, tr("Drag to add a computer"), font()));
 
   if (!deskflow::platform::isWindows())
     ui->cbWin32KeepForeground->setVisible(false);
@@ -63,7 +96,8 @@ void ServerConfigDialog::save()
   if (ui->groupExternalConfig->isChecked() && !QFile::exists(ui->lineConfigFile->text())) {
 
     auto selectedButton = QMessageBox::warning(
-        this, "Filename invalid", "Please select a valid configuration file.", QMessageBox::Ok | QMessageBox::Ignore
+        this, kAppName, tr("That configuration file does not exist. Choose another one?"),
+        QMessageBox::Ok | QMessageBox::Ignore
     );
 
     if (selectedButton != QMessageBox::Ok || !browseConfigFile()) {
@@ -371,10 +405,10 @@ bool ServerConfigDialog::browseConfigFile()
 {
   //: %1 is replaced with the application names
   //: (*.conf) and (*.*) should not be translated
-  const auto deskflowConfigFilter = tr("%1 Configurations (*.conf);;All files (*.*)");
+  const auto deskflowConfigFilter = tr("%1 configurations (*.conf);;All files (*.*)");
 
   QString fileName =
-      QFileDialog::getOpenFileName(this, tr("Browse for a config file"), "", deskflowConfigFilter.arg(kAppName));
+      QFileDialog::getOpenFileName(this, tr("Choose a configuration file"), "", deskflowConfigFilter.arg(kAppName));
 
   if (!fileName.isEmpty()) {
     ui->lineConfigFile->setText(fileName);

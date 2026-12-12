@@ -12,7 +12,6 @@
 #include "gui/config/Computer.h"
 
 #include <QIODevice>
-#include <QIcon>
 #include <QMimeData>
 
 const QString ComputerSetupModel::m_MimeType = "application/x-deskflow-computer";
@@ -49,14 +48,8 @@ QVariant ComputerSetupModel::data(const QModelIndex &index, int role) const
     return QVariant();
 
   switch (role) {
-  case Qt::DecorationRole:
-    return computer(index).pixmap();
-
   case Qt::ToolTipRole:
-    return QString(tr("<center>Computer: <b>%1</b></center>"
-                      "<br>Double click to edit settings"
-                      "<br>Drag computer to the trashcan to remove it"))
-        .arg(computer(index).cellName());
+    return tr("Double-click to change the settings of %1").arg(computer(index).name());
 
   case Qt::DisplayRole:
     return computer(index).label();

@@ -8,6 +8,8 @@
 #include "HotkeyDialog.h"
 #include "ui_HotkeyDialog.h"
 
+#include <QPushButton>
+
 HotkeyDialog::HotkeyDialog(QWidget *parent, Hotkey &hotkey)
     : QDialog(parent, Qt::WindowTitleHint | Qt::WindowSystemMenuHint),
       ui{std::make_unique<Ui::HotkeyDialog>()},
@@ -15,7 +17,11 @@ HotkeyDialog::HotkeyDialog(QWidget *parent, Hotkey &hotkey)
 {
   ui->setupUi(this);
 
-  ui->m_pKeySequenceWidgetHotkey->setText(m_Hotkey.text());
+  ui->m_pKeySequenceWidgetHotkey->setKeySequence(m_Hotkey.keySequence());
+  auto *ok = ui->buttonBox->button(QDialogButtonBox::Ok);
+  const auto update = [this, ok] { ok->setEnabled(sequenceWidget()->valid()); };
+  connect(ui->m_pKeySequenceWidgetHotkey, &KeySequenceWidget::keySequenceChanged, this, update);
+  update();
 }
 
 HotkeyDialog::~HotkeyDialog() = default;

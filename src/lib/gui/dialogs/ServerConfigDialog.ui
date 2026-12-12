@@ -6,160 +6,122 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>724</width>
-    <height>609</height>
+    <width>700</width>
+    <height>560</height>
    </rect>
   </property>
-  <property name="minimumSize">
-   <size>
-    <width>0</width>
-    <height>0</height>
-   </size>
-  </property>
   <property name="windowTitle">
-   <string>Server Configuration</string>
+   <string>Advanced layout</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_3">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing">
+    <number>14</number>
+   </property>
+   <property name="leftMargin">
+    <number>18</number>
+   </property>
+   <property name="topMargin">
+    <number>18</number>
+   </property>
+   <property name="rightMargin">
+    <number>18</number>
+   </property>
+   <property name="bottomMargin">
+    <number>18</number>
+   </property>
    <item>
     <widget class="QTabWidget" name="tabWidget">
      <widget class="QWidget" name="tabComputers">
       <attribute name="title">
-       <string>Computers</string>
+       <string>Layout</string>
       </attribute>
-      <layout class="QVBoxLayout">
+      <layout class="QVBoxLayout" name="tabComputersLayout">
+       <property name="spacing">
+        <number>14</number>
+       </property>
        <property name="leftMargin">
-        <number>6</number>
+        <number>18</number>
        </property>
        <property name="topMargin">
-        <number>5</number>
+        <number>18</number>
        </property>
        <property name="rightMargin">
-        <number>6</number>
+        <number>18</number>
        </property>
        <property name="bottomMargin">
-        <number>5</number>
+        <number>18</number>
        </property>
+       <item>
+        <widget class="QLabel" name="label_2">
+         <property name="role" stdset="0">
+          <string notr="true">muted</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>Drag the screens to match your desk. Double-click one to change its settings.</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="ComputerSetupView" name="computerSetupView">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="MinimumExpanding" vsizetype="Expanding"/>
+         </property>
+         <property name="acceptDrops">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
        <item>
         <layout class="QHBoxLayout" name="layoutComputers">
          <property name="spacing">
-          <number>6</number>
+          <number>10</number>
          </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="NewComputerWidget" name="lblNewComputer">
+           <property name="toolTip">
+            <string>Drag this onto the layout to add a computer</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="computersFill">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>0</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
          <item>
           <widget class="RemoveComputerWidget" name="lblRemoveComputer">
            <property name="acceptDrops">
             <bool>true</bool>
            </property>
            <property name="toolTip">
-            <string>Drag a computer from the grid to the trashcan to remove it.</string>
-           </property>
-           <property name="frameShape">
-            <enum>QFrame::Shape::StyledPanel</enum>
-           </property>
-           <property name="frameShadow">
-            <enum>QFrame::Shadow::Raised</enum>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_21">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="QLabel" name="label_2">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-             <horstretch>1</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>310</width>
-             <height>16777215</height>
-            </size>
-           </property>
-           <property name="text">
-            <string>Configure the layout of your computer displays by dragging to where you want.</string>
-           </property>
-           <property name="alignment">
-            <set>Qt::AlignmentFlag::AlignCenter</set>
-           </property>
-           <property name="wordWrap">
-            <bool>true</bool>
-           </property>
-           <property name="indent">
-            <number>-1</number>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_22">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="NewComputerWidget" name="lblNewComputer">
-           <property name="toolTip">
-            <string>Drag to the grid to add a new computer.</string>
-           </property>
-           <property name="frameShape">
-            <enum>QFrame::Shape::StyledPanel</enum>
-           </property>
-           <property name="frameShadow">
-            <enum>QFrame::Shadow::Raised</enum>
+            <string>Drag a screen here to remove it</string>
            </property>
           </widget>
          </item>
         </layout>
-       </item>
-       <item>
-        <spacer name="verticalSpacer">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Policy::Fixed</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>10</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="ComputerSetupView" name="computerSetupView">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="MinimumExpanding" vsizetype="Expanding">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="acceptDrops">
-          <bool>true</bool>
-         </property>
-         <property name="autoFillBackground">
-          <bool>false</bool>
-         </property>
-        </widget>
        </item>
       </layout>
      </widget>
@@ -167,139 +129,242 @@
       <attribute name="title">
        <string>Hotkeys</string>
       </attribute>
-      <layout class="QHBoxLayout" name="_2">
+      <layout class="QVBoxLayout" name="tabHotkeysLayout">
+       <property name="spacing">
+        <number>14</number>
+       </property>
+       <property name="leftMargin">
+        <number>18</number>
+       </property>
+       <property name="topMargin">
+        <number>18</number>
+       </property>
+       <property name="rightMargin">
+        <number>18</number>
+       </property>
+       <property name="bottomMargin">
+        <number>18</number>
+       </property>
        <item>
-        <widget class="QGroupBox" name="groupHotkeys">
-         <property name="title">
-          <string>&amp;Hotkeys</string>
+        <widget class="QLabel" name="lblHotkeysInfo">
+         <property name="role" stdset="0">
+          <string notr="true">muted</string>
          </property>
-         <layout class="QGridLayout" name="_3">
-          <item row="0" column="0" rowspan="4">
-           <widget class="QListWidget" name="listHotkeys"/>
-          </item>
-          <item row="0" column="1">
-           <widget class="QPushButton" name="btnNewHotkey">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
-            <property name="text">
-             <string>&amp;New</string>
-            </property>
-            <property name="icon">
-             <iconset theme="QIcon::ThemeIcon::ListAdd"/>
-            </property>
-           </widget>
-          </item>
-          <item row="1" column="1">
-           <widget class="QPushButton" name="btnEditHotkey">
-            <property name="enabled">
-             <bool>false</bool>
-            </property>
-            <property name="text">
-             <string>&amp;Edit</string>
-            </property>
-            <property name="icon">
-             <iconset theme="document-edit"/>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="1">
-           <widget class="QPushButton" name="btnRemoveHotkey">
-            <property name="enabled">
-             <bool>false</bool>
-            </property>
-            <property name="text">
-             <string>&amp;Remove</string>
-            </property>
-            <property name="icon">
-             <iconset theme="QIcon::ThemeIcon::ListRemove"/>
-            </property>
-           </widget>
-          </item>
-          <item row="3" column="1">
-           <spacer name="hotkeySpacer">
-            <property name="orientation">
-             <enum>Qt::Orientation::Vertical</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>75</width>
-              <height>161</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+         <property name="text">
+          <string>Add a hotkey, then choose what it does.</string>
+         </property>
         </widget>
        </item>
        <item>
-        <widget class="QGroupBox" name="groupActions">
-         <property name="font">
-          <font>
-           <kerning>true</kerning>
-          </font>
+        <layout class="QHBoxLayout" name="hotkeysRow">
+         <property name="spacing">
+          <number>18</number>
          </property>
-         <property name="title">
-          <string>A&amp;ctions</string>
+         <property name="leftMargin">
+          <number>0</number>
          </property>
-         <layout class="QGridLayout">
-          <item row="0" column="0" rowspan="4">
-           <widget class="QListWidget" name="listActions"/>
-          </item>
-          <item row="0" column="1">
-           <widget class="QPushButton" name="btnNewAction">
-            <property name="enabled">
-             <bool>false</bool>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QWidget" name="groupHotkeys">
+           <layout class="QVBoxLayout" name="groupHotkeysLayout">
+            <property name="spacing">
+             <number>8</number>
             </property>
-            <property name="text">
-             <string>Ne&amp;w</string>
+            <property name="leftMargin">
+             <number>0</number>
             </property>
-            <property name="icon">
-             <iconset theme="QIcon::ThemeIcon::ListAdd"/>
+            <property name="topMargin">
+             <number>0</number>
             </property>
-           </widget>
-          </item>
-          <item row="1" column="1">
-           <widget class="QPushButton" name="btnEditAction">
-            <property name="enabled">
-             <bool>false</bool>
+            <property name="rightMargin">
+             <number>0</number>
             </property>
-            <property name="text">
-             <string>E&amp;dit</string>
+            <property name="bottomMargin">
+             <number>0</number>
             </property>
-            <property name="icon">
-             <iconset theme="document-edit"/>
+            <item>
+             <widget class="QLabel" name="groupHotkeysTitle">
+              <property name="role" stdset="0">
+               <string notr="true">section</string>
+              </property>
+              <property name="text">
+               <string>Hotkeys</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QListWidget" name="listHotkeys"/>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="groupHotkeysButtons">
+              <property name="spacing">
+               <number>6</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="btnNewHotkey">
+                <property name="text">
+                 <string>Add…</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnEditHotkey">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Edit…</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnRemoveHotkey">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Remove</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <spacer name="groupHotkeysFill">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>0</width>
+                  <height>0</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QWidget" name="groupActions">
+           <layout class="QVBoxLayout" name="groupActionsLayout">
+            <property name="spacing">
+             <number>8</number>
             </property>
-           </widget>
-          </item>
-          <item row="2" column="1">
-           <widget class="QPushButton" name="btnRemoveAction">
-            <property name="enabled">
-             <bool>false</bool>
+            <property name="leftMargin">
+             <number>0</number>
             </property>
-            <property name="text">
-             <string>Re&amp;move</string>
+            <property name="topMargin">
+             <number>0</number>
             </property>
-            <property name="icon">
-             <iconset theme="QIcon::ThemeIcon::ListRemove"/>
+            <property name="rightMargin">
+             <number>0</number>
             </property>
-           </widget>
-          </item>
-          <item row="3" column="1">
-           <spacer name="actionSpacer">
-            <property name="orientation">
-             <enum>Qt::Orientation::Vertical</enum>
+            <property name="bottomMargin">
+             <number>0</number>
             </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>40</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
-        </widget>
+            <item>
+             <widget class="QLabel" name="groupActionsTitle">
+              <property name="role" stdset="0">
+               <string notr="true">section</string>
+              </property>
+              <property name="text">
+               <string>Actions of the selected hotkey</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QListWidget" name="listActions"/>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="groupActionsButtons">
+              <property name="spacing">
+               <number>6</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QPushButton" name="btnNewAction">
+                <property name="text">
+                 <string>Add…</string>
+                </property>
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnEditAction">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Edit…</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnRemoveAction">
+                <property name="enabled">
+                 <bool>false</bool>
+                </property>
+                <property name="text">
+                 <string>Remove</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <spacer name="groupActionsFill">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>0</width>
+                  <height>0</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
        </item>
       </layout>
      </widget>
@@ -307,151 +372,129 @@
       <attribute name="title">
        <string>Advanced</string>
       </attribute>
-      <layout class="QVBoxLayout" name="verticalLayout_2">
+      <layout class="QVBoxLayout" name="tabAdvancedLayout">
+       <property name="spacing">
+        <number>14</number>
+       </property>
        <property name="leftMargin">
-        <number>15</number>
+        <number>18</number>
        </property>
        <property name="topMargin">
-        <number>15</number>
+        <number>18</number>
        </property>
        <property name="rightMargin">
-        <number>15</number>
+        <number>18</number>
        </property>
        <property name="bottomMargin">
-        <number>15</number>
+        <number>18</number>
        </property>
        <item>
         <widget class="QGroupBox" name="groupMisc">
-         <property name="font">
-          <font>
-           <kerning>false</kerning>
-          </font>
-         </property>
          <property name="title">
-          <string>&amp;Misc</string>
+          <string>Cursor and clipboard</string>
          </property>
-         <layout class="QVBoxLayout" name="verticalLayout_4">
+         <layout class="QVBoxLayout" name="groupMiscLayout">
+          <property name="spacing">
+           <number>8</number>
+          </property>
           <property name="leftMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="topMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="rightMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="bottomMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <item>
            <widget class="QCheckBox" name="cbDisableLockToComputer">
             <property name="text">
-             <string>Disable lock to computer (scroll lock key)</string>
+             <string>Ignore Scroll Lock (it normally keeps the cursor on one computer)</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QCheckBox" name="cbDefaultLockToComputerState">
             <property name="text">
-             <string>Enable lock to computer at startup</string>
+             <string>Start with the cursor locked to this computer</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QCheckBox" name="cbRelativeMouseMoves">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
             <property name="text">
-             <string>Use &amp;relative mouse movements</string>
+             <string>Send relative mouse movements</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QCheckBox" name="cbWin32KeepForeground">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
             <property name="text">
-             <string>Don't take &amp;foreground window (Windows only)</string>
+             <string>Leave the active window of this computer in front</string>
             </property>
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="layoutClipboard">
+           <layout class="QHBoxLayout" name="clipboardRow">
+            <property name="spacing">
+             <number>8</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
             <item>
              <widget class="QCheckBox" name="cbEnableClipboard">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
               <property name="text">
-               <string>Enable clipboard sharing</string>
-              </property>
-              <property name="checked">
-               <bool>true</bool>
+               <string>Share the clipboard, up to</string>
               </property>
              </widget>
             </item>
             <item>
-             <spacer name="horizontalSpacer">
+             <spacer name="clipboardRowFill">
               <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
+               <enum>Qt::Horizontal</enum>
               </property>
               <property name="sizeHint" stdset="0">
                <size>
-                <width>40</width>
-                <height>20</height>
+                <width>0</width>
+                <height>0</height>
                </size>
               </property>
              </spacer>
             </item>
             <item>
-             <widget class="QLabel" name="label_7">
-              <property name="text">
-               <string>Limit to:</string>
-              </property>
-             </widget>
-            </item>
-            <item>
              <widget class="QSpinBox" name="sbClipboardSizeLimit">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
               <property name="suffix">
-               <string>MB</string>
+               <string> MB</string>
+              </property>
+              <property name="minimum">
+               <number>0</number>
               </property>
               <property name="maximum">
                <number>10000</number>
               </property>
-              <property name="value">
-               <number>3</number>
+              <property name="singleStep">
+               <number>1</number>
               </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="horizontalSpacer_3">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeType">
-               <enum>QSizePolicy::Policy::Fixed</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
+              <property name="minimumSize">
                <size>
-                <width>50</width>
-                <height>20</height>
+                <width>104</width>
+                <height>0</height>
                </size>
               </property>
-             </spacer>
+             </widget>
             </item>
            </layout>
           </item>
@@ -460,68 +503,66 @@
        </item>
        <item>
         <widget class="QGroupBox" name="groupSwitch">
-         <property name="font">
-          <font>
-           <kerning>true</kerning>
-          </font>
-         </property>
          <property name="title">
-          <string>&amp;Switching</string>
+          <string>Moving to another computer</string>
          </property>
-         <layout class="QVBoxLayout">
+         <layout class="QVBoxLayout" name="groupSwitchLayout">
           <property name="spacing">
-           <number>6</number>
+           <number>8</number>
           </property>
           <property name="leftMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="topMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="rightMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="bottomMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <item>
-           <layout class="QHBoxLayout" name="_5">
+           <layout class="QHBoxLayout" name="delayRow">
+            <property name="spacing">
+             <number>8</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
             <item>
              <widget class="QCheckBox" name="cbSwitchDelay">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
               <property name="text">
-               <string>Switch &amp;after waiting</string>
+               <string>Wait at the edge for</string>
               </property>
              </widget>
             </item>
             <item>
-             <spacer name="spacerSwitchWait">
+             <spacer name="delayRowFill">
               <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
+               <enum>Qt::Horizontal</enum>
               </property>
               <property name="sizeHint" stdset="0">
                <size>
-                <width>40</width>
-                <height>20</height>
+                <width>0</width>
+                <height>0</height>
                </size>
               </property>
              </spacer>
             </item>
             <item>
              <widget class="QSpinBox" name="sbSwitchDelay">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
               <property name="suffix">
-               <string>ms</string>
+               <string> ms</string>
               </property>
               <property name="minimum">
                <number>10</number>
@@ -532,67 +573,57 @@
               <property name="singleStep">
                <number>10</number>
               </property>
-              <property name="value">
-               <number>250</number>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="spacerSwitchWait_2">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeType">
-               <enum>QSizePolicy::Policy::Fixed</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
+              <property name="minimumSize">
                <size>
-                <width>50</width>
-                <height>20</height>
+                <width>104</width>
+                <height>0</height>
                </size>
               </property>
-             </spacer>
+             </widget>
             </item>
            </layout>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="_6">
+           <layout class="QHBoxLayout" name="doubleTapRow">
+            <property name="spacing">
+             <number>8</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
             <item>
              <widget class="QCheckBox" name="cbSwitchDoubleTap">
-              <property name="enabled">
-               <bool>true</bool>
-              </property>
               <property name="text">
-               <string>Switch on double &amp;tap within</string>
+               <string>Touch the edge twice within</string>
               </property>
              </widget>
             </item>
             <item>
-             <spacer name="spacerDoubleTap">
+             <spacer name="doubleTapRowFill">
               <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
+               <enum>Qt::Horizontal</enum>
               </property>
               <property name="sizeHint" stdset="0">
                <size>
-                <width>40</width>
-                <height>20</height>
+                <width>0</width>
+                <height>0</height>
                </size>
               </property>
              </spacer>
             </item>
             <item>
              <widget class="QSpinBox" name="sbSwitchDoubleTap">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
               <property name="suffix">
-               <string>ms</string>
+               <string> ms</string>
               </property>
               <property name="minimum">
                <number>10</number>
@@ -603,26 +634,13 @@
               <property name="singleStep">
                <number>10</number>
               </property>
-              <property name="value">
-               <number>250</number>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <spacer name="spacerDoubleTap_2">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeType">
-               <enum>QSizePolicy::Policy::Fixed</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
+              <property name="minimumSize">
                <size>
-                <width>50</width>
-                <height>20</height>
+                <width>104</width>
+                <height>0</height>
                </size>
               </property>
-             </spacer>
+             </widget>
             </item>
            </layout>
           </item>
@@ -632,69 +650,69 @@
        <item>
         <widget class="QGroupBox" name="groupNetwork">
          <property name="title">
-          <string>&amp;Network</string>
+          <string>Network</string>
          </property>
-         <layout class="QVBoxLayout" name="verticalLayout_5">
+         <layout class="QVBoxLayout" name="groupNetworkLayout">
+          <property name="spacing">
+           <number>8</number>
+          </property>
           <property name="leftMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="topMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="rightMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <property name="bottomMargin">
-           <number>6</number>
+           <number>10</number>
           </property>
           <item>
-           <widget class="QWidget" name="widgetHeartbeat" native="true">
-            <layout class="QHBoxLayout" name="groupHeartbeat">
+           <widget class="QWidget" name="widgetHeartbeat">
+            <layout class="QHBoxLayout" name="heartbeatRow">
              <property name="spacing">
-              <number>9</number>
+              <number>8</number>
              </property>
              <property name="leftMargin">
-              <number>1</number>
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
              </property>
              <item>
               <widget class="QCheckBox" name="cbHeartbeat">
-               <property name="enabled">
-                <bool>true</bool>
-               </property>
-               <property name="whatsThis">
-                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables the network heartbeat to ping clients every &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; seconds. This may help to diagnose network problems by retrying the connection if the client becomes unresponsive.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-               </property>
                <property name="text">
-                <string>&amp;Check clients every</string>
+                <string>Check that computers answer every</string>
+               </property>
+               <property name="toolTip">
+                <string>Reconnects a computer that stopped answering.</string>
                </property>
               </widget>
              </item>
              <item>
-              <spacer name="spacerNetwork">
+              <spacer name="heartbeatRowFill">
                <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
+                <enum>Qt::Horizontal</enum>
                </property>
                <property name="sizeHint" stdset="0">
                 <size>
-                 <width>40</width>
-                 <height>20</height>
+                 <width>0</width>
+                 <height>0</height>
                 </size>
                </property>
               </spacer>
              </item>
              <item>
               <widget class="QSpinBox" name="sbHeartbeat">
-               <property name="enabled">
-                <bool>false</bool>
-               </property>
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
                <property name="suffix">
-                <string>ms</string>
+                <string> ms</string>
                </property>
                <property name="minimum">
                 <number>1000</number>
@@ -705,49 +723,61 @@
                <property name="singleStep">
                 <number>1000</number>
                </property>
-               <property name="value">
-                <number>5000</number>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="spacerNetwork_2">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Policy::Fixed</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
+               <property name="minimumSize">
                 <size>
-                 <width>50</width>
-                 <height>20</height>
+                 <width>104</width>
+                 <height>0</height>
                 </size>
                </property>
-              </spacer>
+              </widget>
              </item>
             </layout>
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_5">
+           <layout class="QHBoxLayout" name="protocolRow">
+            <property name="spacing">
+             <number>8</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
             <item>
              <widget class="QLabel" name="labelProtocol">
-              <property name="whatsThis">
-               <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables compatibility with programs that use either the Synergy or Barrier protocols:&lt;/p&gt;&lt;ul style=&quot;margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; -qt-list-indent: 1;&quot;&gt;&lt;li style=&quot; margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Synergy 3 uses the Synergy protocol.&lt;/li&gt;&lt;li style=&quot; margin-top:0px; margin-bottom:12px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Barrier, Input-Leap and Synergy 1 uses the Barrier protocol.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;A Seamline client will automatically use either the Synergy or Barrier protocol depending on the server protocol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+              <property name="toolTip">
+               <string>Synergy 3 uses the Synergy protocol. Barrier, Input Leap and Synergy 1 use the Barrier protocol. Seamline works with either.</string>
               </property>
               <property name="text">
-               <string>Network protocol</string>
+               <string>Protocol for other programs</string>
               </property>
              </widget>
+            </item>
+            <item>
+             <spacer name="protocolRowFill">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>0</width>
+                <height>0</height>
+               </size>
+              </property>
+             </spacer>
             </item>
             <item>
              <widget class="QRadioButton" name="rbProtocolSynergy">
               <property name="text">
                <string notr="true">Synergy</string>
-              </property>
-              <property name="checked">
-               <bool>true</bool>
               </property>
              </widget>
             </item>
@@ -765,24 +795,37 @@
        </item>
        <item>
         <widget class="QGroupBox" name="groupExternalConfig">
-         <property name="toolTip">
-          <string>Use a server config file to create complex computer layouts that are not possible with the simple grid-based computer layout editor.
-
-Enabling this setting will disable the server config GUI.</string>
-         </property>
          <property name="title">
-          <string>Use a server config file</string>
+          <string>Use a configuration file instead of this layout</string>
          </property>
          <property name="checkable">
           <bool>true</bool>
          </property>
-         <layout class="QHBoxLayout" name="horizontalLayout">
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+         <layout class="QVBoxLayout" name="groupExternalConfigLayout">
+          <property name="spacing">
+           <number>8</number>
+          </property>
+          <property name="leftMargin">
+           <number>10</number>
+          </property>
+          <property name="topMargin">
+           <number>10</number>
+          </property>
+          <property name="rightMargin">
+           <number>10</number>
+          </property>
+          <property name="bottomMargin">
+           <number>10</number>
+          </property>
           <item>
-           <widget class="QWidget" name="widgetExternalConfigControls" native="true">
-            <property name="enabled">
-             <bool>false</bool>
-            </property>
-            <layout class="QHBoxLayout" name="horizontalLayout_2">
+           <widget class="QWidget" name="widgetExternalConfigControls">
+            <layout class="QHBoxLayout" name="configFileRow">
+             <property name="spacing">
+              <number>8</number>
+             </property>
              <property name="leftMargin">
               <number>0</number>
              </property>
@@ -796,78 +839,12 @@ Enabling this setting will disable the server config GUI.</string>
               <number>0</number>
              </property>
              <item>
-              <widget class="QLabel" name="labelConfigFile">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>96</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="text">
-                <string>Config file path</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="horizontalSpacer_6">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Policy::Fixed</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>13</width>
-                 <height>20</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-             <item>
-              <widget class="QLineEdit" name="lineConfigFile">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>180</width>
-                 <height>0</height>
-                </size>
-               </property>
-              </widget>
+              <widget class="QLineEdit" name="lineConfigFile"/>
              </item>
              <item>
               <widget class="QPushButton" name="btnBrowseConfigFile">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="cursor">
-                <cursorShape>PointingHandCursor</cursorShape>
-               </property>
                <property name="text">
-                <string/>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
+                <string>Browse…</string>
                </property>
               </widget>
              </item>
@@ -876,6 +853,19 @@ Enabling this setting will disable the server config GUI.</string>
           </item>
          </layout>
         </widget>
+       </item>
+       <item>
+        <spacer name="tabAdvancedFill">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>0</width>
+           <height>0</height>
+          </size>
+         </property>
+        </spacer>
        </item>
       </layout>
      </widget>
@@ -888,7 +878,6 @@ Enabling this setting will disable the server config GUI.</string>
    <class>ComputerSetupView</class>
    <extends>QTableView</extends>
    <header>widgets/ComputerSetupView.h</header>
-   <container>1</container>
   </customwidget>
   <customwidget>
    <class>RemoveComputerWidget</class>
@@ -901,27 +890,6 @@ Enabling this setting will disable the server config GUI.</string>
    <header>widgets/NewComputerWidget.h</header>
   </customwidget>
  </customwidgets>
- <tabstops>
-  <tabstop>computerSetupView</tabstop>
-  <tabstop>listHotkeys</tabstop>
-  <tabstop>btnNewHotkey</tabstop>
-  <tabstop>btnEditHotkey</tabstop>
-  <tabstop>btnRemoveHotkey</tabstop>
-  <tabstop>listActions</tabstop>
-  <tabstop>btnNewAction</tabstop>
-  <tabstop>btnEditAction</tabstop>
-  <tabstop>btnRemoveAction</tabstop>
-  <tabstop>cbSwitchDelay</tabstop>
-  <tabstop>sbSwitchDelay</tabstop>
-  <tabstop>cbSwitchDoubleTap</tabstop>
-  <tabstop>sbSwitchDoubleTap</tabstop>
-  <tabstop>cbEnableClipboard</tabstop>
-  <tabstop>sbClipboardSizeLimit</tabstop>
-  <tabstop>cbHeartbeat</tabstop>
-  <tabstop>sbHeartbeat</tabstop>
-  <tabstop>cbRelativeMouseMoves</tabstop>
-  <tabstop>tabWidget</tabstop>
- </tabstops>
  <resources/>
  <connections/>
 </ui>

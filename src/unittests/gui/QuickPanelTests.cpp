@@ -3,10 +3,13 @@
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
+#include "gui/Theme.h"
 #include "gui/config/ServerConfig.h"
 #include "gui/dialogs/QuickDialogs.h"
+#include "gui/dialogs/SettingsDialog.h"
 #include "gui/widgets/QuickPanel.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -111,7 +114,7 @@ private Q_SLOTS:
     QVERIFY(panel.styleSheet() != dark);
     QCOMPARE(Settings::value(Settings::Gui::Appearance).toString(), "light");
     Settings::setValue(Settings::Gui::Appearance, original);
-    QuickPanel::applyAppearance();
+    theme::apply();
   }
 
   void splitPreview()
@@ -180,7 +183,7 @@ private Q_SLOTS:
     QTimer::singleShot(0, [] {
       auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
       QVERIFY(dialog);
-      dialog->findChild<QComboBox *>()->setCurrentIndex(1);
+      dialog->findChild<QComboBox *>()->setCurrentIndex(0);
       dialog->reject();
     });
     QVERIFY(!editGameRules(nullptr));
@@ -188,12 +191,68 @@ private Q_SLOTS:
     QTimer::singleShot(0, [] {
       auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
       QVERIFY(dialog);
-      dialog->findChild<QComboBox *>()->setCurrentIndex(1);
+      dialog->findChild<QComboBox *>()->setCurrentIndex(0);
       dialog->accept();
     });
     QVERIFY(editGameRules(nullptr));
     QCOMPARE(Settings::value(Settings::Server::GameLockNever).toStringList(), QStringList{"vlc.exe"});
     QCOMPARE(Settings::value(Settings::Server::GameLockAlways).toStringList(), QStringList{"chrome.exe"});
+  }
+
+  void appRuleRemoval()
+  {
+    Settings::setValue(Settings::Server::GameLockNever, QStringList{"chrome.exe", "vlc.exe"});
+    Settings::setValue(Settings::Server::GameLockAlways, QStringList{});
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      QVERIFY(dialog);
+      for (auto *button : dialog->findChildren<QPushButton *>())
+        if (button->accessibleName() == "Remove Google Chrome")
+          button->click();
+      dialog->accept();
+    });
+    QVERIFY(editGameRules(nullptr));
+    QCOMPARE(Settings::value(Settings::Server::GameLockNever).toStringList(), QStringList{"vlc.exe"});
+  }
+
+  void appNames()
+  {
+    QCOMPARE(QuickPanel::appName("CHROME.EXE"), "Google Chrome");
+    QCOMPARE(QuickPanel::appName("League of Legends.exe"), "League of Legends");
+    QCOMPARE(QuickPanel::appName("game"), "game");
+  }
+
+  void cursorLock()
+  {
+    QuickPanel panel;
+    const auto show = [&panel](const CursorLockStatus &lock) {
+      panel.refresh(
+          ServerConfig(), Settings::CoreMode::Server, ProcessState::Started, ConnectionState::Connected, {"Laptop"},
+          lock, true
+      );
+    };
+    const auto *status = panel.findChild<QLabel *>("status");
+    const auto *detail = panel.findChild<QLabel *>("detail");
+    show({true, "game: valorant.exe"});
+    QCOMPARE(status->text(), "Cursor locked");
+    QCOMPARE(detail->text(), "Held by valorant");
+    show({});
+    QCOMPARE(status->text(), "Connected");
+  }
+
+  void advancedPreferencesOpenUnmodified()
+  {
+    const ServerConfig config;
+    SettingsDialog dialog(nullptr, config);
+    const auto *save = dialog.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save);
+    QVERIFY(save);
+    QVERIFY(!save->isEnabled());
+    auto *version = dialog.findChild<QCheckBox *>("cbShowVersion");
+    QVERIFY(version);
+    version->toggle();
+    QVERIFY(save->isEnabled());
+    version->toggle();
+    QVERIFY(!save->isEnabled());
   }
 };
 

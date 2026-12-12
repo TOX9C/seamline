@@ -19,7 +19,6 @@ ClientConfigDialog::ClientConfigDialog(QWidget *parent)
 {
   ui->setupUi(this);
   layout()->addWidget(m_buttonBox);
-  ui->btnClearServerHistory->setIcon(QIcon::fromTheme(QStringLiteral("edit-clear-all")));
   initConnections();
   load();
   updateControls();

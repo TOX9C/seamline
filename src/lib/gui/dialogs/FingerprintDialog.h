@@ -9,10 +9,6 @@
 #include "net/Fingerprint.h"
 
 #include <QDialog>
-#include <QDialogButtonBox>
-
-class QLabel;
-class FingerprintPreview;
 
 enum class FingerprintDialogMode
 {
@@ -31,17 +27,4 @@ public:
       FingerprintDialogMode mode = FingerprintDialogMode::Local, const Fingerprint &remoteFingerprint = {}
   );
   ~FingerprintDialog() override = default;
-
-private:
-  QLayout *makeLocalLayout(const Fingerprint &localFingerprint = {});
-  QLayout *makeCompareLayout(
-      const Fingerprint &localFingerprint = {}, bool isServer = true, const Fingerprint &remoteFingerprint = {}
-  );
-  void togglePreviewMode(bool hashMode);
-  void updateModeButton(bool hashMode) const;
-  QLabel *m_lblHeader = nullptr;
-  QLabel *m_lblFooter = nullptr;
-  FingerprintPreview *m_localPreview = nullptr;
-  FingerprintPreview *m_remotePreview = nullptr;
-  QDialogButtonBox *m_buttonBox = nullptr;
 };

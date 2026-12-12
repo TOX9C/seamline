@@ -36,7 +36,9 @@ ComputerSettingsDialog::ComputerSettingsDialog(QWidget *parent, Computer *comput
 {
 
   ui->setupUi(this);
-  ui->buttonBox->button(QDialogButtonBox::Cancel)->setFocus();
+  ui->buttonBox->button(QDialogButtonBox::Save)->setDefault(true);
+  ui->btnAddAlias->setAutoDefault(false);
+  ui->btnRemoveAlias->setAutoDefault(false);
 
   ui->comboDisplay->addItem(tr("Whole computer"), Computer::kWholeComputer);
   for (int display = 1; display <= kDisplayChoices; ++display) {

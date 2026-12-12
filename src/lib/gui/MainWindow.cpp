@@ -12,6 +12,7 @@
 
 #include "Diagnostic.h"
 #include "StyleUtils.h"
+#include "Theme.h"
 
 #include "dialogs/AboutDialog.h"
 #include "dialogs/ClientConfigDialog.h"
@@ -32,12 +33,13 @@
 #include "gui/widgets/LogDock.h"
 #include "net/FingerprintDatabase.h"
 #include "widgets/QuickPanel.h"
-#include "widgets/StatusBar.h"
 
 #include <QCheckBox>
+#include <QClipboard>
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDesktopServices>
+#include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -112,7 +114,6 @@ MainWindow::MainWindow()
       m_guiDupeChecker{new QLocalServer(this)},
       m_daemonIpcClient{new ipc::DaemonIpcClient(this)},
       m_logDock{new LogDock(this)},
-      m_statusBar{new StatusBar(this)},
       m_menuFile{new QMenu(this)},
       m_menuEdit{new QMenu(this)},
       m_menuView{new QMenu(this)},
@@ -196,7 +197,7 @@ MainWindow::MainWindow()
     if (Settings::value(Settings::Security::KeySize).toInt() < 2048) {
       QMessageBox::information(
           this, kAppName,
-          tr("Your current TLS key is smaller than the minimum allowed size, A new key 2048-bit key will be generated.")
+          tr("The encryption key of this computer is too short. %1 will create a new 2048-bit key.").arg(kAppName)
       );
       Settings::setValue(Settings::Security::KeySize, 2048);
     }
@@ -208,7 +209,6 @@ MainWindow::MainWindow()
   }
 
   applyConfig();
-  m_statusBar->setSecurityIcon(TlsUtility::isEnabled());
   restoreWindow();
 
 #ifdef Q_OS_MACOS
@@ -242,31 +242,24 @@ void MainWindow::setupControls()
 {
   secureSocket(false);
 
-  ui->btnConfigureServer->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
-  ui->btnConfigureClient->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
-
   if (Settings::value(Settings::Core::LastVersion).toString() != kVersion) {
     Settings::setValue(Settings::Core::LastVersion, kVersion);
   }
 
   // Logs are a session-only diagnostic view. Older versions opened them by default.
   m_logDock->hide();
-  m_statusBar->hide();
   for (auto *button : m_setup->findChildren<QPushButton *>())
     button->setAutoDefault(false);
-  ui->setupLayout->addStrut(376);
+  ui->setupLayout->addStrut(400);
+  // the box puts the two in the order each platform expects
+  auto *buttons = new QDialogButtonBox(m_setup);
+  buttons->addButton(ui->btnCancel, QDialogButtonBox::RejectRole);
+  buttons->addButton(ui->btnApply, QDialogButtonBox::AcceptRole);
+  ui->setupLayout->addWidget(buttons);
   ui->btnApply->setDefault(true);
   ui->cbHostname->lineEdit()->setPlaceholderText(tr("Hostname or IP address"));
 
   ui->lineEditName->setValidator(new QRegularExpressionValidator(m_nameRegEx, this));
-  if (deskflow::platform::isMac()) {
-    ui->rbModeServer->setAttribute(Qt::WA_MacShowFocusRect, false);
-    ui->rbModeClient->setAttribute(Qt::WA_MacShowFocusRect, false);
-  } else {
-    ui->btnSaveServerConfig->setIconSize(QSize(22, 22));
-  }
-  setStatusBar(m_statusBar);
-  m_statusBar->hide();
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -293,7 +286,6 @@ void MainWindow::connectSlots()
   connect(
       &m_coreProcess, &CoreProcess::daemonIpcClientConnectionFailed, this, &MainWindow::daemonIpcClientConnectionFailed
   );
-  connect(&m_coreProcess, &CoreProcess::securityLevelChanged, m_statusBar, &StatusBar::setSecurityLevel);
 
   connect(m_actionAbout, &QAction::triggered, this, &MainWindow::openAboutDialog);
   connect(m_actionMinimize, &QAction::triggered, this, &MainWindow::hide);
@@ -314,7 +306,6 @@ void MainWindow::connectSlots()
   connect(&m_coreProcess, &CoreProcess::connectedClientsChanged, this, &MainWindow::serverClientsChanged);
   connect(&m_coreProcess, &CoreProcess::unrecognisedClient, this, &MainWindow::handleUnrecognisedClient);
   connect(&m_coreProcess, &CoreProcess::connectionRefused, this, &MainWindow::handleConnectionRefused);
-  connect(&m_coreProcess, &CoreProcess::retryIn, this, &MainWindow::updateTimeoutDelay);
   connect(&m_coreProcess, &CoreProcess::peerFingerprint, this, &MainWindow::handlePeerFingerprint);
   connect(&m_coreProcess, &CoreProcess::missingKeyboardLayouts, this, &MainWindow::handleMissingKeyboardLayouts);
 
@@ -327,14 +318,12 @@ void MainWindow::connectSlots()
   connect(ui->btnConfigureClient, &QPushButton::clicked, this, [this] { showConfigureClient(); });
   connect(m_logDock->toggleViewAction(), &QAction::toggled, this, &MainWindow::toggleLogVisible);
 
-  connect(m_statusBar, &StatusBar::requestShowMyFingerprints, this, &MainWindow::showMyFingerprint);
-
   connect(m_guiDupeChecker, &QLocalServer::newConnection, this, &MainWindow::showAndActivate);
 
   connect(m_networkMonitor, &NetworkMonitor::ipAddressesChanged, this, &MainWindow::updateIpLabel);
 }
 
-void MainWindow::toggleLogVisible(bool visible)
+void MainWindow::toggleLogVisible()
 {
   // When the main window is hidden e.g. close to tray / minimized), this also triggers the log visibility toggle,
   // but we don't want to hide the log in this case since we would need to un-hide it when the window is shown again.
@@ -343,7 +332,6 @@ void MainWindow::toggleLogVisible(bool visible)
     return;
   }
 
-  m_statusBar->setVisible(visible);
   QTimer::singleShot(0, this, [this] { adjustSize(); });
 }
 
@@ -367,7 +355,6 @@ void MainWindow::settingsChanged(const QString &key)
       m_fingerprint = {QCryptographicHash::Sha256, TlsUtility::certFingerprint()};
       updateFingerprintButton();
     }
-    updateSecurityIcon(m_statusBar->securityIconVisible());
     return;
   }
 }
@@ -387,20 +374,19 @@ void MainWindow::trayIconActivated(QSystemTrayIcon::ActivationReason reason)
 void MainWindow::coreProcessError(CoreProcess::Error error)
 {
   if (error == CoreProcess::Error::AddressMissing) {
-    QMessageBox::warning(
-        this, tr("Address missing"), tr("Please enter the hostname or IP address of the other computer.")
-    );
+    QMessageBox::warning(this, tr("Address missing"), tr("Enter the name or IP address of the other computer."));
   } else if (error == CoreProcess::Error::StartFailed) {
     show();
-    auto message = tr("The Core executable could not be started.\n"
-                      "Please check if you have sufficient permissions to run %1.")
+    auto message = tr("Sharing could not start.\n"
+                      "Check that you have permission to run %1.")
                        .arg(kCoreBinName);
 
     if (Settings::value(Settings::Core::CoreMode) == Settings::CoreMode::Server) {
       const auto mode =
           Settings::value(Settings::Server::ExternalConfigFile).toBool() ? tr("read") : tr("read and write");
-      message.append(tr("\nAdditionally, check you are able to %1 the server config file: %2")
-                         .arg(mode, Settings::serverConfigFile()));
+      message.append(
+          tr("\nAlso check that you can %1 the configuration file: %2").arg(mode, Settings::serverConfigFile())
+      );
     }
     QMessageBox::warning(this, kAppName, message);
   }
@@ -459,10 +445,10 @@ void MainWindow::clearSettings()
 
 bool MainWindow::saveServerConfig()
 {
-  QString fileName = QFileDialog::getSaveFileName(this, tr("Save server configuration as..."));
+  QString fileName = QFileDialog::getSaveFileName(this, tr("Export layout"));
 
   if (!fileName.isEmpty() && !m_serverConfig.save(fileName)) {
-    QMessageBox::warning(this, tr("Save failed"), tr("Could not save server configuration to file."));
+    QMessageBox::warning(this, tr("Export failed"), tr("The layout could not be written to that file."));
     return true;
   }
 
@@ -482,7 +468,6 @@ void MainWindow::openSettings()
   if (!advanced)
     return;
   auto dialog = SettingsDialog(this, m_serverConfig);
-  dialog.setWindowTitle(tr("Advanced preferences"));
 
   connect(&dialog, &SettingsDialog::requestRemoveAllSettings, this, &MainWindow::clearSettings, Qt::UniqueConnection);
   if (dialog.exec() == QDialog::Accepted) {
@@ -532,12 +517,12 @@ void MainWindow::updateModeControlLabels()
 
   if (isServer) {
     startText = tr("Start");
-    stopText = tr("Stop");
+    stopText = tr("Pause");
     startIcon = QIcon::fromTheme(QStringLiteral("system-run"));
     stopIcon = QIcon::fromTheme(QIcon::ThemeIcon::ProcessStop);
   } else {
     startText = tr("Connect");
-    stopText = tr("Disconnect");
+    stopText = tr("Pause");
     startIcon = QIcon::fromTheme(QStringLiteral("network-connect"));
     stopIcon = QIcon::fromTheme(QStringLiteral("network-disconnect"));
   }
@@ -546,14 +531,6 @@ void MainWindow::updateModeControlLabels()
   m_actionStartCore->setIcon(startIcon);
   m_actionStopCore->setText(stopText);
   m_actionStopCore->setIcon(stopIcon);
-}
-
-void MainWindow::updateSecurityIcon(bool visible)
-{
-  m_statusBar->setSecurityIconVisible(visible);
-  if (!visible)
-    return;
-  m_statusBar->setSecurityIcon(TlsUtility::isEnabled());
 }
 
 void MainWindow::updateNetworkInfo()
@@ -618,7 +595,6 @@ void MainWindow::createMenuBar()
 
   m_menuView->addAction(m_logDock->toggleViewAction());
 
-  m_menuHelp->addAction(m_actionAbout);
   m_menuHelp->addAction(m_actionShowHelp);
 
   if (update::Updater::supported()) {
@@ -629,6 +605,8 @@ void MainWindow::createMenuBar()
     connect(&m_updater, &update::Updater::quitToInstall, this, &QWidget::close, Qt::QueuedConnection);
     updateUpdaterControls();
   }
+  m_menuHelp->addSeparator();
+  m_menuHelp->addAction(m_actionAbout);
 
   auto menuBar = new QMenuBar(this);
   menuBar->addMenu(m_menuFile);
@@ -739,7 +717,6 @@ void MainWindow::setCursorLock(const CursorLockStatus &status)
   m_cursorLock = status;
   refreshPanel();
   const auto text = cursorLockText(Settings::value(Settings::Core::ComputerName).toString(), status);
-  m_statusBar->setCursorLock(text);
   m_trayIcon->setToolTip(text.isEmpty() ? kAppName : text);
   setTrayIcon();
 }
@@ -785,13 +762,11 @@ void MainWindow::handleConnectionRefused(deskflow::core::ConnectionRefusal reaso
   showAndActivate();
 
   const auto address = Settings::value(Settings::Client::RemoteHost).toString();
-  QMessageBox::warning(
-      this, tr("%1 Connection Error").arg(kAppName),
-      tr("<p>Failed to connect to the server '%1'.</p>"
-         "<p>A Client with your name is already connected to the server.</p>"
-         "Please ensure that you're using a unique name and that only a "
-         "single instance of the client process is running.</p>")
-          .arg(address)
+  messages::showWarning(
+      this, tr("%1 refused the connection").arg(address),
+      tr("A computer with this name is already connected there. Give this computer a different name in Connection, "
+         "and make sure %1 is open only once.")
+          .arg(kAppName)
   );
 
   m_clientErrorVisible = false;
@@ -804,12 +779,12 @@ void MainWindow::handleMissingKeyboardLayouts(const QString &layouts)
 
   QMessageBox msgBox(this);
   msgBox.setIcon(QMessageBox::Warning);
-  msgBox.setWindowTitle(tr("Missing Keyboard Layouts"));
-  msgBox.setText(tr("<p>Keyboard layout support requires matching layouts on all computers. "
-                    "The following layouts from the other computer are not installed on this computer:</p>"
-                    "<p><b>%1</b></p>"
-                    "<p>Please install them to enable support for these layouts.</p>")
-                     .arg(layouts));
+  msgBox.setWindowTitle(tr("Missing keyboard layouts"));
+  msgBox.setText(tr("Some keyboard layouts are missing on this computer"));
+  msgBox.setInformativeText(
+      tr("Typing in these layouts of the other computer may give wrong characters until you install them here:\n\n%1")
+          .arg(layouts)
+  );
 
   auto *checkBox = new QCheckBox(tr("Don't show this again"), &msgBox);
   msgBox.setCheckBox(checkBox);
@@ -913,12 +888,9 @@ void MainWindow::showFirstConnectedMessage()
 void MainWindow::updateStatus()
 {
   using enum ProcessState;
-  const auto connection = m_coreProcess.connectionState();
   const auto process = m_coreProcess.processState();
-  const bool isServer = (m_coreProcess.mode() == CoreMode::Server);
   if (process == Stopped || process == Started)
     updateNetworkInfo();
-  m_statusBar->setStatus(connection, process, isServer);
   refreshPanel();
 }
 
@@ -995,7 +967,6 @@ void MainWindow::coreConnectionStateChanged(ConnectionState state)
 void MainWindow::updateFingerprintButton()
 {
   m_panel->setFingerprintAvailable(TlsUtility::isEnabled() && !m_fingerprint.data.isEmpty());
-  m_statusBar->setBtnFingerprintVisible(TlsUtility::isEnabled() && !m_fingerprint.data.isEmpty());
 }
 
 void MainWindow::hide()
@@ -1037,19 +1008,19 @@ void MainWindow::updateText()
   m_menuView->setTitle(tr("&View"));
   m_menuHelp->setTitle(tr("&Help"));
 
-  m_actionMinimize->setText(tr("&Minimize to tray"));
+  m_actionMinimize->setText(deskflow::platform::isMac() ? tr("&Hide window") : tr("&Minimize to tray"));
   m_actionQuit->setText(tr("&Quit"));
   m_actionTrayQuit->setText(tr("&Quit"));
   //: %1 will be the replaced with the appname
   m_actionRestore->setText(tr("&Open %1").arg(kAppName));
-  m_actionSettings->setText(tr("&Preferences"));
+  m_actionSettings->setText(tr("&Preferences…"));
   m_actionStartCore->setText(tr("&Start"));
   m_actionRestartCore->setText(tr("Rest&art"));
-  m_actionStopCore->setText(tr("S&top"));
+  m_actionStopCore->setText(tr("Pause"));
   //: %1 will be the replaced with the appname
-  m_actionAbout->setText(tr("About %1...").arg(kAppName));
+  m_actionAbout->setText(tr("About %1").arg(kAppName));
 
-  m_actionShowHelp->setText(tr("View &Help"));
+  m_actionShowHelp->setText(tr("%1 &Help").arg(kAppName));
 
   //: start / restart core shortcut
   m_actionStartCore->setShortcut(QKeySequence(tr("Ctrl+S")));
@@ -1091,7 +1062,6 @@ void MainWindow::secureSocket(bool secureSocket)
 {
   m_secureSocket = secureSocket;
   refreshPanel();
-  updateSecurityIcon(m_statusBar->securityIconVisible());
 }
 
 void MainWindow::updateComputerName()
@@ -1138,7 +1108,6 @@ void MainWindow::serverClientsChanged(const QStringList &clients)
     return;
   m_clients = clients;
   refreshPanel();
-  m_statusBar->setServerClients(clients);
 }
 
 void MainWindow::daemonIpcClientConnectionFailed()
@@ -1161,49 +1130,47 @@ void MainWindow::updateIpLabel(const QStringList &addresses)
   if (mode != CoreMode::Server)
     return;
 
-  static const auto colorText = QStringLiteral(R"(<span style="color:%1;">%2</span>)");
   const bool serverStarted = m_coreProcess.isStarted();
   const bool fixedIP = !Settings::value(Settings::Core::Interface).toString().isEmpty();
 
-  if (!fixedIP && addresses.isEmpty() && !serverStarted || (serverStarted && m_serverStartSuggestedIP.isEmpty())) {
-    ui->lblIpAddresses->setText(colorText.arg(palette().linkVisited().color().name(), tr("No IP Detected")));
-    ui->lblIpAddresses->setToolTip(tr("Unable to detect an IP address. Check your network connection is active."));
+  if ((!fixedIP && addresses.isEmpty() && !serverStarted) || (serverStarted && m_serverStartSuggestedIP.isEmpty())) {
+    showAddress({}, tr("No network address found. Check that this computer is online."));
     return;
   }
-
-  QString labelText = fixedIP ? tr("Using IP: ") : tr("Suggested IP: ");
-  QString toolTipText = tr("<p>If connecting via the hostname fails, try %1</p>");
 
   const bool filterIpList = (serverStarted || fixedIP);
   const QRegularExpression ipListFilter(filterIpList ? QStringLiteral("(%1)").arg(m_serverStartIPs.join("|")) : "");
   const QStringList ipList = addresses.filter(ipListFilter);
 
   bool IPValid = true;
-  if (filterIpList && (m_serverStartSuggestedIP != m_currentIpAddress) || !ipList.contains(m_serverStartSuggestedIP)) {
+  if ((filterIpList && (m_serverStartSuggestedIP != m_currentIpAddress)) ||
+      !ipList.contains(m_serverStartSuggestedIP)) {
     IPValid = !ipList.isEmpty();
   }
 
-  if (IPValid) {
-    m_currentIpAddress = ipList.first();
-    labelText.append(m_currentIpAddress);
-  } else {
-    labelText.append(colorText.arg(palette().linkVisited().color().name(), m_serverStartSuggestedIP));
-    toolTipText.append(tr("\nA bound IP is now invalid, you may need to restart the server."));
+  if (!IPValid) {
+    showAddress(
+        m_serverStartSuggestedIP, tr("This address is no longer in use here. Reconnect to pick up the new one.")
+    );
+    return;
   }
 
-  if (ipList.count() < 2 || fixedIP) {
-    toolTipText = toolTipText.arg(tr("the suggested IP."));
-  } else {
-    toolTipText = toolTipText.arg(tr("one of the following IPs:<br/>%1").arg(ipList.join("<br/>")));
-  }
-
-  ui->lblIpAddresses->setText(labelText);
-  ui->lblIpAddresses->setToolTip(mode == CoreMode::Server ? toolTipText : QString());
+  m_currentIpAddress = ipList.first();
+  showAddress(m_currentIpAddress);
+  if (ipList.count() > 1 && !fixedIP)
+    ui->lblIpAddresses->setToolTip(tr("Other addresses to try:\n%1").arg(ipList.mid(1).join('\n')));
 }
 
-void MainWindow::updateTimeoutDelay(int newDelay)
+void MainWindow::showAddress(const QString &address, const QString &problem)
 {
-  m_statusBar->setConnectionInterval(newDelay);
+  ui->lblIpAddresses->setText(address.isEmpty() ? tr("Not available") : address);
+  ui->lblIpAddresses->setToolTip({});
+  ui->btnCopyAddress->setVisible(!address.isEmpty());
+  ui->btnCopyAddress->setText(tr("Copy"));
+  ui->serverTip->setText(
+      problem.isEmpty() ? tr("On the other computer, choose Receive and enter this address.") : problem
+  );
+  theme::setRole(ui->serverTip, problem.isEmpty() ? QStringLiteral("muted") : QStringLiteral("warning"));
 }
 
 void MainWindow::setHelpFilePath()
@@ -1282,6 +1249,10 @@ void MainWindow::setupPanel()
     if (m_coreProcess.isStarted())
       resetCore();
   });
+  connect(ui->btnCopyAddress, &QPushButton::clicked, this, [this] {
+    QGuiApplication::clipboard()->setText(ui->lblIpAddresses->text());
+    ui->btnCopyAddress->setText(tr("Copied"));
+  });
   connect(ui->btnCancel, &QPushButton::clicked, m_setup, &QDialog::reject);
   connect(ui->btnApply, &QPushButton::clicked, m_setup, &QDialog::accept);
   connect(Settings::instance(), &Settings::settingsWritableChanged, this, &MainWindow::refreshPanel);
@@ -1317,7 +1288,6 @@ void MainWindow::refreshSetup()
   ui->serverOptions->setVisible(server);
   ui->clientOptions->setVisible(client);
   ui->lblNoMode->setVisible(!server && !client);
-  ui->lblIpAddresses->setVisible(server);
   ui->rbModeServer->setEnabled(writable);
   ui->rbModeClient->setEnabled(writable);
   ui->cbHostname->setEnabled(writable);
@@ -1328,8 +1298,7 @@ void MainWindow::refreshSetup()
   if (server && coreMode() != CoreMode::Server) {
     const auto bound = Settings::value(Settings::Core::Interface).toString();
     const auto ip = bound.isEmpty() ? NetworkMonitor::validAddresses().value(0) : bound;
-    ui->lblIpAddresses->setText(ip.isEmpty() ? tr("No IP detected") : tr("Suggested IP: %1").arg(ip));
-    ui->lblIpAddresses->setToolTip({});
+    showAddress(ip, ip.isEmpty() ? tr("No network address found. Check that this computer is online.") : QString());
   }
   QString hint;
   if (!writable)
@@ -1350,7 +1319,6 @@ void MainWindow::openSetup()
 {
   // The dialog is a draft. A reconnect or a cancelled edit must never
   // overwrite the running role, address or computer name.
-  QuickPanel::styleDialog(m_setup);
   ui->lineEditName->setText(Settings::value(Settings::Core::ComputerName).toString());
   ui->cbHostname->clear();
   ui->cbHostname->addItems(Settings::value(Settings::Client::RecentRemoteHosts).toStringList());

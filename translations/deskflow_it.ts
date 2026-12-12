@@ -9,23 +9,23 @@
     </message>
     <message>
         <source>Version: </source>
-        <translation>Versione: </translation>
+        <translation type="vanished">Versione: </translation>
     </message>
     <message>
         <source>Copy version info</source>
-        <translation>Copia informazioni sulla versione</translation>
+        <translation type="vanished">Copia informazioni sulla versione</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Icons from &lt;a href=&quot;https://develop.kde.org/frameworks/breeze-icons/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#007af4;&quot;&gt;KDE Breeze&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Icone da &lt;a href=&quot;https://develop.kde.org/frameworks/breeze-icons/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#007af4;&quot;&gt;KDE Breeze&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Icone da &lt;a href=&quot;https://develop.kde.org/frameworks/breeze-icons/&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#007af4;&quot;&gt;KDE Breeze&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Important Developers</source>
-        <translation>Sviluppatori importanti</translation>
+        <translation type="vanished">Sviluppatori importanti</translation>
     </message>
     <message>
         <source>&amp;Close</source>
-        <translation>&amp;Chiudi</translation>
+        <translation type="vanished">&amp;Chiudi</translation>
     </message>
     <message>
         <source>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
@@ -33,7 +33,7 @@
 p, li { white-space: pre-wrap; }
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Ubuntu&apos;; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;a href=&quot;https://www.gnu.org/licenses/old-licenses/gpl-2.0.html&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#508ed8;&quot;&gt;License: GNU GPL Version 2&lt;/a&gt;&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;  
+        <translation type="vanished">&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;  
 &lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;  
 p, li { white-space: pre-wrap; }  
 &lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:&apos;Ubuntu&apos;; font-size:10pt; font-weight:400; font-style:normal;&quot;&gt;  
@@ -55,12 +55,37 @@ p, li { white-space: pre-wrap; }
         <source>About Seamline</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Copy details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Based on %1, with icons from %2. Free software under the %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GNU GPL version 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built on the work of %1 and many others.</source>
+        <extracomment>%1 is a list of names</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ActionDialog</name>
     <message>
         <source>Configure Action</source>
-        <translation>Configura azione</translation>
+        <translation type="vanished">Configura azione</translation>
     </message>
     <message>
         <source>When the hotkey is pressed</source>
@@ -72,15 +97,15 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Press key(s)</source>
-        <translation>Premi tasto/i</translation>
+        <translation type="vanished">Premi tasto/i</translation>
     </message>
     <message>
         <source>Release key(s)</source>
-        <translation>Rilascia tasto/i</translation>
+        <translation type="vanished">Rilascia tasto/i</translation>
     </message>
     <message>
         <source>Press and release key(s)</source>
-        <translation>Premi e rilascia tasto/i</translation>
+        <translation type="vanished">Premi e rilascia tasto/i</translation>
     </message>
     <message>
         <source>Switch to a computer</source>
@@ -96,11 +121,11 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Modify the cursor lock</source>
-        <translation>Modifica il blocco del cursore</translation>
+        <translation type="vanished">Modifica il blocco del cursore</translation>
     </message>
     <message>
         <source>Restart the server</source>
-        <translation>Riavvia il server</translation>
+        <translation type="vanished">Riavvia il server</translation>
     </message>
     <message>
         <source>Switch to the computer on the left</source>
@@ -120,66 +145,146 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Toggle the cursor lock</source>
-        <translation>Attiva/disattiva il blocco del cursore</translation>
+        <translation type="vanished">Attiva/disattiva il blocco del cursore</translation>
     </message>
     <message>
         <source>Enable the cursor lock</source>
-        <translation>Abilita il blocco del cursore</translation>
+        <translation type="vanished">Abilita il blocco del cursore</translation>
     </message>
     <message>
         <source>Disable the cursor lock</source>
-        <translation>Disabilita il blocco del cursore</translation>
+        <translation type="vanished">Disabilita il blocco del cursore</translation>
     </message>
     <message>
         <source>Computers to receive this event</source>
-        <translation>Computer per ricevere questo evento</translation>
+        <translation type="vanished">Computer per ricevere questo evento</translation>
     </message>
     <message>
         <source>Switch to %1</source>
         <translation>Passa a %1</translation>
+    </message>
+    <message>
+        <source>Hotkey action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Release keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press and release keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change the cursor lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the cursor lock on or off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock the cursor here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unlock the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send the keys to</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>ClientConfigDialog</name>
     <message>
         <source>Client Configuration</source>
-        <translation type="unfinished">Configurazione del client</translation>
+        <translation type="obsolete">Configurazione del client</translation>
     </message>
     <message>
         <source>Use server&apos;s keyboard language on this computer</source>
-        <translation type="unfinished">Usa la lingua della tastiera del server su questo computer</translation>
+        <translation type="obsolete">Usa la lingua della tastiera del server su questo computer</translation>
     </message>
     <message>
         <source>Scroll Modifiers</source>
-        <translation type="unfinished">Modificatori di scorrimento</translation>
+        <translation type="obsolete">Modificatori di scorrimento</translation>
     </message>
     <message>
         <source>Invert</source>
-        <translation type="unfinished">Invertire</translation>
+        <translation type="obsolete">Invertire</translation>
     </message>
     <message>
         <source>Horizontal Scroll</source>
-        <translation type="unfinished">Scorrimento orizzontale</translation>
+        <translation type="obsolete">Scorrimento orizzontale</translation>
     </message>
     <message>
         <source>Vertical Scroll</source>
-        <translation type="unfinished">Scorrimento verticale</translation>
+        <translation type="obsolete">Scorrimento verticale</translation>
     </message>
     <message>
         <source>Scale</source>
-        <translation type="unfinished">Scala</translation>
+        <translation type="obsolete">Scala</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Allow the client to slow the rate it attempts to reconnect to the server when connections attempts are failing. The delay between connection attempts will  start at 1 second intervals and can be a maxium of 5 minutes between connection attempts.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation type="unfinished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Consente al client di rallentare la frequenza dei tentativi di riconnessione al server quando i tentativi di connessione falliscono. Il ritardo tra i tentativi di connessione inizierà a intervalli di 1 secondo, fino a raggiungere un massimo di 5 minuti tra un tentativo e l&apos;altro.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="obsolete">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Consente al client di rallentare la frequenza dei tentativi di riconnessione al server quando i tentativi di connessione falliscono. Il ritardo tra i tentativi di connessione inizierà a intervalli di 1 secondo, fino a raggiungere un massimo di 5 minuti tra un tentativo e l&apos;altro.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Use dynamic reconnection time based on connection attempts</source>
-        <translation type="unfinished">Utilizza un tempo di riconnessione dinamico basato sui tentativi di connessione</translation>
+        <translation type="obsolete">Utilizza un tempo di riconnessione dinamico basato sui tentativi di connessione</translation>
     </message>
     <message>
         <source>Clear Server History</source>
-        <translation type="unfinished">Cancella cronologia server</translation>
+        <translation type="obsolete">Cancella cronologia server</translation>
+    </message>
+    <message>
+        <source>Scrolling and reconnecting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vertical</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the keyboard language of the other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wait longer between tries when reconnecting fails</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The wait starts at 1 second and grows to at most 5 minutes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forget recent addresses</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -194,11 +299,11 @@ Display %2</source>
     <name>ComputerSettingsDialog</name>
     <message>
         <source>Computer settings</source>
-        <translation type="unfinished">Impostazioni computer</translation>
+        <translation type="obsolete">Impostazioni computer</translation>
     </message>
     <message>
         <source>Computer Info</source>
-        <translation type="unfinished">Informazioni computer</translation>
+        <translation type="obsolete">Informazioni computer</translation>
     </message>
     <message>
         <source>Name</source>
@@ -206,7 +311,7 @@ Display %2</source>
     </message>
     <message>
         <source>Modifier Keys</source>
-        <translation type="unfinished">Tasti modificatori</translation>
+        <translation type="obsolete">Tasti modificatori</translation>
     </message>
     <message>
         <source>M&amp;eta</source>
@@ -262,15 +367,15 @@ Display %2</source>
     </message>
     <message>
         <source>Dead Corners</source>
-        <translation type="unfinished">Angoli morti</translation>
+        <translation type="obsolete">Angoli morti</translation>
     </message>
     <message>
         <source>Top Left</source>
-        <translation type="unfinished">In alto a sinistra</translation>
+        <translation type="obsolete">In alto a sinistra</translation>
     </message>
     <message>
         <source>Top Right</source>
-        <translation type="unfinished">In alto a destra</translation>
+        <translation type="obsolete">In alto a destra</translation>
     </message>
     <message>
         <source>Corner si&amp;ze</source>
@@ -278,11 +383,11 @@ Display %2</source>
     </message>
     <message>
         <source>Bottom Left</source>
-        <translation type="unfinished">In basso a sinistra</translation>
+        <translation type="obsolete">In basso a sinistra</translation>
     </message>
     <message>
         <source>Bottom Right</source>
-        <translation type="unfinished">In basso a destra</translation>
+        <translation type="obsolete">In basso a destra</translation>
     </message>
     <message>
         <source>Fixes</source>
@@ -290,15 +395,15 @@ Display %2</source>
     </message>
     <message>
         <source>SCROLL LOCK key</source>
-        <translation type="unfinished">Tasto BLOC SCORR</translation>
+        <translation type="obsolete">Tasto BLOC SCORR</translation>
     </message>
     <message>
         <source>CAPS LOCK key</source>
-        <translation type="unfinished">Tasto BLOC MAIUSC</translation>
+        <translation type="obsolete">Tasto BLOC MAIUSC</translation>
     </message>
     <message>
         <source>NUM LOCK key</source>
-        <translation type="unfinished">Tasto BLOC NUM</translation>
+        <translation type="obsolete">Tasto BLOC NUM</translation>
     </message>
     <message>
         <source>XTest for Xinerama</source>
@@ -306,15 +411,15 @@ Display %2</source>
     </message>
     <message>
         <source>X11 computers Only, When enabled the client will not give focus to its focused window as soon as the client is switched to. This can help prevent unwanted focus stealing with some X11 setups.</source>
-        <translation type="unfinished">Solo per computer X11: se questa opzione è abilitata, il client non assegnerà il focus alla propria finestra attiva nel momento in cui si passa al client stesso. Ciò può aiutare a prevenire il furto di focus indesiderato con alcune configurazioni X11.</translation>
+        <translation type="obsolete">Solo per computer X11: se questa opzione è abilitata, il client non assegnerà il focus alla propria finestra attiva nel momento in cui si passa al client stesso. Ciò può aiutare a prevenire il furto di focus indesiderato con alcune configurazioni X11.</translation>
     </message>
     <message>
         <source>Weaken X11 Focus</source>
-        <translation type="unfinished">Indebolisci la messa a fuoco di X11</translation>
+        <translation type="obsolete">Indebolisci la messa a fuoco di X11</translation>
     </message>
     <message>
         <source>Aliases</source>
-        <translation type="unfinished">Alias</translation>
+        <translation type="obsolete">Alias</translation>
     </message>
     <message>
         <source>&amp;Add</source>
@@ -356,12 +461,68 @@ Display %2</source>
         <source>The display of this computer the tile stands for. Display 1 is the leftmost display in the computer&apos;s display arrangement, then left to right and top to bottom.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Modifier keys</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corners that keep the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll Lock key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Caps Lock key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Num Lock key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only for computers that use X11. Stops a window there from taking the focus as soon as the cursor arrives.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weaken X11 focus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other names</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ComputerSetupModel</name>
     <message>
         <source>&lt;center&gt;Computer: &lt;b&gt;%1&lt;/b&gt;&lt;/center&gt;&lt;br&gt;Double click to edit settings&lt;br&gt;Drag computer to the trashcan to remove it</source>
-        <translation type="unfinished">&lt;center&gt;Computer: &lt;b&gt;%1&lt;/b&gt;&lt;/center&gt;&lt;br&gt;Fai doppio clic per modificare le impostazioni&lt;br&gt;Trascina il computer nel cestino per rimuoverlo</translation>
+        <translation type="obsolete">&lt;center&gt;Computer: &lt;b&gt;%1&lt;/b&gt;&lt;/center&gt;&lt;br&gt;Fai doppio clic per modificare le impostazioni&lt;br&gt;Trascina il computer nel cestino per rimuoverlo</translation>
+    </message>
+    <message>
+        <source>Double-click to change the settings of %1</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -379,39 +540,39 @@ Display %2</source>
     <name>FingerprintDialog</name>
     <message>
         <source>Local Fingerprints</source>
-        <translation>Impronte digitali locali</translation>
+        <translation type="vanished">Impronte digitali locali</translation>
     </message>
     <message>
         <source>Local computer&apos;s fingerprint</source>
-        <translation>Impronta digitale del computer locale</translation>
+        <translation type="vanished">Impronta digitale del computer locale</translation>
     </message>
     <message>
         <source>New client connecting</source>
-        <translation>Nuovo client in connessione</translation>
+        <translation type="vanished">Nuovo client in connessione</translation>
     </message>
     <message>
         <source>client</source>
-        <translation>client</translation>
+        <translation type="vanished">client</translation>
     </message>
     <message>
         <source>Connecting to a new server</source>
-        <translation>Connessione a un nuovo server</translation>
+        <translation type="vanished">Connessione a un nuovo server</translation>
     </message>
     <message>
         <source>server</source>
-        <translation>server</translation>
+        <translation type="vanished">server</translation>
     </message>
     <message>
         <source>Compare the fingerprints in this dialog to those on the %1.
 Only connect if they match!</source>
-        <translation>Confronta le impronte digitali in questa finestra di dialogo con quelle su %1.  
+        <translation type="vanished">Confronta le impronte digitali in questa finestra di dialogo con quelle su %1.  
 Connettiti solo se corrispondono!</translation>
     </message>
     <message>
         <source>
 Trust client and allow connection?
 </source>
-        <translation>
+        <translation type="vanished">
 Fidarsi del client e consentire la connessione?
 </translation>
     </message>
@@ -419,40 +580,96 @@ Fidarsi del client e consentire la connessione?
         <source>
 Do you want to connect to the server?
 </source>
-        <translation>
+        <translation type="vanished">
 Vuoi connetterti al server?
 </translation>
     </message>
     <message>
         <source>Server Fingerprint</source>
-        <translation>Impronta digitale del server</translation>
+        <translation type="vanished">Impronta digitale del server</translation>
     </message>
     <message>
         <source>Client Fingerprint</source>
-        <translation>Impronta digitale del client</translation>
+        <translation type="vanished">Impronta digitale del client</translation>
     </message>
     <message>
         <source>Show image</source>
-        <translation>Mostra immagine</translation>
+        <translation type="vanished">Mostra immagine</translation>
     </message>
     <message>
         <source>Show hash</source>
-        <translation>Mostra hash</translation>
+        <translation type="vanished">Mostra hash</translation>
     </message>
     <message>
         <source>Display the fingerprint as an image</source>
-        <translation>Visualizza l&apos;impronta digitale come immagine</translation>
+        <translation type="vanished">Visualizza l&apos;impronta digitale come immagine</translation>
     </message>
     <message>
         <source>Display the fingerprint as a hash</source>
-        <translation>Visualizza l&apos;impronta digitale come hash</translation>
+        <translation type="vanished">Visualizza l&apos;impronta digitale come hash</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow this computer to connect?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect to this computer?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look at the same window on the other computer. Both fingerprints have to be the same there. If they differ, someone may be between the two computers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They match, allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They match, connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don’t connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fingerprint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your other computer shows this when it connects for the first time. It has to look the same there.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>FingerprintPreview</name>
     <message>
         <source>Invalid hash format</source>
-        <translation>Formato hash non valido</translation>
+        <translation type="vanished">Formato hash non valido</translation>
+    </message>
+    <message>
+        <source>This fingerprint cannot be shown</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -465,6 +682,14 @@ Vuoi connetterti al server?
         <source>Close</source>
         <translation type="unfinished">Vicino</translation>
     </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start of the help</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>HotkeyDialog</name>
@@ -474,22 +699,45 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>Enter the specification for the hotkey:</source>
-        <translation>Inserisci le specifiche per il tasto di scelta rapida:</translation>
+        <translation type="vanished">Inserisci le specifiche per il tasto di scelta rapida:</translation>
+    </message>
+    <message>
+        <source>Click the field, then press the keys or mouse button to use.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>KeySequenceWidget</name>
+    <message>
+        <source>Press keys…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to record</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>LogDock</name>
     <message>
         <source>Log</source>
-        <translation>Log</translation>
+        <translation type="vanished">Log</translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Detach from window</source>
         <translation>Stacca dalla finestra</translation>
     </message>
     <message>
+        <source>Close logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Close Log</source>
-        <translation>Chiudi log</translation>
+        <translation type="vanished">Chiudi log</translation>
     </message>
     <message>
         <source>Attach to window</source>
@@ -568,7 +816,7 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>&amp;Preferences</source>
-        <translation>&amp;Preferenze</translation>
+        <translation type="vanished">&amp;Preferenze</translation>
     </message>
     <message>
         <source>Rest&amp;art</source>
@@ -576,16 +824,16 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>S&amp;top</source>
-        <translation>Fer&amp;ma</translation>
+        <translation type="vanished">Fer&amp;ma</translation>
     </message>
     <message>
         <source>About %1...</source>
         <extracomment>%1 will be the replaced with the appname</extracomment>
-        <translation>Informazioni su %1...</translation>
+        <translation type="vanished">Informazioni su %1...</translation>
     </message>
     <message>
         <source>View &amp;Help</source>
-        <translation type="unfinished">Visualizza la &amp;guida</translation>
+        <translation type="obsolete">Visualizza la &amp;guida</translation>
     </message>
     <message>
         <source>Ctrl+S</source>
@@ -599,11 +847,11 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>&lt;p&gt;Failed to connect to the server &apos;%1&apos;.&lt;/p&gt;&lt;p&gt;A Client with your name is already connected to the server.&lt;/p&gt;Please ensure that you&apos;re using a unique name and that only a single instance of the client process is running.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Impossibile connettersi al server &quot;%1&quot;.&lt;/p&gt;&lt;p&gt;Un client con il tuo nome è già connesso al server.&lt;/p&gt;Assicurati di utilizzare un nome univoco e che sia in esecuzione una sola istanza del processo client.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Impossibile connettersi al server &quot;%1&quot;.&lt;/p&gt;&lt;p&gt;Un client con il tuo nome è già connesso al server.&lt;/p&gt;Assicurati di utilizzare un nome univoco e che sia in esecuzione una sola istanza del processo client.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Your current TLS key is smaller than the minimum allowed size, A new key 2048-bit key will be generated.</source>
-        <translation>La tua chiave TLS attuale è più piccola della dimensione minima consentita. Verrà generata una nuova chiave a 2048 bit.</translation>
+        <translation type="vanished">La tua chiave TLS attuale è più piccola della dimensione minima consentita. Verrà generata una nuova chiave a 2048 bit.</translation>
     </message>
     <message>
         <source>Hostname or IP address</source>
@@ -615,23 +863,19 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>Please enter the hostname or IP address of the other computer.</source>
-        <translation>Inserisci l&apos;hostname o l&apos;indirizzo IP dell&apos;altro computer.</translation>
+        <translation type="vanished">Inserisci l&apos;hostname o l&apos;indirizzo IP dell&apos;altro computer.</translation>
     </message>
     <message>
         <source>Save server configuration as...</source>
-        <translation>Salva configurazione server come...</translation>
+        <translation type="vanished">Salva configurazione server come...</translation>
     </message>
     <message>
         <source>Save failed</source>
-        <translation>Salvataggio fallito</translation>
+        <translation type="vanished">Salvataggio fallito</translation>
     </message>
     <message>
         <source>Could not save server configuration to file.</source>
-        <translation>Impossibile salvare la configurazione del server nel file.</translation>
-    </message>
-    <message>
-        <source>Advanced preferences</source>
-        <translation type="unfinished"></translation>
+        <translation type="vanished">Impossibile salvare la configurazione del server nel file.</translation>
     </message>
     <message>
         <source>Start</source>
@@ -639,7 +883,7 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>Stop</source>
-        <translation>Ferma</translation>
+        <translation type="vanished">Ferma</translation>
     </message>
     <message>
         <source>Connect</source>
@@ -647,7 +891,7 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>Disconnect</source>
-        <translation>Disconnetti</translation>
+        <translation type="vanished">Disconnetti</translation>
     </message>
     <message>
         <source>Check for Updates…</source>
@@ -655,14 +899,96 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>%1 Connection Error</source>
-        <translation>Errore di connessione %1</translation>
+        <translation type="vanished">Errore di connessione %1</translation>
     </message>
     <message>
-        <source>No IP detected</source>
+        <source>The encryption key of this computer is too short. %1 will create a new 2048-bit key.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Suggested IP: %1</source>
+        <source>Enter the name or IP address of the other computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing could not start.
+Check that you have permission to run %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>
+Also check that you can %1 the configuration file: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The layout could not be written to that file.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 refused the connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A computer with this name is already connected there. Give this computer a different name in Connection, and make sure %1 is open only once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing keyboard layouts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some keyboard layouts are missing on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Typing in these layouts of the other computer may give wrong characters until you install them here:
+
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Hide window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Preferences…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <extracomment>%1 will be the replaced with the appname</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 &amp;Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No network address found. Check that this computer is online.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This address is no longer in use here. Reconnect to pick up the new one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other addresses to try:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -683,36 +1009,36 @@ Vuoi connetterti al server?
     </message>
     <message>
         <source>No IP Detected</source>
-        <translation>Nessun IP rilevato</translation>
+        <translation type="vanished">Nessun IP rilevato</translation>
     </message>
     <message>
         <source>Unable to detect an IP address. Check your network connection is active.</source>
-        <translation>Impossibile rilevare un indirizzo IP. Controlla che la tua connessione di rete sia attiva.</translation>
+        <translation type="vanished">Impossibile rilevare un indirizzo IP. Controlla che la tua connessione di rete sia attiva.</translation>
     </message>
     <message>
         <source>Using IP: </source>
-        <translation type="unfinished">Utilizzo dell&apos;indirizzo IP: </translation>
+        <translation type="obsolete">Utilizzo dell&apos;indirizzo IP: </translation>
     </message>
     <message>
         <source>Suggested IP: </source>
-        <translation type="unfinished">IP suggerito: </translation>
+        <translation type="obsolete">IP suggerito: </translation>
     </message>
     <message>
         <source>&lt;p&gt;If connecting via the hostname fails, try %1&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Se la connessione tramite hostname fallisce, prova %1&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Se la connessione tramite hostname fallisce, prova %1&lt;/p&gt;</translation>
     </message>
     <message>
         <source>the suggested IP.</source>
-        <translation>l&apos;IP suggerito.</translation>
+        <translation type="vanished">l&apos;IP suggerito.</translation>
     </message>
     <message>
         <source>one of the following IPs:&lt;br/&gt;%1</source>
-        <translation>uno dei seguenti IP:&lt;br/&gt;%1</translation>
+        <translation type="vanished">uno dei seguenti IP:&lt;br/&gt;%1</translation>
     </message>
     <message>
         <source>
 A bound IP is now invalid, you may need to restart the server.</source>
-        <translation type="unfinished">
+        <translation type="obsolete">
 L&apos;indirizzo IP associato non è più valido, potrebbe essere necessario riavviare il server.</translation>
     </message>
     <message>
@@ -793,29 +1119,17 @@ Nomi validi:
     <message>
         <source>The Core executable could not be started.
 Please check if you have sufficient permissions to run %1.</source>
-        <translation type="unfinished">Impossibile avviare l&apos;eseguibile Core.
+        <translation type="obsolete">Impossibile avviare l&apos;eseguibile Core.
 Verifica di avere i permessi sufficienti per eseguire %1.</translation>
     </message>
     <message>
         <source>
 Additionally, check you are able to %1 the server config file: %2</source>
-        <translation type="unfinished">
+        <translation type="obsolete">
 Inoltre, verifica di poter %1 il file di configurazione del server: %2</translation>
     </message>
     <message>
         <source>Don&apos;t show this again</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Missing Keyboard Layouts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;p&gt;Keyboard layout support requires matching layouts on all computers. The following layouts from the other computer are not installed on this computer:&lt;/p&gt;&lt;p&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Please install them to enable support for these layouts.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Connection setup</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -827,19 +1141,7 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Advanced layout</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Export layout</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Address of the computer sharing input</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mouse and keyboard options</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -848,10 +1150,6 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     </message>
     <message>
         <source>Receive input from another computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose how to use this computer.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -870,6 +1168,38 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <source>Apply</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Share on the computer whose keyboard and mouse you want to use, and Receive on the others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Receive from</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced layout…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export layout…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrolling and reconnecting…</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>NewComputerWidget</name>
@@ -883,78 +1213,146 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     <name>QObject</name>
     <message>
         <source>fatal error</source>
-        <translation>errore fatale</translation>
+        <translation type="vanished">errore fatale</translation>
     </message>
     <message>
         <source>error</source>
-        <translation>errore</translation>
+        <translation type="vanished">errore</translation>
     </message>
     <message>
         <source>&lt;p&gt;Sorry, a fatal error has occurred and the application must now exit.&lt;/p&gt;
 </source>
-        <translation>&lt;p&gt;Siamo spiacenti, si è verificato un errore fatale e l&apos;applicazione deve ora uscire.&lt;/p&gt;
+        <translation type="vanished">&lt;p&gt;Siamo spiacenti, si è verificato un errore fatale e l&apos;applicazione deve ora uscire.&lt;/p&gt;
 </translation>
     </message>
     <message>
         <source>&lt;p&gt;Sorry, a critical error has occurred.&lt;/p&gt;
 </source>
-        <translation>&lt;p&gt;Siamo spiacenti, si è verificato un errore critico.&lt;/p&gt;
+        <translation type="vanished">&lt;p&gt;Siamo spiacenti, si è verificato un errore critico.&lt;/p&gt;
 </translation>
     </message>
     <message>
         <source>&lt;p&gt;%1 will continue to run in the background and can be accessed via the %1 icon in your system notifications area. This setting can be disabled.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;%1 continuerà a essere eseguito in background e sarà accessibile tramite l&apos;icona %1 nell&apos;area di notifica del sistema. Questa impostazione può essere disabilitata.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;%1 continuerà a essere eseguito in background e sarà accessibile tramite l&apos;icona %1 nell&apos;area di notifica del sistema. Questa impostazione può essere disabilitata.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Please &lt;a href=&quot;%1&quot;&gt;report a bug&lt;/a&gt; and copy/paste the following error:&lt;/p&gt;&lt;pre&gt;v%2
 %3
 %4&lt;/pre&gt;</source>
-        <translation>&lt;p&gt;Per favore &lt;a href=&quot;%1&quot;&gt;segnala un bug&lt;/a&gt; e copia/incolla il seguente errore:&lt;/p&gt;&lt;pre&gt;v%2
+        <translation type="vanished">&lt;p&gt;Per favore &lt;a href=&quot;%1&quot;&gt;segnala un bug&lt;/a&gt; e copia/incolla il seguente errore:&lt;/p&gt;&lt;pre&gt;v%2
 %3
 %4&lt;/pre&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;On Linux systems using GNOME 3, the notification area might be disabled. You may need to &lt;a href=&quot;%1&quot;&gt;enable an extension&lt;/a&gt; to see the %2 tray icon.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Sui sistemi Linux che utilizzano GNOME 3, l&apos;area di notifica potrebbe essere disabilitata. Potrebbe essere necessario &lt;a href=&quot;%1&quot;&gt;abilitare un&apos;estensione&lt;/a&gt; per visualizzare l&apos;icona del vassoio %2.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Sui sistemi Linux che utilizzano GNOME 3, l&apos;area di notifica potrebbe essere disabilitata. Potrebbe essere necessario &lt;a href=&quot;%1&quot;&gt;abilitare un&apos;estensione&lt;/a&gt; per visualizzare l&apos;icona del vassoio %2.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>%1 Server</source>
-        <translation>Server %1</translation>
+        <translation type="vanished">Server %1</translation>
     </message>
     <message>
         <source>&lt;p&gt;Great, the %1 server is now running.&lt;/p&gt;&lt;p&gt;Now you can connect your client computers to this server. You should see a prompt here on the server when a new client tries to connect.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Ottimo, il server %1 è ora in esecuzione.&lt;/p&gt;&lt;p&gt;Ora puoi connettere i tuoi computer client a questo server. Dovresti vedere un prompt qui sul server quando un nuovo client tenta di connettersi.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Ottimo, il server %1 è ora in esecuzione.&lt;/p&gt;&lt;p&gt;Ora puoi connettere i tuoi computer client a questo server. Dovresti vedere un prompt qui sul server quando un nuovo client tenta di connettersi.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;%1 is now connected!&lt;/p&gt;</source>
-        <translation>&lt;p&gt;%1 è ora connesso!&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;%1 è ora connesso!&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Try moving your mouse to your other computer. Once there, go ahead and type something.&lt;/p&gt;&lt;p&gt;Don&apos;t forget, you can copy and paste between computers too.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Prova a spostare il mouse sull&apos;altro computer. Una volta lì, prova a digitare qualcosa.&lt;/p&gt;&lt;p&gt;Non dimenticare, puoi anche copiare e incollare tra computer.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Prova a spostare il mouse sull&apos;altro computer. Una volta lì, prova a digitare qualcosa.&lt;/p&gt;&lt;p&gt;Non dimenticare, puoi anche copiare e incollare tra computer.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;Try controlling this computer remotely.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Prova a controllare questo computer da remoto.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Prova a controllare questo computer da remoto.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;As you do not have the setting enabled to keep %1 running in the background, you&apos;ll need to keep this window open or minimized to keep %1 running.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Poiché non hai abilitato l&apos;impostazione per mantenere %1 in esecuzione in background, dovrai tenere questa finestra aperta o minimizzata per mantenere %1 in esecuzione.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Poiché non hai abilitato l&apos;impostazione per mantenere %1 in esecuzione in background, dovrai tenere questa finestra aperta o minimizzata per mantenere %1 in esecuzione.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>&lt;p&gt;You can now close this window and %1 will continue to run in the background. This setting can be disabled.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Ora puoi chiudere questa finestra e %1 continuerà a essere eseguito in background. Questa impostazione può essere disabilitata.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Ora puoi chiudere questa finestra e %1 continuerà a essere eseguito in background. Questa impostazione può essere disabilitata.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>%1 Connected</source>
-        <translation>%1 Connesso</translation>
+        <translation type="vanished">%1 Connesso</translation>
     </message>
     <message>
         <source>%1 - New Client</source>
-        <translation>%1 - Nuovo Client</translation>
+        <translation type="vanished">%1 - Nuovo Client</translation>
     </message>
     <message>
-        <source>A new client called &apos;%1&apos; has been accepted. You&apos;ll need to add it to your server&apos;s computer layout.</source>
+        <source>%1 has to close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Something went wrong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Please &lt;a href=&quot;%1&quot;&gt;report this&lt;/a&gt; and include the error below.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open it again from the menu bar. You can change this in Preferences.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open it again from the icon near the clock. You can change this in Preferences.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;On GNOME the icon may be hidden. &lt;a href=&quot;%1&quot;&gt;Enable an extension&lt;/a&gt; to see it.&lt;/p&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is still running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready to share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open %1 on your other computer and choose Receive. This computer asks you before it adds a new one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move the mouse past the edge of the screen to reach the other computer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The other computer can now control this one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep this window open or minimized. Closing it ends the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You can close this window. The connection stays on in the background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your computers are connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 can connect now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next, place it in the display layout so the cursor can reach it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 wants to connect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add it to let this keyboard and mouse control it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -962,12 +1360,38 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation>Ignora</translation>
     </message>
     <message>
+        <source>Add computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The background service is not running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 needs it to work on the login screen and in administrator prompts.
+
+Try again, or restart the %1 service in Windows Services. If you stopped it on purpose, turn it off here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add client</source>
-        <translation>Aggiungi client</translation>
+        <translation type="vanished">Aggiungi client</translation>
     </message>
     <message>
         <source>A new client called &apos;%1&apos; wants to connect</source>
-        <translation>Un nuovo client chiamato &quot;%1&quot; vuole connettersi</translation>
+        <translation type="vanished">Un nuovo client chiamato &quot;%1&quot; vuole connettersi</translation>
     </message>
     <message>
         <source>No thanks</source>
@@ -983,19 +1407,19 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     </message>
     <message>
         <source>Background service offline</source>
-        <translation>Servizio in background offline</translation>
+        <translation type="vanished">Servizio in background offline</translation>
     </message>
     <message>
         <source>Retry</source>
-        <translation>Riprova</translation>
+        <translation type="vanished">Riprova</translation>
     </message>
     <message>
         <source>Disable</source>
-        <translation>Disabilita</translation>
+        <translation type="vanished">Disabilita</translation>
     </message>
     <message>
         <source>&lt;p&gt;There was a problem finding the %1 background service (daemon).&lt;/p&gt;&lt;p&gt;The background service makes %1 work with UAC prompts and the login screen.&lt;/p&gt;&lt;p&gt;If don&apos;t want to use the background service and intentionally stopped it, you can prevent it&apos;s use by disabling this feature.&lt;/p&gt;&lt;p&gt;If you did not stop the background service intentionally, there may be a problem with it. Please retry or try restarting the %1 service from the Windows services program.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Si è verificato un problema durante la ricerca del servizio in background %1 (daemon).&lt;/p&gt;&lt;p&gt;Il servizio in background consente a %1 di funzionare con i prompt UAC e la schermata di accesso.&lt;/p&gt;&lt;p&gt;Se non desideri utilizzare il servizio in background e lo hai interrotto intenzionalmente, puoi impedirne l&apos;uso disabilitando questa funzionalità.&lt;/p&gt;&lt;p&gt;Se non hai interrotto intenzionalmente il servizio in background, potrebbe esserci un problema. Riprova o prova a riavviare il servizio %1 dal programma dei servizi di Windows.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;p&gt;Si è verificato un problema durante la ricerca del servizio in background %1 (daemon).&lt;/p&gt;&lt;p&gt;Il servizio in background consente a %1 di funzionare con i prompt UAC e la schermata di accesso.&lt;/p&gt;&lt;p&gt;Se non desideri utilizzare il servizio in background e lo hai interrotto intenzionalmente, puoi impedirne l&apos;uso disabilitando questa funzionalità.&lt;/p&gt;&lt;p&gt;Se non hai interrotto intenzionalmente il servizio in background, potrebbe esserci un problema. Riprova o prova a riavviare il servizio %1 dal programma dei servizi di Windows.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>failed to read key from certificate file: %1</source>
@@ -1056,27 +1480,23 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Use both displays of %1, one on each side of this computer.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Swap sides</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Display 1 is the leftmost screen in the other computer’s display settings. Saving restarts sharing.</source>
+        <source>Match this to your desk: one display of %1 on each side.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Full grid…</source>
+        <source>Display 1 is the leftmost one in %1’s own display settings. Saving restarts sharing.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Display %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1100,7 +1520,11 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start with the window hidden</source>
+        <source>The cursor stays on this computer while an app fills the screen. Add an app here to always keep the cursor, even in a window, or to never keep it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No apps added. Every app follows the rule above.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1108,23 +1532,19 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Check for updates on launch</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Advanced…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start in the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates when Seamline starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Game Lock</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Full-screen and borderless apps keep the cursor here. Choose Always to lock even in a window, or Never to let the cursor leave.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Full screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1133,6 +1553,10 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     </message>
     <message>
         <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1163,31 +1587,35 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
         <translation type="unfinished">Trova precedente</translation>
     </message>
     <message>
+        <source>Find in logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Find...</source>
-        <translation type="unfinished">Trova...</translation>
+        <translation type="obsolete">Trova...</translation>
     </message>
 </context>
 <context>
     <name>ServerConfigDialog</name>
     <message>
         <source>Server Configuration</source>
-        <translation>Configurazione Server</translation>
+        <translation type="vanished">Configurazione Server</translation>
     </message>
     <message>
         <source>Computers</source>
-        <translation>Computer</translation>
+        <translation type="vanished">Computer</translation>
     </message>
     <message>
         <source>Drag a computer from the grid to the trashcan to remove it.</source>
-        <translation>Trascina un computer dalla griglia nel cestino per rimuoverlo.</translation>
+        <translation type="vanished">Trascina un computer dalla griglia nel cestino per rimuoverlo.</translation>
     </message>
     <message>
         <source>Configure the layout of your computer displays by dragging to where you want.</source>
-        <translation>Configura il layout degli schermi dei tuoi computer trascinandoli dove desideri.</translation>
+        <translation type="vanished">Configura il layout degli schermi dei tuoi computer trascinandoli dove desideri.</translation>
     </message>
     <message>
         <source>Drag to the grid to add a new computer.</source>
-        <translation>Trascina nella griglia per aggiungere un nuovo computer.</translation>
+        <translation type="vanished">Trascina nella griglia per aggiungere un nuovo computer.</translation>
     </message>
     <message>
         <source>Hotkeys</source>
@@ -1195,35 +1623,35 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     </message>
     <message>
         <source>&amp;Hotkeys</source>
-        <translation>&amp;Tasti di scelta rapida</translation>
+        <translation type="vanished">&amp;Tasti di scelta rapida</translation>
     </message>
     <message>
         <source>&amp;New</source>
-        <translation>&amp;Nuovo</translation>
+        <translation type="vanished">&amp;Nuovo</translation>
     </message>
     <message>
         <source>&amp;Edit</source>
-        <translation>&amp;Modifica</translation>
+        <translation type="vanished">&amp;Modifica</translation>
     </message>
     <message>
         <source>&amp;Remove</source>
-        <translation>&amp;Rimuovi</translation>
+        <translation type="vanished">&amp;Rimuovi</translation>
     </message>
     <message>
         <source>A&amp;ctions</source>
-        <translation>A&amp;zioni</translation>
+        <translation type="vanished">A&amp;zioni</translation>
     </message>
     <message>
         <source>Ne&amp;w</source>
-        <translation>Nuo&amp;vo</translation>
+        <translation type="vanished">Nuo&amp;vo</translation>
     </message>
     <message>
         <source>E&amp;dit</source>
-        <translation>M&amp;odifica</translation>
+        <translation type="vanished">M&amp;odifica</translation>
     </message>
     <message>
         <source>Re&amp;move</source>
-        <translation>&amp;Rimuovi</translation>
+        <translation type="vanished">&amp;Rimuovi</translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -1231,47 +1659,47 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     </message>
     <message>
         <source>&amp;Misc</source>
-        <translation>&amp;Varie</translation>
+        <translation type="vanished">&amp;Varie</translation>
     </message>
     <message>
         <source>Disable lock to computer (scroll lock key)</source>
-        <translation>Disabilita blocco al computer (tasto bloc scorr)</translation>
+        <translation type="vanished">Disabilita blocco al computer (tasto bloc scorr)</translation>
     </message>
     <message>
         <source>Use &amp;relative mouse movements</source>
-        <translation>Usa movimenti del mouse &amp;relativi</translation>
+        <translation type="vanished">Usa movimenti del mouse &amp;relativi</translation>
     </message>
     <message>
         <source>Don&apos;t take &amp;foreground window (Windows only)</source>
-        <translation>Non acquisire la finestra &amp;in primo piano (solo Windows)</translation>
+        <translation type="vanished">Non acquisire la finestra &amp;in primo piano (solo Windows)</translation>
     </message>
     <message>
         <source>Enable clipboard sharing</source>
-        <translation>Abilita la condivisione degli appunti</translation>
+        <translation type="vanished">Abilita la condivisione degli appunti</translation>
     </message>
     <message>
         <source>Limit to:</source>
-        <translation>Limita a:</translation>
+        <translation type="vanished">Limita a:</translation>
     </message>
     <message>
         <source>MB</source>
-        <translation>MB</translation>
+        <translation type="vanished">MB</translation>
     </message>
     <message>
         <source>&amp;Network</source>
-        <translation>&amp;Rete</translation>
+        <translation type="vanished">&amp;Rete</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables the network heartbeat to ping clients every &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; seconds. This may help to diagnose network problems by retrying the connection if the client becomes unresponsive.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Abilita l&apos;heartbeat di rete per inviare ping ai client ogni &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; secondi. Questo può aiutare a diagnosticare i problemi di rete riprovando la connessione se il client smette di rispondere.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Abilita l&apos;heartbeat di rete per inviare ping ai client ogni &lt;span style=&quot; font-style:italic;&quot;&gt;n&lt;/span&gt; secondi. Questo può aiutare a diagnosticare i problemi di rete riprovando la connessione se il client smette di rispondere.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>&amp;Check clients every</source>
-        <translation>&amp;Controlla i client ogni</translation>
+        <translation type="vanished">&amp;Controlla i client ogni</translation>
     </message>
     <message>
         <source>ms</source>
-        <translation>ms</translation>
+        <translation type="vanished">ms</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables compatibility with programs that use either the Synergy or Barrier protocols:&lt;/p&gt;&lt;ul style=&quot;margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; -qt-list-indent: 1;&quot;&gt;&lt;li style=&quot; margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Synergy 3 uses the Synergy protocol.&lt;/li&gt;&lt;li style=&quot; margin-top:0px; margin-bottom:12px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Barrier, Input-Leap and Synergy 1 uses the Barrier protocol.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;A Deskflow client will automatically use either the Synergy or Barrier protocol depending on the server protocol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -1279,51 +1707,180 @@ Inoltre, verifica di poter %1 il file di configurazione del server: %2</translat
     </message>
     <message>
         <source>Network protocol</source>
-        <translation>Protocollo di rete</translation>
+        <translation type="vanished">Protocollo di rete</translation>
     </message>
     <message>
         <source>&amp;Switching</source>
-        <translation>&amp;Passaggio</translation>
+        <translation type="vanished">&amp;Passaggio</translation>
     </message>
     <message>
         <source>Switch &amp;after waiting</source>
-        <translation>Passa &amp;dopo aver atteso</translation>
+        <translation type="vanished">Passa &amp;dopo aver atteso</translation>
     </message>
     <message>
         <source>Switch on double &amp;tap within</source>
-        <translation>Passa al doppio &amp;tap entro</translation>
+        <translation type="vanished">Passa al doppio &amp;tap entro</translation>
     </message>
     <message>
         <source>Use a server config file</source>
-        <translation>Utilizza un file di configurazione del server</translation>
+        <translation type="vanished">Utilizza un file di configurazione del server</translation>
     </message>
     <message>
         <source>Config file path</source>
-        <translation>Percorso del file di configurazione</translation>
+        <translation type="vanished">Percorso del file di configurazione</translation>
     </message>
     <message>
         <source>Use a server config file to create complex computer layouts that are not possible with the simple grid-based computer layout editor.
 
 Enabling this setting will disable the server config GUI.</source>
-        <translation>Utilizza un file di configurazione del server per creare layout di computer complessi che non sono possibili con il semplice editor di layout del computer basato su griglia.
+        <translation type="vanished">Utilizza un file di configurazione del server per creare layout di computer complessi che non sono possibili con il semplice editor di layout del computer basato su griglia.
 
 L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia grafica di configurazione del server.</translation>
     </message>
     <message>
         <source>%1 Configurations (*.conf);;All files (*.*)</source>
         <extracomment>%1 is replaced with the application names (*.conf) and (*.*) should not be translated</extracomment>
-        <translation>%1 Configurazioni (*.conf);;Tutti i file (*.*)</translation>
+        <translation type="vanished">%1 Configurazioni (*.conf);;Tutti i file (*.*)</translation>
     </message>
     <message>
         <source>Browse for a config file</source>
-        <translation>Cerca un file di configurazione</translation>
+        <translation type="vanished">Cerca un file di configurazione</translation>
     </message>
     <message>
         <source>Enable lock to computer at startup</source>
-        <translation type="unfinished">Abilita il blocco al computer all&apos;avvio</translation>
+        <translation type="obsolete">Abilita il blocco al computer all&apos;avvio</translation>
     </message>
     <message>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables compatibility with programs that use either the Synergy or Barrier protocols:&lt;/p&gt;&lt;ul style=&quot;margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; -qt-list-indent: 1;&quot;&gt;&lt;li style=&quot; margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Synergy 3 uses the Synergy protocol.&lt;/li&gt;&lt;li style=&quot; margin-top:0px; margin-bottom:12px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Barrier, Input-Leap and Synergy 1 uses the Barrier protocol.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;A Seamline client will automatically use either the Synergy or Barrier protocol depending on the server protocol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>Advanced layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the screens to match your desk. Double-click one to change its settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag this onto the layout to add a computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a screen here to remove it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a hotkey, then choose what it does.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actions of the selected hotkey</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cursor and clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore Scroll Lock (it normally keeps the cursor on one computer)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start with the cursor locked to this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send relative mouse movements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave the active window of this computer in front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share the clipboard, up to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> MB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving to another computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wait at the edge for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touch the edge twice within</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check that computers answer every</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reconnects a computer that stopped answering.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Synergy 3 uses the Synergy protocol. Barrier, Input Leap and Synergy 1 use the Barrier protocol. Seamline works with either.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protocol for other programs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a configuration file instead of this layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop here to remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to add a computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That configuration file does not exist. Choose another one?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 configurations (*.conf);;All files (*.*)</source>
+        <extracomment>%1 is replaced with the application names (*.conf) and (*.*) should not be translated</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a configuration file</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1331,31 +1888,31 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     <name>SettingsDialog</name>
     <message>
         <source>Preferences</source>
-        <translation>Preferenze</translation>
+        <translation type="vanished">Preferenze</translation>
     </message>
     <message>
         <source>Check for updates on startup</source>
-        <translation>Controlla aggiornamenti all&apos;avvio</translation>
+        <translation type="vanished">Controlla aggiornamenti all&apos;avvio</translation>
     </message>
     <message>
         <source>Prevent this computer from going to sleep</source>
-        <translation>Impedisci a questo computer di andare in sospensione</translation>
+        <translation type="vanished">Impedisci a questo computer di andare in sospensione</translation>
     </message>
     <message>
         <source>Tray icon style</source>
-        <translation>Stile icona di notifica</translation>
+        <translation type="vanished">Stile icona di notifica</translation>
     </message>
     <message>
         <source>Colorful</source>
-        <translation>Colorata</translation>
+        <translation type="vanished">Colorata</translation>
     </message>
     <message>
         <source>Monocolor</source>
-        <translation>Monocolore</translation>
+        <translation type="vanished">Monocolore</translation>
     </message>
     <message>
         <source>Enable TLS Encryption</source>
-        <translation>Abilita la crittografia TLS</translation>
+        <translation type="vanished">Abilita la crittografia TLS</translation>
     </message>
     <message>
         <source>Certificate</source>
@@ -1367,15 +1924,15 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Regenerate certificate</source>
-        <translation>Rigenera certificato</translation>
+        <translation type="vanished">Rigenera certificato</translation>
     </message>
     <message>
         <source>Require client certificates</source>
-        <translation>Richiedi certificati client</translation>
+        <translation type="vanished">Richiedi certificati client</translation>
     </message>
     <message>
         <source>&amp;Advanced</source>
-        <translation>&amp;Avanzate</translation>
+        <translation type="vanished">&amp;Avanzate</translation>
     </message>
     <message>
         <source>Port</source>
@@ -1383,31 +1940,51 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Network IP</source>
-        <translation>IP di rete</translation>
+        <translation type="vanished">IP di rete</translation>
     </message>
     <message>
         <source>Log path</source>
-        <translation>Percorso log</translation>
+        <translation type="vanished">Percorso log</translation>
     </message>
     <message>
         <source>Level</source>
-        <translation>Livello</translation>
+        <translation type="vanished">Livello</translation>
     </message>
     <message>
         <source>Use background service (daemon)</source>
-        <translation>Utilizza il servizio in background (daemon)</translation>
+        <translation type="vanished">Utilizza il servizio in background (daemon)</translation>
     </message>
     <message>
         <source>Always run as system (work at login screen and UAC)</source>
-        <translation>Esegui sempre come sistema (funziona nella schermata di accesso e UAC)</translation>
+        <translation type="vanished">Esegui sempre come sistema (funziona nella schermata di accesso e UAC)</translation>
     </message>
     <message>
         <source>%1 Clear Settings</source>
-        <translation type="unfinished">%1 Azzera Impostazioni</translation>
+        <translation type="obsolete">%1 Azzera Impostazioni</translation>
     </message>
     <message>
         <source>&lt;p&gt;Are you sure you want to clear all settings and restart %1?&lt;/p&gt; &lt;p&gt;This action cannot be undone.&lt;/p&gt;</source>
-        <translation type="unfinished">&lt;p&gt;Sei sicuro di voler cancellare tutte le impostazioni e riavviare %1?&lt;/p&gt; &lt;p&gt;Questa operazione non può essere annullata.&lt;/p&gt;</translation>
+        <translation type="obsolete">&lt;p&gt;Sei sicuro di voler cancellare tutte le impostazioni e riavviare %1?&lt;/p&gt; &lt;p&gt;Questa operazione non può essere annullata.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>This computer has a new certificate. The other computer will ask you to approve it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save logs to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove all settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 forgets your computers, display layout and preferences, then restarts. This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Required messages</source>
@@ -1435,11 +2012,11 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>TLS Certificate Regenerated</source>
-        <translation>Certificato TLS rigenerato</translation>
+        <translation type="vanished">Certificato TLS rigenerato</translation>
     </message>
     <message>
         <source>TLS certificate regenerated successfully.</source>
-        <translation>Certificato TLS rigenerato correttamente.</translation>
+        <translation type="vanished">Certificato TLS rigenerato correttamente.</translation>
     </message>
     <message>
         <source>Select a TLS certificate to use...</source>
@@ -1447,7 +2024,7 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Save log file to...</source>
-        <translation>Salva il file di log in...</translation>
+        <translation type="vanished">Salva il file di log in...</translation>
     </message>
     <message>
         <source>Language</source>
@@ -1455,7 +2032,7 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Enable GUI debug messages</source>
-        <translation>Abilita i messaggi di debug della GUI</translation>
+        <translation type="vanished">Abilita i messaggi di debug della GUI</translation>
     </message>
     <message>
         <source>Automatic</source>
@@ -1463,102 +2040,186 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Include version in the window title</source>
-        <translation type="unfinished">Includi la versione nel titolo della finestra</translation>
+        <translation type="obsolete">Includi la versione nel titolo della finestra</translation>
     </message>
     <message>
         <source>Log to file</source>
-        <translation>Salva log su file</translation>
+        <translation type="vanished">Salva log su file</translation>
     </message>
     <message>
         <source>&amp;Logs</source>
-        <translation>&amp;Logs</translation>
+        <translation type="vanished">&amp;Logs</translation>
     </message>
     <message>
         <source>&amp;General</source>
-        <translation type="unfinished">&amp;Generale</translation>
+        <translation type="obsolete">&amp;Generale</translation>
     </message>
     <message>
         <source>&amp;Network</source>
-        <translation>&amp;Rete</translation>
+        <translation type="vanished">&amp;Rete</translation>
     </message>
     <message>
         <source>&amp;Window</source>
-        <translation type="unfinished">&amp;Finestra</translation>
+        <translation type="obsolete">&amp;Finestra</translation>
     </message>
     <message>
         <source>When the main window is closed</source>
-        <translation type="unfinished">Quando la finestra principale è chiusa</translation>
+        <translation type="obsolete">Quando la finestra principale è chiusa</translation>
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished">Esci</translation>
+        <translation type="obsolete">Esci</translation>
     </message>
     <message>
         <source>Send to background</source>
-        <translation type="unfinished">Invia in background</translation>
+        <translation type="obsolete">Invia in background</translation>
     </message>
     <message>
         <source>When the application starts</source>
-        <translation type="unfinished">Quando l&apos;applicazione si avvia</translation>
+        <translation type="obsolete">Quando l&apos;applicazione si avvia</translation>
     </message>
     <message>
         <source>Show the main window</source>
-        <translation type="unfinished">Mostra la finestra principale</translation>
+        <translation type="obsolete">Mostra la finestra principale</translation>
     </message>
     <message>
         <source>Run command on enter</source>
-        <translation type="unfinished">Esegui il comando alla pressione di Invio</translation>
+        <translation type="obsolete">Esegui il comando alla pressione di Invio</translation>
     </message>
     <message>
         <source>Run command on exit</source>
-        <translation type="unfinished">Esegui comando all&apos;uscita</translation>
+        <translation type="obsolete">Esegui comando all&apos;uscita</translation>
     </message>
     <message>
         <source>Using a log level higher than Info may affect performance.</source>
-        <translation type="unfinished">L&apos;utilizzo di un livello di log superiore a Info potrebbe influire sulle prestazioni.</translation>
+        <translation type="obsolete">L&apos;utilizzo di un livello di log superiore a Info potrebbe influire sulle prestazioni.</translation>
     </message>
     <message>
         <source>Remove all settings</source>
-        <translation type="unfinished">Rimuovi tutte le impostazioni</translation>
+        <translation type="obsolete">Rimuovi tutte le impostazioni</translation>
     </message>
     <message>
-        <source>&amp;Game lock</source>
+        <source>Advanced preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>While the cursor is on this computer and an app covers its whole monitor, the cursor stays here. List one program per line, such as game.exe.</source>
+        <source>Tray icon</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Never lock for these programs:</source>
+        <source>Keep this computer awake while sharing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>chrome.exe</source>
+        <source>Show the version in the window title</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Always lock for these programs, even in a window:</source>
+        <source>Network address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>game.exe</source>
+        <source>Encrypt the connection (TLS)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Available on Windows x64 and Apple Silicon Macs.</source>
+        <source>Browse…</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only accept computers I have approved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Detail</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More detail than Info can slow sharing down.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include details about this window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save logs to a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run as a background service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also work on the login screen and in administrator prompts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run a command when the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enters this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaves this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove all settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monochrome</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished">Avanzate</translation>
     </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
     <message>
         <source>Settings are read only</source>
-        <translation type="unfinished">Le impostazioni sono di sola lettura</translation>
+        <translation type="obsolete">Le impostazioni sono di sola lettura</translation>
+    </message>
+    <message>
+        <source>Settings are read-only</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>%1 is not writable</source>
         <translation type="unfinished">%1 non è scrivibile</translation>
+    </message>
+    <message>
+        <source>Undo changes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use defaults</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Close and save changes</source>
@@ -1569,48 +2230,56 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
         <translation type="unfinished">Chiudi e dimentica le modifiche</translation>
     </message>
     <message>
+        <source>Go back to the saved settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go back to the settings %1 came with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset to stored values</source>
-        <translation type="unfinished">Ripristina i valori memorizzati</translation>
+        <translation type="obsolete">Ripristina i valori memorizzati</translation>
     </message>
     <message>
         <source>Reset to default values</source>
-        <translation type="unfinished">Ripristina i valori predefiniti</translation>
+        <translation type="obsolete">Ripristina i valori predefiniti</translation>
     </message>
 </context>
 <context>
     <name>StatusBar</name>
     <message>
         <source>%1 is not running</source>
-        <translation>%1 non è in esecuzione</translation>
+        <translation type="vanished">%1 non è in esecuzione</translation>
     </message>
     <message>
         <source>%1 is starting...</source>
-        <translation>%1 si sta avviando...</translation>
+        <translation type="vanished">%1 si sta avviando...</translation>
     </message>
     <message>
         <source>%1 will retry in a moment...</source>
-        <translation>%1 riproverà tra un momento...</translation>
+        <translation type="vanished">%1 riproverà tra un momento...</translation>
     </message>
     <message>
         <source>%1 is stopping...</source>
-        <translation>%1 si sta arrestando...</translation>
+        <translation type="vanished">%1 si sta arrestando...</translation>
     </message>
     <message>
         <source>%1 is waiting for clients</source>
-        <translation>%1 è in attesa di client</translation>
+        <translation type="vanished">%1 è in attesa di client</translation>
     </message>
     <message>
         <source>%1 is connected as client of %2</source>
-        <translation>%1 è connesso come client di %2</translation>
+        <translation type="vanished">%1 è connesso come client di %2</translation>
     </message>
     <message>
         <source>%1 is disconnected</source>
-        <translation>%1 è disconnesso</translation>
+        <translation type="vanished">%1 è disconnesso</translation>
     </message>
     <message numerus="yes">
         <source>%1 is connected, with %n client(s): %2</source>
         <extracomment>Shown when in server mode and at least 1 client is connected %1 is replaced by the app name %2 will be a list of at least one client %n will be replaced by the number of clients (n is &gt;=1), it is not requried to be in the translation</extracomment>
-        <translation>
+        <translation type="vanished">
             <numerusform>%1 è connesso con un client %2</numerusform>
             <numerusform>%1 è connesso con %n client: %2</numerusform>
         </translation>
@@ -1618,7 +2287,7 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     <message>
         <source>Clients:
  %1</source>
-        <translation>Client:
+        <translation type="vanished">Client:
  %1</translation>
     </message>
     <message>
@@ -1627,7 +2296,7 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>View local fingerprint</source>
-        <translation>Visualizza impronta digitale locale</translation>
+        <translation type="vanished">Visualizza impronta digitale locale</translation>
     </message>
     <message>
         <source>Update available</source>
@@ -1635,19 +2304,19 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>%1 is connecting...</source>
-        <translation>%1 è in connessione...</translation>
+        <translation type="vanished">%1 è in connessione...</translation>
     </message>
     <message>
         <source>%1 is waiting %2 seconds before the next retry</source>
-        <translation type="unfinished">%1 attende %2 secondi prima del prossimo tentativo</translation>
+        <translation type="obsolete">%1 attende %2 secondi prima del prossimo tentativo</translation>
     </message>
     <message>
         <source>%1 Encryption Enabled</source>
-        <translation>%1 Crittografia abilitata</translation>
+        <translation type="vanished">%1 Crittografia abilitata</translation>
     </message>
     <message>
         <source>Encryption Disabled</source>
-        <translation>Crittografia disabilitata</translation>
+        <translation type="vanished">Crittografia disabilitata</translation>
     </message>
 </context>
 <context>
@@ -1680,10 +2349,6 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Connection setup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Software update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1693,6 +2358,10 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show or hide the log</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1717,6 +2386,10 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Connected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cursor locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1748,7 +2421,35 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Share this keyboard and mouse</source>
+        <source>Nothing is shared right now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Receiving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not set up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build %1 is ready</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1760,7 +2461,31 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Locked by you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Staying on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Held by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Sharing with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Seamline on the other computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1772,32 +2497,12 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Get started</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Share</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Receive</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Locked</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Automatic</source>
         <translation type="unfinished">Automatica</translation>
-    </message>
-    <message>
-        <source>Locked · %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Cursor locked · %1</source>
-        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Keep the cursor here in full-screen apps</source>
@@ -1828,6 +2533,10 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Check for updates</source>
+        <translation type="unfinished">Controlla aggiornamenti</translation>
+    </message>
+    <message>
         <source>Check now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1837,10 +2546,6 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Up to date</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Install build %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1857,10 +2562,6 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Restarting…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Failed · Retry</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
