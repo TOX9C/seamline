@@ -17,6 +17,12 @@ CoreIpcClient::CoreIpcClient(QObject *parent) : IpcClient(parent, kCoreIpcName, 
   // do nothing
 }
 
+void CoreIpcClient::notifyAudioLevelsChanged()
+{
+  // No app names or levels cross the socket. The core reads its own profile.
+  sendMessage(QStringLiteral("audioLevelsChanged"));
+}
+
 void CoreIpcClient::sendStop()
 {
   sendMessage(QStringLiteral("stop"));

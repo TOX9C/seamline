@@ -31,6 +31,43 @@ struct Packet
   uint32_t size = 0;
 };
 
+// Updated on the Qt thread, sampled once per packet on the protocol thread.
+inline std::atomic<int> sendVolume{100};
+inline std::atomic<int> playbackVolume{100};
+
+// Scale both channels together. A short ramp keeps live changes from clicking.
+// The first packet starts at the saved level, including when muted.
+class Volume
+{
+public:
+  void apply(Packet &packet, int percent)
+  {
+    if (packet.size > packet.data.size())
+      return;
+    const int target = std::clamp(percent, 0, 100);
+    if (m_previous < 0)
+      m_previous = target;
+    if (target == 100 && m_previous == 100)
+      return;
+
+    const auto frames = packet.size / kFrameBytes;
+    for (uint32_t frame = 0; frame < frames; ++frame) {
+      const int gain = m_previous * static_cast<int>(frames - frame - 1) + target * static_cast<int>(frame + 1);
+      for (unsigned channel = 0; channel < 2; ++channel) {
+        auto *bytes = packet.data.data() + frame * kFrameBytes + 2 * channel;
+        const int sample = static_cast<int16_t>(bytes[0] | (bytes[1] << 8));
+        const auto scaled = static_cast<uint16_t>(sample * gain / (100 * static_cast<int>(frames)));
+        bytes[0] = static_cast<uint8_t>(scaled);
+        bytes[1] = static_cast<uint8_t>(scaled >> 8);
+      }
+    }
+    m_previous = target;
+  }
+
+private:
+  int m_previous = -1;
+};
+
 // Single producer on the Core Audio thread, single consumer on the protocol
 // thread. Never allocate, block or touch the socket from the audio callback.
 class CaptureBuffer

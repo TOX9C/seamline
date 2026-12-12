@@ -4,6 +4,7 @@
  */
 
 #include "QuickPanel.h"
+#include "AudioControls.h"
 #include "Symbols.h"
 #include "common/Constants.h"
 #include "common/PlatformInfo.h"
@@ -198,6 +199,7 @@ void QuickPanel::refreshAppearance()
    }
    #quickPanel QPushButton#panelRow:hover, #quickPanel QPushButton#clipboard:hover, #quickPanel QPushButton#displayLayout:hover { background:@hover; }
    #quickPanel QPushButton#panelRow:focus, #quickPanel QPushButton#clipboard:focus, #quickPanel QPushButton#displayLayout:focus { border-color:@accent; }
+   #quickPanel QPushButton#appMixer { padding:3px 5px; font-size:12px; }
    #quickPanel QPushButton#footer { color:@muted; font-size:12px; padding:5px 8px; }
    #quickPanel QPushButton#footer:disabled { color:@disabled; }
    #quickPanel QPushButton#toggle { font-weight:600; padding:7px 15px; }
@@ -295,8 +297,11 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   for (auto *row : {m_sendAudio, m_playAudio})
     connect(row, &QPushButton::clicked, this, &QuickPanel::audioChanged);
   m_setup = new PanelRow(Symbol::Setup, tr("Connection"), this);
-  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_setup})
+  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio})
     rows->addWidget(row);
+  m_audioControls = new AudioControls(this);
+  rows->addWidget(m_audioControls);
+  rows->addWidget(m_setup);
   connect(m_game, &QPushButton::clicked, this, &QuickPanel::gameRequested);
   connect(m_layout, &QPushButton::clicked, this, &QuickPanel::layoutRequested);
   connect(m_clipboard, &QPushButton::clicked, this, &QuickPanel::clipboardChanged);
@@ -423,6 +428,9 @@ void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool bus
   const bool supported =
       QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 14, 2);
   const bool trusted = tls && Settings::value(Settings::Security::CheckPeers).toBool();
+  m_audioControls->refresh(
+      send && client && mac && supported, play && server && (mac || deskflow::platform::isWindows())
+  );
   m_sendAudio->setChecked(send);
   m_playAudio->setChecked(play);
   m_sendAudio->setEnabled(Settings::isWritable() && !busy && (send || (supported && tls && !target.isEmpty())));
@@ -448,6 +456,8 @@ void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool bus
     note = tr("Starting audio…");
   else if (audioState == "captureFailed")
     note = tr("Check audio permissions");
+  else if (audioState == "mixerFailed")
+    note = tr("App mixer unavailable");
   else if (audioState == "playbackFailed")
     note = tr("Check the other output");
   else

@@ -42,3 +42,9 @@ target_include_directories(common
     $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/src/lib>
     $<BUILD_INTERFACE:${CMAKE_BINARY_DIR}/src/lib>
 )
+
+if(APPLE)
+  target_sources(common PRIVATE MacAudioApps.mm MacAudioApps.h)
+  set_source_files_properties(MacAudioApps.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_link_libraries(common PRIVATE "-framework CoreAudio" "-framework Foundation")
+endif()

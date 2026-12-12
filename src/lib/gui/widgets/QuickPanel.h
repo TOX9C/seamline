@@ -18,6 +18,7 @@ class ServerConfig;
 
 namespace deskflow::gui {
 
+class AudioControls;
 class PanelRow;
 class QuickPanel : public QWidget
 {
@@ -63,6 +64,7 @@ private:
   PanelRow *m_clipboard;
   PanelRow *m_sendAudio;
   PanelRow *m_playAudio;
+  AudioControls *m_audioControls;
   PanelRow *m_setup;
   QPushButton *m_security;
   QPushButton *m_logs;

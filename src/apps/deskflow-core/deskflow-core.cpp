@@ -11,7 +11,12 @@
 #include "arch/Arch.h"
 #include "base/EventQueue.h"
 #include "base/Log.h"
+#include "common/Audio.h"
 #include "common/Constants.h"
+#include "common/Settings.h"
+#ifdef Q_OS_MACOS
+#include "common/MacAudioApps.h"
+#endif
 #include "common/ExitCodes.h"
 #include "deskflow/ClientApp.h"
 #include "deskflow/ServerApp.h"
@@ -116,6 +121,23 @@ int main(int argc, char **argv)
 
   parser.parse();
 
+  // Follow live level changes without restarting input or audio sharing.
+  const auto refreshVolume = [] {
+    QSettings levels(Settings::settingsFile(), QSettings::IniFormat);
+    levels.sync();
+    deskflow::audio::sendVolume = levels.value(Settings::Client::AudioVolume, 100).toInt();
+    deskflow::audio::playbackVolume = levels.value(Settings::Server::AudioVolume, 100).toInt();
+#ifdef Q_OS_MACOS
+    QMap<QString, int> volumes;
+    const auto apps = levels.value(Settings::Client::AppVolumes).toMap();
+    for (auto it = apps.cbegin(); it != apps.cend(); ++it)
+      volumes.insert(it.key(), std::clamp(it.value().toInt(), 0, 100));
+    deskflow::audio::setAppVolumes(volumes);
+#endif
+  };
+  QObject::connect(Settings::instance(), &Settings::settingsFileChanged, &app, refreshVolume);
+  refreshVolume();
+
   EventQueue events;
   const auto processName = QFileInfo(argv[0]).fileName();
 
@@ -125,6 +147,7 @@ int main(int argc, char **argv)
   QObject::connect(
       ipcServer, &deskflow::core::ipc::IpcServer::stopProcessRequested, coreApp, &App::quit, Qt::DirectConnection
   );
+  QObject::connect(ipcServer, &deskflow::core::ipc::CoreIpcServer::audioLevelsChanged, &app, refreshVolume);
   ipcServer->listen();
 
   QThread coreThread;

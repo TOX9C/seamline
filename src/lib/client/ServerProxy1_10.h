@@ -22,6 +22,7 @@ protected:
   ConnectionResult parseMessage(const uint8_t *code) override;
 
 private:
+  deskflow::audio::Volume m_volume;
   void sendPackets();
   void stopCapture();
 

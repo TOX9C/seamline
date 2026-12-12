@@ -106,6 +106,12 @@ CoreProcess::CoreProcess(const ServerConfig &serverConfig)
     qCritical("core server binary does not exist");
   }
 
+  connect(Settings::instance(), &Settings::settingsChanged, this, [this](const QString &key) {
+    if ((key == Settings::Client::AudioVolume || key == Settings::Server::AudioVolume ||
+         key == Settings::Client::AppVolumes) &&
+        m_coreIpcClient && m_coreIpcClient->isConnected())
+      m_coreIpcClient->notifyAudioLevelsChanged();
+  });
   connect(m_daemonIpcClient, &ipc::DaemonIpcClient::connected, this, &CoreProcess::daemonIpcClientConnected);
   connect(
       m_daemonIpcClient, &ipc::DaemonIpcClient::connectionFailed, this, &CoreProcess::daemonIpcClientConnectionFailed
@@ -467,6 +473,10 @@ void CoreProcess::start(std::optional<ProcessMode> processModeOption)
           connect(
               m_coreIpcClient, &ipc::CoreIpcClient::commandReceived, this, &CoreProcess::onCoreIpcMessageReceived,
               Qt::QueuedConnection
+          );
+          connect(
+              m_coreIpcClient, &ipc::CoreIpcClient::connected, m_coreIpcClient,
+              &ipc::CoreIpcClient::notifyAudioLevelsChanged
           );
           connect(m_coreIpcClient, &ipc::CoreIpcClient::connected, this, [] {
             qDebug("connected to core ipc server");

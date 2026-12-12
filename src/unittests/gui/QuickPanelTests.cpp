@@ -17,6 +17,7 @@
 #include <QOperatingSystemVersion>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QSlider>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -154,6 +155,56 @@ private Q_SLOTS:
 #else
     QVERIFY(send->isHidden());
 #endif
+  }
+
+  void audioLevels()
+  {
+    ServerConfig config;
+    QuickPanel panel;
+    QSignalSpy changes(&panel, &QuickPanel::audioChanged);
+    auto *volume = panel.findChild<QSlider *>("streamVolume");
+    auto *mixer = panel.findChild<QPushButton *>("appMixer");
+    QVERIFY(volume && mixer);
+    using Mode = Settings::CoreMode;
+    auto refresh = [&](Mode mode) {
+      panel.refresh(config, mode, ProcessState::Started, ConnectionState::Connected, {}, {}, true, "streaming");
+    };
+    refresh(Mode::Server);
+    QVERIFY(!volume->isVisibleTo(&panel));
+    Settings::setValue(Settings::Server::PlayAudio, true);
+    refresh(Mode::Server);
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    QVERIFY(volume->isVisibleTo(&panel));
+    QVERIFY(!mixer->isVisibleTo(&panel));
+    QCOMPARE(volume->value(), 100);
+    volume->setValue(32);
+    QCOMPARE(Settings::value(Settings::Server::AudioVolume).toInt(), 32);
+    Settings::setValue(Settings::Server::AudioVolume, 40);
+    refresh(Mode::Server);
+    QCOMPARE(volume->value(), 40);
+#endif
+    Settings::setValue(Settings::Client::AudioTarget, Settings::audioTarget());
+    refresh(Mode::Client);
+#ifdef Q_OS_MACOS
+    if (QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 14, 2)) {
+      QVERIFY(volume->isVisibleTo(&panel));
+      QVERIFY(mixer->isVisibleTo(&panel));
+      QCOMPARE(volume->value(), 100);
+      volume->setValue(0);
+      QCOMPARE(Settings::value(Settings::Client::AudioVolume).toInt(), 0);
+      refresh(Mode::Server);
+      QCOMPARE(volume->value(), 40);
+      refresh(Mode::Client);
+      QCOMPARE(volume->value(), 0);
+    }
+#else
+    QVERIFY(!volume->isVisibleTo(&panel));
+#endif
+    QCOMPARE(changes.count(), 0);
+    Settings::setValue(Settings::Server::PlayAudio);
+    Settings::setValue(Settings::Server::AudioVolume);
+    Settings::setValue(Settings::Client::AudioVolume);
+    Settings::setValue(Settings::Client::AudioTarget);
   }
 
   void appearance()

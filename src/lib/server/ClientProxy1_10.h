@@ -21,6 +21,7 @@ protected:
   bool parseMessage(const uint8_t *code) override;
 
 private:
+  deskflow::audio::Volume m_volume;
   deskflow::audio::PlaybackFactory m_openPlayback;
   bool m_offered = false;
   std::unique_ptr<deskflow::audio::Playback> m_playback;

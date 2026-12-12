@@ -9,6 +9,11 @@
 #include "deskflow/ipc/CoreIpcServer.h"
 #include "server/ClientProxy1_10.h"
 
+#ifdef Q_OS_MACOS
+#include "client/MacAudioMix.h"
+#endif
+
+#include <QScopeGuard>
 #include <QTest>
 
 #include <limits>
@@ -94,6 +99,96 @@ private Q_SLOTS:
     );
     QVERIFY(!buffer.pop(packet));
   }
+
+  void packetVolume()
+  {
+    for (const auto frames : {441, 480}) {
+      Packet packet;
+      packet.size = frames * kFrameBytes;
+      const auto pcm = QByteArray::fromHex("0080fc7f").repeated(frames);
+      auto bytes = [&](const Packet &p) { return QByteArray(reinterpret_cast<const char *>(p.data.data()), p.size); };
+      std::memcpy(packet.data.data(), pcm.data(), pcm.size());
+      Volume send;
+      Volume play;
+      Volume mute;
+      auto copy = packet;
+      mute.apply(copy, -1);
+      QCOMPARE(bytes(copy), QByteArray(pcm.size(), 0));
+      send.apply(packet, 50);
+      play.apply(packet, 50);
+      QCOMPARE(bytes(packet), QByteArray::fromHex("00e0ff1f").repeated(frames));
+      auto ramp = packet;
+      play.apply(ramp, 0);
+      QVERIFY(bytes(ramp).left(4) != QByteArray(4, 0));
+      QCOMPARE(bytes(ramp).right(4), QByteArray(4, 0));
+      Volume full;
+      full.apply(packet, 150);
+      QCOMPARE(bytes(packet), QByteArray::fromHex("00e0ff1f").repeated(frames));
+    }
+  }
+
+#ifdef Q_OS_MACOS
+  void mixAppAudio()
+  {
+    // A stereo mix for all other apps plus two separately controlled apps.
+    std::array<TapLevel, 3> levels;
+    levels[1].percent = 50;
+    levels[2].percent = 0;
+    std::array<float, 480 * 6> samples{};
+    for (unsigned i = 0; i < samples.size(); i += 6) {
+      samples[i] = .25f;
+      samples[i + 1] = -.25f;
+      samples[i + 2] = .5f;
+      samples[i + 3] = -.5f;
+      samples[i + 4] = 1;
+      samples[i + 5] = 1;
+    }
+    AudioBufferList input{1, {{6, sizeof(samples), samples.data()}}};
+    CaptureBuffer output;
+    QVERIFY(mixTaps(output, input, levels, 480));
+    Packet packet;
+    QVERIFY(output.pop(packet));
+    QCOMPARE(
+        QByteArray(reinterpret_cast<const char *>(packet.data.data()), packet.size),
+        QByteArray::fromHex("004000c0").repeated(480)
+    );
+    input.mBuffers[0].mNumberChannels = 2;
+    QVERIFY(!mixTaps(output, input, levels, 480));
+    QVERIFY(!output.pop(packet));
+  }
+
+  void mixSeparateBuffers()
+  {
+    std::array<TapLevel, 2> levels;
+    levels[1].percent = 25;
+    std::array<float, 441> left, right;
+    std::array<float, 882> stereo;
+    stereo.fill(.25f);
+    left.fill(1);
+    right.fill(-1);
+    alignas(AudioBufferList) std::array<std::byte, sizeof(AudioBufferList) + 2 * sizeof(AudioBuffer)> storage{};
+    auto &input = *reinterpret_cast<AudioBufferList *>(storage.data());
+    input.mNumberBuffers = 3;
+    input.mBuffers[0] = {2, sizeof(stereo), stereo.data()};
+    input.mBuffers[1] = {1, sizeof(left), left.data()};
+    input.mBuffers[2] = {1, sizeof(right), right.data()};
+    CaptureBuffer output;
+    QVERIFY(mixTaps(output, input, levels, 441));
+    Packet packet;
+    QVERIFY(output.pop(packet));
+    QCOMPARE(
+        QByteArray(reinterpret_cast<const char *>(packet.data.data()), packet.size),
+        QByteArray::fromHex("00400000").repeated(441)
+    );
+    levels[1].percent = 0;
+    QVERIFY(mixTaps(output, input, levels, 441));
+    QVERIFY(output.pop(packet));
+    QCOMPARE(
+        QByteArray(reinterpret_cast<const char *>(packet.data.data()), packet.size).right(4),
+        QByteArray::fromHex("00200020")
+    );
+  }
+#endif
 
   void boundedCapture()
   {
@@ -199,7 +294,22 @@ private Q_SLOTS:
       QCOMPARE(receiver.receive(message), "CAAK");
       QCOMPARE(rate, 48000u);
       QCOMPARE(received, QByteArray::fromHex("002000c0").repeated(480));
-      for (unsigned i = 1; i < kWindow; ++i)
+
+      // Adjust both ends on the same connection. After one packet the ramps
+      // have settled, with one half of the level applied at each end.
+      const auto restore = qScopeGuard([] {
+        sendVolume = 100;
+        playbackVolume = 100;
+      });
+      sendVolume = 50;
+      playbackVolume = 50;
+      QCOMPARE(receiver.receive(produce()), "CAAK");
+      received.clear();
+      const auto quieter = produce();
+      QCOMPARE(quieter.mid(4), QByteArray::fromHex("001000e0").repeated(480));
+      QCOMPARE(receiver.receive(quieter), "CAAK");
+      QCOMPARE(received, QByteArray::fromHex("000800f0").repeated(480));
+      for (unsigned i = 3; i < kWindow; ++i)
         QCOMPARE(produce().size(), 1924);
       QVERIFY(produce().isEmpty());
       sender.receive("CAAK");

@@ -147,6 +147,10 @@ QPlainTextEdit, QTextBrowser, QListView, QTableView {
 }
 QListView::item { padding:5px 6px; border-radius:5px; }
 QListView::item:selected { color:white; background:@primary; }
+QSlider::groove:horizontal { height:5px; background:@field; border-radius:2px; }
+QSlider::sub-page:horizontal { background:@primary; border-radius:2px; }
+QSlider::handle:horizontal { width:14px; margin:-5px 0; background:@ink; border:1px solid @line; border-radius:7px; }
+QSlider::handle:horizontal:hover, QSlider::handle:horizontal:focus { background:@accent; }
 QScrollArea { background:transparent; border:0; }
 QScrollBar { background:transparent; border:0; }
 QScrollBar:vertical { width:10px; }

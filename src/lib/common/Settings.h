@@ -42,6 +42,8 @@ public:
     inline static const auto YScrollScale = QStringLiteral("client/yScrollScale");
     inline static const auto XScrollScale = QStringLiteral("client/xScrollScale");
     inline static const auto LanguageSync = QStringLiteral("client/languageSync");
+    inline static const auto AudioVolume = QStringLiteral("client/audioVolume");
+    inline static const auto AppVolumes = QStringLiteral("client/appVolumes");
     inline static const auto AudioTarget = QStringLiteral("client/audioTarget");
     inline static const auto RemoteHost = QStringLiteral("client/remoteHost");
     inline static const auto RecentRemoteHosts = QStringLiteral("client/recentRemoteHosts");
@@ -107,6 +109,7 @@ public:
     inline static const auto ClipboardSize = QStringLiteral("server/clipboardSize");
     inline static const auto DefaultLockToComputerState = QStringLiteral("server/defaultLockToComputerState");
     inline static const auto DisableLockToComputer = QStringLiteral("server/disableLockToComputer");
+    inline static const auto AudioVolume = QStringLiteral("server/audioVolume");
     inline static const auto PlayAudio = QStringLiteral("server/playAudio");
     inline static const auto EnableClipboard = QStringLiteral("server/enableClipboard");
     inline static const auto EnableHeartbeat = QStringLiteral("server/enableHeartbeat");
@@ -227,6 +230,7 @@ public:
 
 Q_SIGNALS:
   void settingsChanged(const QString key);
+  void settingsFileChanged();
   void settingsWritableChanged(bool writable);
   void serverSettingsChanged();
 
@@ -286,6 +290,8 @@ private:
     , Client::InvertYScroll
     , Client::InvertXScroll
     , Client::LanguageSync
+    , Client::AudioVolume
+    , Client::AppVolumes
     , Client::AudioTarget
     , Client::RemoteHost
     , Client::RecentRemoteHosts
@@ -333,6 +339,7 @@ private:
     , Server::DefaultLockToComputerState
     , Server::DisableLockToComputer
     , Server::EnableClipboard
+    , Server::AudioVolume
     , Server::PlayAudio
     , Server::EnableHeartbeat
     , Server::EnableSwitchDelay

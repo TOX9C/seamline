@@ -44,6 +44,7 @@ bool ClientProxy1_10::parseMessage(const uint8_t *code)
   }
   if (getStream()->read(packet.data.data(), packet.size) != packet.size)
     return false;
+  m_volume.apply(packet, playbackVolume.load(std::memory_order_relaxed));
   if (!m_playback)
     m_playback = m_openPlayback(rate);
   if (!m_playback || !m_playback->play(packet)) {

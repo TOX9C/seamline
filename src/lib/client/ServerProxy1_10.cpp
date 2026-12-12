@@ -88,6 +88,7 @@ void ServerProxy1_10::sendPackets()
   for (unsigned i = 0; i < kWindow && m_capture->buffer.pop(packet); ++i) {
     if (m_pending >= kWindow)
       continue;
+    m_volume.apply(packet, sendVolume.load(std::memory_order_relaxed));
     std::array<uint8_t, 4 + kMaxFrames * kFrameBytes> message;
     std::memcpy(message.data(), kMsgDAudio, 4);
     std::memcpy(message.data() + 4, packet.data.data(), packet.size);

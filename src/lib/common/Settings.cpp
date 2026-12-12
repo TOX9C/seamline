@@ -403,6 +403,7 @@ void Settings::checkIfSettingsWritableChange()
   if (!instance()->m_settingsWatcher->files().contains(Settings::settingsFile()))
     m_settingsWatcher->addPath(Settings::settingsFile());
 
+  Q_EMIT settingsFileChanged();
   bool writable = Settings::isWritable();
   if (writable == m_settingsWritable)
     return;
@@ -450,6 +451,9 @@ QVariant Settings::defaultValue(const QString &key)
 
   if (key == Server::ExternalConfigFile)
     return QStringLiteral("%1/%2-server.conf").arg(Settings::settingsPath(), kAppId);
+
+  if (key == Client::AudioVolume || key == Server::AudioVolume)
+    return 100;
 
   if (key == Client::AudioTarget)
     return QString();

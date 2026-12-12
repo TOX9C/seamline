@@ -2331,6 +2331,37 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
 </context>
 <context>
+    <name>deskflow::gui::AudioControls</name>
+    <message>
+        <source>App mixer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play sound in a Mac app to add it here. Levels apply only to shared audio.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No apps playing audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared audio volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adjust shared audio without changing the system volume.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>deskflow::gui::QuickPanel</name>
     <message>
         <source>Preferences</source>
@@ -2486,6 +2517,10 @@ L&apos;abilitazione di questa impostazione disabiliterà l&apos;interfaccia graf
     </message>
     <message>
         <source>Check audio permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App mixer unavailable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
