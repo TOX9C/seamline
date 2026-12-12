@@ -54,6 +54,7 @@ ServerProxy::ConnectionResult ServerProxy1_10::parseMessage(const uint8_t *code)
   } else if (std::memcmp(code, kMsgCAudioAck, 4) == 0) {
     if (m_capture && m_pending) {
       --m_pending;
+      m_lastProgress = std::chrono::steady_clock::now();
       if (!m_streaming) {
         m_streaming = true;
         ipcSendToClient("audioState", "streaming");
@@ -72,6 +73,15 @@ ServerProxy::ConnectionResult ServerProxy1_10::parseMessage(const uint8_t *code)
 
 void ServerProxy1_10::sendPackets()
 {
+  // A live input connection can outlast a stalled audio receiver. Release
+  // the muted tap if outstanding audio stops getting acknowledged.
+  const auto now = std::chrono::steady_clock::now();
+  if (m_pending && now - m_lastProgress >= std::chrono::seconds(2)) {
+    stopCapture();
+    ipcSendToClient("audioState", "playbackFailed");
+    return;
+  }
+
   // Only the protocol thread writes to the packet stream. Drain stale audio
   // even while the peer is behind so a stall cannot grow the socket queue.
   Packet packet;
@@ -82,6 +92,8 @@ void ServerProxy1_10::sendPackets()
     std::memcpy(message.data(), kMsgDAudio, 4);
     std::memcpy(message.data() + 4, packet.data.data(), packet.size);
     getStream()->write(message.data(), packet.size + 4);
+    if (!m_pending)
+      m_lastProgress = now;
     ++m_pending;
   }
 }

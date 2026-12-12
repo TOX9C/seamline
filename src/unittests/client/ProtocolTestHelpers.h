@@ -128,7 +128,9 @@ public:
     if (handler == m_handlers.end()) {
       return false;
     }
-    handler->second(event);
+    // Like EventQueue, keep the callable alive if it unregisters itself.
+    const auto callback = handler->second;
+    callback(event);
     return true;
   }
 

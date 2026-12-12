@@ -8,6 +8,8 @@
 #include "client/AudioCapture.h"
 #include "client/ServerProxy1_9.h"
 
+#include <chrono>
+
 class ServerProxy1_10 : public ServerProxy1_9
 {
 public:
@@ -28,5 +30,6 @@ private:
   EventQueueTimer *m_timer = nullptr;
   std::unique_ptr<deskflow::audio::Capture> m_capture;
   unsigned m_pending = 0;
+  std::chrono::steady_clock::time_point m_lastProgress;
   bool m_streaming = false;
 };

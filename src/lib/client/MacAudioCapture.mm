@@ -35,7 +35,9 @@ public:
     CATapDescription *description = [[CATapDescription alloc] initStereoGlobalTapButExcludeProcesses:@[]];
     description.name = @"Seamline system audio";
     description.privateTap = YES;
-    description.muteBehavior = CATapUnmuted;
+    // Let Core Audio restore the original route when the tap stops, even if
+    // the core exits unexpectedly. Never change the system volume or device.
+    description.muteBehavior = CATapMutedWhenTapped;
     auto status = AudioHardwareCreateProcessTap(description, &m_tap);
     if (status != noErr)
       return status;

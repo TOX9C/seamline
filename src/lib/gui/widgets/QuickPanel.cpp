@@ -458,7 +458,7 @@ void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool bus
       note + "\n" +
       (audioState == "captureFailed"
            ? tr("Allow system audio recording in Privacy & Security and use 44.1 or 48 kHz stereo.")
-           : tr("Mirror system sound without using the microphone. Changing this restarts the connection."))
+           : tr("Play system audio only on the main computer. Changing this restarts the connection."))
   );
 }
 

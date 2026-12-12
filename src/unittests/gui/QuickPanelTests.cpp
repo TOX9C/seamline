@@ -136,6 +136,7 @@ private Q_SLOTS:
     refresh(Mode::Client, "streaming");
     QVERIFY(send->isChecked());
     QCOMPARE(send->accessibleDescription(), "Streaming to Office.local");
+    QVERIFY(send->toolTip().contains("only on the main computer"));
     refresh(Mode::Client, "captureFailed");
     QCOMPARE(send->accessibleDescription(), "Check audio permissions");
     Settings::setValue(Settings::Client::RemoteHost, "Other.local");

@@ -126,6 +126,31 @@ private Q_SLOTS:
     QVERIFY(!events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)));
   }
 
+  void stalledReceiverReleasesCapture()
+  {
+    LoopbackStream stream;
+    HandlerEventQueue events;
+    Capture *input = nullptr;
+    Sender sender(undereferenceableClient(), &stream, &events, [&] {
+      auto source = std::make_unique<Capture>();
+      input = source.get();
+      return source;
+    });
+    sender.receive("CAOF");
+    QVERIFY(input);
+    std::array<float, 480> samples{};
+    input->buffer.push(samples.data(), samples.data(), 1, 480, 480);
+    auto tick = [&] { return events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)); };
+    QVERIFY(tick());
+    QVERIFY(stream.takeWritten().startsWith("DAUD"));
+    QTest::qWait(2050);
+    QVERIFY(tick());
+    QVERIFY(!tick());
+    QVERIFY(!stream.closed());
+    sender.receive("CAAK");
+    QVERIFY(!tick());
+  }
+
   void offerAndPlayback()
   {
     QByteArray received;

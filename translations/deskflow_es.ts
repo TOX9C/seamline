@@ -2497,6 +2497,10 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Play system audio only on the main computer. Changing this restarts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Check again</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2586,10 +2590,6 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     </message>
     <message>
         <source>Allow system audio recording in Privacy &amp; Security and use 44.1 or 48 kHz stereo.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Mirror system sound without using the microphone. Changing this restarts the connection.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
