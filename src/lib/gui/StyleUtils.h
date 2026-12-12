@@ -37,6 +37,12 @@ inline QString iconMode()
   return isDarkMode() ? QStringLiteral("dark") : QStringLiteral("light");
 }
 
+//! Where the bundled app icon \p name is, for platforms whose tray does not take it from the icon theme
+inline QString trayIconPath(const QString &mode, const QString &name)
+{
+  return QStringLiteral(":/icons/deskflow-%1/apps/64/%2.svg").arg(mode, name);
+}
+
 inline void updateIconTheme()
 {
   // Sets the fallback icon path and fallback theme

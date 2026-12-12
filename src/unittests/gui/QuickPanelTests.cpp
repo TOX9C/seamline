@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: GPL-2.0-only WITH LicenseRef-OpenSSL-Exception
  */
 
+#include "common/Constants.h"
+#include "gui/StyleUtils.h"
 #include "gui/Theme.h"
 #include "gui/config/ServerConfig.h"
 #include "gui/dialogs/QuickDialogs.h"
@@ -407,6 +409,16 @@ private Q_SLOTS:
     QCOMPARE(QuickPanel::appName("CHROME.EXE"), "Google Chrome");
     QCOMPARE(QuickPanel::appName("League of Legends.exe"), "League of Legends");
     QCOMPARE(QuickPanel::appName("game"), "game");
+  }
+
+  void trayIconsLoad()
+  {
+    for (const auto &mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
+      for (const auto &name : {QString(kRevFqdnName), QStringLiteral("%1-symbolic").arg(kRevFqdnName)}) {
+        const auto path = trayIconPath(mode, name);
+        QVERIFY2(!QIcon(path).pixmap(QSize(32, 32)).isNull(), qPrintable(path));
+      }
+    }
   }
 
   void cursorLock()

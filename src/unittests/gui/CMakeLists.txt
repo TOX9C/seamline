@@ -31,3 +31,4 @@ create_test(
   SOURCE QuickPanelTests.cpp
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
 )
+target_sources(QuickPanelTests PRIVATE ${CMAKE_SOURCE_DIR}/src/apps/res/deskflow.qrc)

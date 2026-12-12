@@ -676,8 +676,6 @@ void MainWindow::applyConfig()
 
 void MainWindow::setTrayIcon()
 {
-  static const auto fallbackPath = QStringLiteral(":/icons/%1-%2/apps/64/%3");
-
   const auto setIcon = [this](const QIcon &icon) {
     m_trayIcon->setIcon(m_cursorLock.locked ? withLockBadge(icon) : icon);
   };
@@ -687,7 +685,7 @@ void MainWindow::setTrayIcon()
     if (deskflow::platform::isMac())
       setIcon(QIcon::fromTheme(themeIcon));
     else
-      setIcon(QIcon(fallbackPath.arg(kAppId, QStringLiteral("dark"), themeIcon)));
+      setIcon(QIcon(trayIconPath(QStringLiteral("dark"), themeIcon)));
     return;
   }
 
@@ -700,11 +698,11 @@ void MainWindow::setTrayIcon()
     );
     const QString theme = settings.value(QStringLiteral("SystemUsesLightTheme"), 1).toBool() ? QStringLiteral("light")
                                                                                              : QStringLiteral("dark");
-    setIcon(QIcon(fallbackPath.arg(kAppId, theme, themeIcon)));
+    setIcon(QIcon(trayIconPath(theme, themeIcon)));
     return;
   }
 
-  auto icon = QIcon::fromTheme(themeIcon, QIcon(fallbackPath.arg(kAppId, iconMode(), themeIcon)));
+  auto icon = QIcon::fromTheme(themeIcon, QIcon(trayIconPath(iconMode(), themeIcon)));
   icon.setIsMask(true);
   setIcon(icon);
 }
