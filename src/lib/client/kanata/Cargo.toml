@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: (C) 2026 Seamline contributors
+# SPDX-License-Identifier: MIT
+[package]
+name = "seamline-kanata"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+# Use the layout engine only. No keyboard grab, TCP listener or DriverKit output.
+kanata = { version = "=1.11.0", default-features = false, features = ["simulated_input", "simulated_output", "cmd", "zippychord"] }

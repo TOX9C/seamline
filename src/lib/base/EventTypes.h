@@ -165,6 +165,9 @@ enum class EventTypes : uint32_t
   /// This event is sent when key is repeated. Event data is a pointer to KeyInfo.
   KeyStateKeyRepeat,
 
+  /// A physical keyboard transition for the active client only.
+  PrimaryComputerPhysicalKey,
+
   /// This event is sent when button is down. Event data is a pointer to ButtonInfo
   PrimaryComputerButtonDown,
 

@@ -98,6 +98,7 @@ public:
   std::string getSecureInputApp() const override;
 
   void waitForCarbonLoop() const;
+  void postVirtualKey(uint16_t key, bool down);
 
 protected:
   // IPlatformComputer overrides

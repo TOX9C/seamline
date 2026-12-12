@@ -85,6 +85,7 @@ public:
   void pollPressedKeys(KeyButtonSet &pressedKeys) const override;
 
   CGEventFlags getModifierStateAsOSXFlags() const;
+  void postVirtualKey(uint16_t key, bool down);
 
 protected:
   // KeyState overrides
@@ -157,10 +158,10 @@ private:
   mutable uint32_t m_deadKeyState;
   AutoCFArray m_groups{nullptr, CFRelease};
   GroupMap m_groupMap;
-  bool m_shiftPressed;
-  bool m_controlPressed;
-  bool m_altPressed;
-  bool m_superPressed;
+  bool m_shiftLeftPressed;
+  bool m_controlLeftPressed;
+  bool m_altLeftPressed;
+  bool m_superLeftPressed;
   bool m_capsPressed;
   // track whether the right-hand variant of a modifier is held so the
   // device-dependent event flags report the correct side.

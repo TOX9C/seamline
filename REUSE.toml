@@ -7,6 +7,11 @@ SPDX-PackageSupplier = "Seamline contributors"
 SPDX-PackageDownloadLocation = "https://github.com/TOX9C/seamline"
 
 [[annotations]]
+path = "src/lib/client/kanata/Cargo.lock"
+SPDX-FileCopyrightText = "2026 Seamline contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
 path = [
    ".github/**"
  , ".clang-format"

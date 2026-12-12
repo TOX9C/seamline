@@ -16,6 +16,7 @@
 #include "deskflow/IPlatformComputer.h"
 #include "deskflow/OptionTypes.h"
 #include "deskflow/PacketStreamFilter.h"
+#include "deskflow/PhysicalKeyboard.h"
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/StreamChunker.h"
 #include "deskflow/ipc/CoreIpc.h"
@@ -27,6 +28,7 @@
 #include "server/PrimaryClient.h"
 
 #ifdef _WIN32
+#include "platform/MSWindowsHook.h"
 #include <algorithm>
 #include <array>
 #endif
@@ -80,6 +82,13 @@ Server::Server(ServerConfig &config, PrimaryClient *primaryClient, deskflow::Com
 
   // install event handlers
   m_events->addHandler(EventTypes::Timer, this, [this](const auto &) { handleSwitchWaitTimeout(); });
+  m_events->addHandler(
+      EventTypes::PrimaryComputerPhysicalKey, m_primaryClient->getEventTarget(),
+      [this](const auto &e) {
+        const auto *key = static_cast<const deskflow::keyboard::PhysicalKey *>(e.getDataObject());
+        m_active->physicalKey(key->scan, key->down);
+      }
+  );
   m_events->addHandler(EventTypes::KeyStateKeyDown, m_inputFilter, [this](const auto &e) { handleKeyDownEvent(e); });
   m_events->addHandler(EventTypes::KeyStateKeyUp, m_inputFilter, [this](const auto &e) { handleKeyUpEvent(e); });
   m_events->addHandler(EventTypes::KeyStateKeyRepeat, m_inputFilter, [this](const auto &e) {
@@ -170,6 +179,7 @@ Server::~Server()
 {
   // remove event handlers and timers
   using enum EventTypes;
+  m_events->removeHandler(PrimaryComputerPhysicalKey, m_primaryClient->getEventTarget());
   m_events->removeHandler(KeyStateKeyDown, m_inputFilter);
   m_events->removeHandler(KeyStateKeyUp, m_inputFilter);
   m_events->removeHandler(KeyStateKeyRepeat, m_inputFilter);
@@ -518,6 +528,10 @@ void Server::switchComputer(Target target, int32_t x, int32_t y, bool forScreens
 
     // enter new computer
     m_active->enter(x, y, m_seqNum, m_primaryClient->getToggleMask(), forScreensaver);
+#ifdef _WIN32
+    // Focus owns the hook mode. A disconnected proxy can outlive the next switch.
+    MSWindowsHook::setPhysicalKeyboard(m_active->usesPhysicalKeyboard());
+#endif
 
     if (m_enableClipboard) {
       // send the clipboard data to new active computer
@@ -1953,6 +1967,9 @@ void Server::forceLeaveClient(const BaseClientProxy *client)
     // cut over
     m_active = m_primaryClient;
     m_activeDisplay.reset();
+#ifdef _WIN32
+    MSWindowsHook::setPhysicalKeyboard(false);
+#endif
 
     // enter new computer (unless we already have because of the
     // screen saver)

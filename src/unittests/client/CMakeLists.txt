@@ -28,3 +28,14 @@ create_test(
   SOURCE AudioProtocolTests.cpp
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/client"
 )
+
+create_test(
+  NAME PhysicalKeyboardTests
+  DEPENDS client
+  LIBS arch base io mt net platform server app ${extra_libs}
+  SOURCE PhysicalKeyboardTests.cpp
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/client"
+)
+if(APPLE AND SEAMLINE_KANATA)
+  target_compile_definitions(PhysicalKeyboardTests PRIVATE SEAMLINE_KANATA)
+endif()

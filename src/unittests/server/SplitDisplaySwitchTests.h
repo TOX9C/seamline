@@ -18,6 +18,7 @@ class SplitDisplaySwitchTests : public QObject
 
 private Q_SLOTS:
   void initTestCase();
+  void physicalKeys_followBothMacDisplays();
   void delayedSwitch_entersTheDisplayItWaitedFor();
   void failedLeave_keepsRoutingFromTheServer();
   void hotkeySwitch_toClientWithoutDisplayList_canLeaveAgain();

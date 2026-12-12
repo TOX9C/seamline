@@ -9,7 +9,9 @@
 #include "base/DirectionTypes.h"
 #include "base/Log.h"
 #include "deskflow/DisplayException.h"
+#include "deskflow/PhysicalKeyboard.h"
 
+#include <atomic>
 #include <cstring>
 #include <mutex>
 
@@ -25,7 +27,8 @@ static HHOOK g_getMessage = nullptr;
 static HHOOK g_keyboardLL = nullptr;
 static HHOOK g_mouseLL = nullptr;
 static bool g_screenSaver = false;
-static EHookMode g_mode = kHOOK_DISABLE;
+static std::atomic<EHookMode> g_mode{kHOOK_DISABLE};
+static std::atomic_bool g_physicalKeyboard{false};
 static uint32_t g_zoneSides = 0;
 static int32_t g_zoneSize = 0;
 static int32_t g_xComputer = 0;
@@ -102,6 +105,7 @@ int MSWindowsHook::init(DWORD threadID)
 
   // set defaults
   g_mode = kHOOK_DISABLE;
+  g_physicalKeyboard = false;
   g_zoneSides = 0;
   g_zoneSize = 0;
   g_xComputer = 0;
@@ -138,6 +142,18 @@ void MSWindowsHook::setZone(int32_t x, int32_t y, int32_t w, int32_t h, int32_t 
   g_yComputer = y;
   g_wComputer = w;
   g_hComputer = h;
+}
+
+void MSWindowsHook::setPhysicalKeyboard(bool enabled)
+{
+  g_physicalKeyboard = enabled;
+  if (enabled)
+    LOG_INFO("physical keyboard input enabled");
+}
+
+bool MSWindowsHook::relaysPhysicalKey(uint16_t scan)
+{
+  return g_mode == kHOOK_RELAY_EVENTS && g_physicalKeyboard && deskflow::keyboard::hidUsage(scan) != 0;
 }
 
 void MSWindowsHook::setMode(EHookMode mode)
@@ -369,6 +385,16 @@ static bool keyboardHookHandler(WPARAM wParam, LPARAM lParam)
   // we need the keyboard state for ToAscii()
   BYTE keys[MSWindowsHook::kVirtualKeyCount];
   keyboardGetState(keys, vkCode, kf_up);
+
+  // Preserve the hardware position before ToUnicode, dead-key composition and
+  // Windows lock handling. Keep the virtual key for Seamline's server hotkeys.
+  const auto scan = static_cast<uint16_t>((lParam >> 16) & 0x1ffu);
+  if (vkCode != VK_PACKET && MSWindowsHook::relaysPhysicalKey(scan)) {
+    PostThreadMessage(
+        g_threadID, DESKFLOW_MSG_KEY, makeKeyMsg(vkCode, 0, false) | MSWindowsHook::physicalKeyFlag, lParam
+    );
+    return true;
+  }
 
   // Update the physical state before ignoring a dead key release so it cannot remain down in the resync snapshot.
   if ((g_deadVirtKey == wParam || g_deadRelease == wParam) && (lParam & 0x80000000u) != 0) {

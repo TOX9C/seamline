@@ -63,6 +63,9 @@ public:
   void setZone(int32_t x, int32_t y, int32_t w, int32_t h, int32_t jumpZoneSize);
 
   void setMode(EHookMode mode);
+  static void setPhysicalKeyboard(bool enabled);
+  static bool relaysPhysicalKey(uint16_t scan);
+  static constexpr WPARAM physicalKeyFlag = 0x02000000u;
 
   //! Copy the hook's physical key state; false until it has observed an event.
   static bool getPhysicalKeyState(BYTE keys[kVirtualKeyCount]);

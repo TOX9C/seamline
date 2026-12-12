@@ -65,6 +65,14 @@ public:
   void setClipboard(ClipboardID, const IClipboard *) override = 0;
   void grabClipboard(ClipboardID) override = 0;
   void setClipboardDirty(ClipboardID, bool) override = 0;
+  virtual bool usesPhysicalKeyboard() const
+  {
+    return false;
+  }
+  virtual void physicalKey(KeyButton, bool)
+  {
+    // A queued physical event may outlive the destination that requested it.
+  }
   void keyDown(KeyID, KeyModifierMask, KeyButton, const std::string &) override = 0;
   void keyRepeat(KeyID, KeyModifierMask, int32_t count, KeyButton, const std::string &lang) override = 0;
   void keyUp(KeyID, KeyModifierMask, KeyButton) override = 0;

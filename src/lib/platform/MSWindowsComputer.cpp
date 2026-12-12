@@ -22,6 +22,7 @@
 #include "deskflow/Clipboard.h"
 #include "deskflow/DisplayException.h"
 #include "deskflow/KeyMap.h"
+#include "deskflow/PhysicalKeyboard.h"
 #include "platform/MSWindowsClipboard.h"
 #include "platform/MSWindowsDesks.h"
 #include "platform/MSWindowsEventQueueBuffer.h"
@@ -1105,6 +1106,13 @@ bool MSWindowsComputer::onKey(WPARAM wParam, LPARAM lParam)
       return true;
     }
 
+    if ((wParam & MSWindowsHook::physicalKeyFlag) != 0) {
+      m_events->addEvent(Event(
+          EventTypes::PrimaryComputerPhysicalKey, getEventTarget(), new deskflow::keyboard::PhysicalKey(button, down)
+      ));
+      return true;
+    }
+
     // check for ctrl+alt+del emulation
     if ((virtKey == VK_PAUSE || virtKey == VK_CANCEL) && (state & s_ctrlAlt) == s_ctrlAlt) {
       LOG_DEBUG("emulate ctrl+alt+del");
@@ -1590,7 +1598,14 @@ void MSWindowsComputer::updateKeysCB(const void *)
     KeyModifierMask mask = pollActiveModifiers();
     for (KeyButton i = 0; i < IKeyState::s_numButtons; ++i) {
       if (down[i] && !m_keyState->isKeyDown(i)) {
-        m_keyState->sendKeyEvent(getEventTarget(), false, false, kKeyNone, mask, 1, i);
+        // A recovered release must reach the same engine as the original press.
+        if (MSWindowsHook::relaysPhysicalKey(i)) {
+          m_events->addEvent(Event(
+              EventTypes::PrimaryComputerPhysicalKey, getEventTarget(), new deskflow::keyboard::PhysicalKey(i, false)
+          ));
+        } else {
+          m_keyState->sendKeyEvent(getEventTarget(), false, false, kKeyNone, mask, 1, i);
+        }
       }
     }
   }

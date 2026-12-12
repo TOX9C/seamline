@@ -507,6 +507,11 @@ void OSXComputer::postMouseEvent(CGPoint &pos) const
   CFRelease(event);
 }
 
+void OSXComputer::postVirtualKey(uint16_t key, bool down)
+{
+  m_keyState->postVirtualKey(key, down);
+}
+
 void OSXComputer::fakeMouseButton(ButtonID id, bool press)
 {
   // Buttons are indexed from one, but the button down array is indexed from zero

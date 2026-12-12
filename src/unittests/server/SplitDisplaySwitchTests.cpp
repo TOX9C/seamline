@@ -12,6 +12,7 @@
 #include "deskflow/Computer.h"
 #include "deskflow/Displays.h"
 #include "deskflow/OptionTypes.h"
+#include "deskflow/PhysicalKeyboard.h"
 #include "deskflow/PlatformComputer.h"
 #include "server/BaseClientProxy.h"
 #include "server/Config.h"
@@ -289,6 +290,12 @@ public:
   std::vector<DisplayRect> displays;
   Point cursor;
   std::vector<Point> enters;
+  std::vector<std::pair<KeyButton, bool>> keys;
+
+  void physicalKey(KeyButton scan, bool down) override
+  {
+    keys.emplace_back(scan, down);
+  }
 
   std::vector<DisplayRect> getDisplays() const override
   {
@@ -516,6 +523,33 @@ void SplitDisplaySwitchTests::initTestCase()
   QVERIFY(m_settingsDir.isValid());
   qputenv("XDG_CONFIG_HOME", m_settingsDir.path().toUtf8());
   qputenv("XDG_STATE_HOME", m_settingsDir.path().toUtf8());
+}
+
+void SplitDisplaySwitchTests::physicalKeys_followBothMacDisplays()
+{
+  Desk desk(Layout::Split);
+  auto sendKey = [&](KeyButton scan, bool down) {
+    const Event event(
+        EventTypes::PrimaryComputerPhysicalKey, desk.primary.getEventTarget(),
+        new deskflow::keyboard::PhysicalKey(scan, down)
+    );
+    const bool dispatched = desk.events.dispatchEvent(event);
+    Event::deleteData(event);
+    QVERIFY(dispatched);
+  };
+  desk.moveOnWindows(1919, 540);
+  sendKey(0x3a, true);
+  sendKey(0x04, true);
+  sendKey(0x04, false);
+  sendKey(0x3a, false);
+  desk.moveOnMac(-1, 0);
+  sendKey(0x38, true); // A queued event after focus returned to Windows.
+  desk.moveOnWindows(0, 540);
+  sendKey(0x138, true);
+  sendKey(0x138, false);
+  const decltype(desk.mac->keys) expected = {{0x3a, true},  {0x04, true},  {0x04, false},
+                                             {0x3a, false}, {0x138, true}, {0x138, false}};
+  QCOMPARE(desk.mac->keys, expected);
 }
 
 void SplitDisplaySwitchTests::delayedSwitch_entersTheDisplayItWaitedFor()

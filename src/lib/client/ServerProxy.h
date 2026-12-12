@@ -79,10 +79,10 @@ protected:
   //! Sends the computer info the server asked for
   virtual void queryInfo();
 
-private:
   // if compressing mouse motion then send the last motion now
   void flushCompressedMouse();
 
+private:
   void sendInfo(const ClientInfo &);
 
   void resetKeepAliveAlarm();

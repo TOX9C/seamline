@@ -12,7 +12,7 @@
 #include "base/IEventQueue.h"
 #include "base/Log.h"
 #include "client/ServerProxy.h"
-#include "client/ServerProxy1_10.h"
+#include "client/ServerProxy1_11.h"
 #include "client/ServerProxy1_7.h"
 #include "client/ServerProxy1_8.h"
 #include "client/ServerProxy1_9.h"
@@ -31,6 +31,10 @@
 #include "net/ISocketFactory.h"
 #include "net/SecureSocket.h"
 #include "net/TCPSocket.h"
+
+#ifdef SEAMLINE_KANATA
+#include "client/MacKanata.h"
+#endif
 
 #include <QMetaEnum>
 
@@ -494,14 +498,24 @@ bool Client::setupComputer(int16_t protocolMinor)
   case 9:
     m_server = new ServerProxy1_9(this, m_stream, m_events);
     break;
-  case 10: {
+  case 10:
+  case 11: {
     deskflow::audio::CaptureFactory capture;
 #ifdef Q_OS_MACOS
     if (m_useSecureNetwork && !m_audioTarget.isEmpty() && m_audioTarget == Settings::audioTarget() &&
         m_audioTarget == Settings::value(Settings::Client::AudioTarget).toString())
       capture = deskflow::audio::startCapture;
 #endif
-    m_server = new ServerProxy1_10(this, m_stream, m_events, std::move(capture));
+    if (protocolMinor == 11) {
+      std::unique_ptr<deskflow::keyboard::PhysicalKeyboard> keyboard;
+#ifdef SEAMLINE_KANATA
+      if (m_useSecureNetwork)
+        keyboard = deskflow::keyboard::openKanata(m_events, m_computer->getPlatformComputer(), m_serverAddress);
+#endif
+      m_server = new ServerProxy1_11(this, m_stream, m_events, std::move(capture), std::move(keyboard));
+    } else {
+      m_server = new ServerProxy1_10(this, m_stream, m_events, std::move(capture));
+    }
     break;
   }
   default:
