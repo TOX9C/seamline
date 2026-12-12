@@ -19,6 +19,7 @@ enum class Symbol
   Game,
   Display,
   Clipboard,
+  Audio,
   Setup,
   Update,
   Shield,

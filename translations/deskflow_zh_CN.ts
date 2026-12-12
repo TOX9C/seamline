@@ -2350,6 +2350,14 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Send system audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play client audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Software update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2438,6 +2446,62 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>From trusted devices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable TLS and peer checks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play audio from connected clients on your default output. Changing this restarts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requires macOS 14.2 or later</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable TLS in settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose one main computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for connection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Streaming to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting audio…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check audio permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the other output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for playback</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play system audio only on the main computer. Changing this restarts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Check again</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2523,6 +2587,10 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Unencrypted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow system audio recording in Privacy &amp; Security and use 44.1 or 48 kHz stereo.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

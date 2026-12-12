@@ -60,6 +60,19 @@ QPainterPath outline(Symbol kind)
     line(12, 17, 12, 21);
     line(8, 21, 16, 21);
     break;
+  case Symbol::Audio:
+    path.moveTo(3, 9);
+    path.lineTo(7, 9);
+    path.lineTo(12, 5);
+    path.lineTo(12, 19);
+    path.lineTo(7, 15);
+    path.lineTo(3, 15);
+    path.closeSubpath();
+    path.moveTo(16, 9);
+    path.quadTo(19, 12, 16, 15);
+    path.moveTo(19, 6);
+    path.quadTo(24, 12, 19, 18);
+    break;
   case Symbol::Clipboard:
     path.addRoundedRect(QRectF(8, 7, 12, 14), 2, 2);
     path.moveTo(5, 17);

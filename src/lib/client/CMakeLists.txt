@@ -14,6 +14,14 @@ add_library(client STATIC
   ServerProxy1_8.h
   ServerProxy1_9.cpp
   ServerProxy1_9.h
+  ServerProxy1_10.cpp
+  ServerProxy1_10.h
 )
 
 target_link_libraries(client PUBLIC common)
+
+if(APPLE)
+  target_sources(client PRIVATE MacAudioCapture.mm)
+  set_source_files_properties(MacAudioCapture.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_link_libraries(client PRIVATE "-framework CoreAudio" "-framework Foundation")
+endif()

@@ -307,6 +307,10 @@ void MainWindow::connectSlots()
   connect(&m_coreProcess, &CoreProcess::unrecognisedClient, this, &MainWindow::handleUnrecognisedClient);
   connect(&m_coreProcess, &CoreProcess::connectionRefused, this, &MainWindow::handleConnectionRefused);
   connect(&m_coreProcess, &CoreProcess::peerFingerprint, this, &MainWindow::handlePeerFingerprint);
+  connect(&m_coreProcess, &CoreProcess::audioStateChanged, this, [this](const QString &state) {
+    m_audioState = state;
+    refreshPanel();
+  });
   connect(&m_coreProcess, &CoreProcess::missingKeyboardLayouts, this, &MainWindow::handleMissingKeyboardLayouts);
 
   connect(ui->cbHostname, &QComboBox::editTextChanged, this, &MainWindow::refreshSetup);
@@ -897,6 +901,8 @@ void MainWindow::updateStatus()
 void MainWindow::coreProcessStateChanged(ProcessState state)
 {
   using enum ProcessState;
+  if (state != Started)
+    m_audioState.clear();
   updateStatus();
   if (state != Started) {
     if (state == Stopped || state == Stopping) {
@@ -936,6 +942,8 @@ void MainWindow::coreProcessStateChanged(ProcessState state)
 void MainWindow::coreConnectionStateChanged(ConnectionState state)
 {
   qDebug() << "core connection state changed:" << static_cast<int>(state);
+  if (state != ConnectionState::Connected)
+    m_audioState.clear();
 
   updateStatus();
 
@@ -1235,6 +1243,21 @@ void MainWindow::setupPanel()
     else
       m_updater.check(true);
   });
+  connect(m_panel, &QuickPanel::audioChanged, this, [this](bool enabled) {
+    if (!Settings::isWritable()) {
+      refreshPanel();
+      return;
+    }
+    if (coreMode() == CoreMode::Client)
+      Settings::setValue(Settings::Client::AudioTarget, enabled ? Settings::audioTarget() : QString());
+    else if (coreMode() == CoreMode::Server)
+      Settings::setValue(Settings::Server::PlayAudio, enabled);
+    Settings::save(false);
+    m_audioState.clear();
+    refreshPanel();
+    if (m_coreProcess.processState() != ProcessState::Stopped)
+      resetCore();
+  });
   connect(m_panel, &QuickPanel::clipboardChanged, this, [this](bool enabled) {
     if (!Settings::isWritable() || m_serverConfig.useExternalConfig()) {
       refreshPanel();
@@ -1264,7 +1287,8 @@ void MainWindow::refreshPanel()
   if (m_setup->isVisible())
     refreshSetup();
   m_panel->refresh(
-      m_serverConfig, coreMode(), state, m_coreProcess.connectionState(), m_clients, m_cursorLock, m_secureSocket
+      m_serverConfig, coreMode(), state, m_coreProcess.connectionState(), m_clients, m_cursorLock, m_secureSocket,
+      m_audioState
   );
 }
 
@@ -1340,6 +1364,9 @@ void MainWindow::openSetup()
     m_serverStartIPs = NetworkMonitor::validAddresses();
     m_serverStartSuggestedIP = m_serverStartIPs.value(0);
   }
+  if (mode != coreMode() ||
+      ui->cbHostname->currentText().trimmed() != Settings::value(Settings::Client::RemoteHost).toString())
+    Settings::setValue(Settings::Client::AudioTarget, QString());
   Settings::setValue(Settings::Core::CoreMode, mode);
   if (mode == CoreMode::Client)
     Settings::setValue(Settings::Client::RemoteHost, ui->cbHostname->currentText().trimmed());

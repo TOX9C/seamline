@@ -14,6 +14,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QLabel>
+#include <QOperatingSystemVersion>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -82,6 +83,77 @@ private Q_SLOTS:
         config, Settings::CoreMode::None, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
     );
     QCOMPARE(toggle->text(), "Set up");
+  }
+
+  void audioControls()
+  {
+    ServerConfig config;
+    QuickPanel panel;
+    auto findButton = [&panel](const QString &label) -> QPushButton * {
+      for (auto *button : panel.findChildren<QPushButton *>())
+        if (button->accessibleName() == label)
+          return button;
+      return nullptr;
+    };
+    auto *send = findButton("Send system audio");
+    auto *play = findButton("Play client audio");
+    QVERIFY(send && play);
+    QSignalSpy changed(&panel, &QuickPanel::audioChanged);
+    using Mode = Settings::CoreMode;
+    auto refresh = [&](Mode mode, const QString &state = {}) {
+      panel.refresh(config, mode, ProcessState::Started, ConnectionState::Connected, {}, {}, true, state);
+    };
+    refresh(Mode::None);
+    QVERIFY(send->isHidden() && play->isHidden());
+    refresh(Mode::Server);
+    QVERIFY(send->isHidden());
+    QVERIFY(!play->isChecked());
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    QVERIFY(!play->isHidden());
+    QVERIFY(play->isEnabled());
+    play->click();
+    QCOMPARE(changed.takeFirst().first().toBool(), true);
+    Settings::setValue(Settings::Security::CheckPeers, false);
+    refresh(Mode::Server);
+    QVERIFY(!play->isEnabled());
+    Settings::setValue(Settings::Security::CheckPeers, true);
+#else
+    QVERIFY(play->isHidden());
+#endif
+    refresh(Mode::Client);
+    QVERIFY(play->isHidden());
+    QVERIFY(!send->isChecked());
+#ifdef Q_OS_MACOS
+    QVERIFY(!send->isHidden());
+    if (QOperatingSystemVersion::current() < QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 14, 2)) {
+      QVERIFY(!send->isEnabled());
+      return;
+    }
+    QVERIFY(send->isEnabled());
+    send->click();
+    QCOMPARE(changed.takeFirst().first().toBool(), true);
+    Settings::setValue(Settings::Client::AudioTarget, Settings::audioTarget());
+    refresh(Mode::Client, "streaming");
+    QVERIFY(send->isChecked());
+    QCOMPARE(send->accessibleDescription(), "Streaming to Office.local");
+    QVERIFY(send->toolTip().contains("only on the main computer"));
+    refresh(Mode::Client, "captureFailed");
+    QCOMPARE(send->accessibleDescription(), "Check audio permissions");
+    Settings::setValue(Settings::Client::RemoteHost, "Other.local");
+    refresh(Mode::Client);
+    QVERIFY(!send->isChecked());
+    Settings::setValue(Settings::Client::RemoteHost, "Office.local,Other.local");
+    refresh(Mode::Client);
+    QVERIFY(!send->isEnabled());
+    Settings::setValue(Settings::Client::RemoteHost, "Office.local");
+    Settings::setValue(Settings::Client::AudioTarget, QString());
+    Settings::setValue(Settings::Security::TlsEnabled, false);
+    refresh(Mode::Client);
+    QVERIFY(!send->isEnabled());
+    Settings::setValue(Settings::Security::TlsEnabled, true);
+#else
+    QVERIFY(send->isHidden());
+#endif
   }
 
   void appearance()

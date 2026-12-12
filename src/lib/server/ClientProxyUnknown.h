@@ -21,7 +21,9 @@ class IEventQueue;
 class ClientProxyUnknown
 {
 public:
-  ClientProxyUnknown(deskflow::IStream *stream, double timeout, Server *server, IEventQueue *events);
+  ClientProxyUnknown(
+      deskflow::IStream *stream, double timeout, Server *server, IEventQueue *events, bool authenticated = false
+  );
   ClientProxyUnknown(ClientProxyUnknown const &) = delete;
   ClientProxyUnknown(ClientProxyUnknown &&) = delete;
   ~ClientProxyUnknown();
@@ -66,6 +68,7 @@ private:
   EventQueueTimer *m_timer = nullptr;
   ClientProxy *m_proxy = nullptr;
   bool m_ready = false;
+  bool m_authenticated;
   Server *m_server = nullptr;
   IEventQueue *m_events = nullptr;
 };
