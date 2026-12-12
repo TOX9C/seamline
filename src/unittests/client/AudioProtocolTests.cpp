@@ -5,9 +5,9 @@
 
 #include "ProtocolTestHelpers.h"
 #include "base/Log.h"
-#include "client/ServerProxy1_10.h"
+#include "client/ServerProxy1_12.h"
 #include "deskflow/ipc/CoreIpcServer.h"
-#include "server/ClientProxy1_10.h"
+#include "server/ClientProxy1_12.h"
 
 #ifdef Q_OS_MACOS
 #include "client/MacAudioMix.h"
@@ -52,10 +52,10 @@ struct Receiver
 {
   HandlerEventQueue events;
   LoopbackStream *stream = new LoopbackStream;
-  ClientProxy1_10 proxy;
+  ClientProxy1_12 proxy;
 
-  explicit Receiver(PlaybackFactory playback)
-      : proxy("Mac", stream, undereferenceableServer(), &events, std::move(playback))
+  explicit Receiver(PlaybackFactory playback, PlaybackFactory mic = {}, bool authenticated = true)
+      : proxy("Mac", stream, undereferenceableServer(), &events, std::move(playback), authenticated, std::move(mic))
   {
     receive(infoMessage());
     stream->takeWritten();
@@ -320,6 +320,93 @@ private Q_SLOTS:
       QCOMPARE(opens, 1);
     }
     QVERIFY(!events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)));
+  }
+
+  void microphoneAndSystemAudio()
+  {
+    QByteArray speakers, cable;
+    Receiver receiver(
+        [&](uint32_t) { return std::make_unique<Output>(speakers); },
+        [&](uint32_t) { return std::make_unique<Output>(cable); }
+    );
+    const auto data = QByteArray("DMIC") + QByteArray(1920, 'm');
+    QVERIFY(receiver.receive(data).isEmpty());
+    receiver.proxy.setOptions({});
+    QVERIFY(receiver.stream->takeWritten().endsWith("CAOFCMOF"));
+    receiver.proxy.setOptions({});
+    QVERIFY(!receiver.stream->takeWritten().contains("CMOF"));
+    QVERIFY(receiver.receive(data.chopped(1)).isEmpty());
+    QVERIFY(cable.isEmpty());
+
+    class DualSender : public ServerProxy1_12
+    {
+    public:
+      using ServerProxy1_12::ServerProxy1_12;
+      void receive(const char *code)
+      {
+        parseMessage(reinterpret_cast<const uint8_t *>(code));
+      }
+    };
+    LoopbackStream stream;
+    HandlerEventQueue events;
+    const auto source = [] {
+      auto capture = std::make_unique<Capture>();
+      std::array<float, 480> samples;
+      samples.fill(.5f);
+      for (unsigned i = 0; i < kWindow; ++i)
+        capture->buffer.push(samples.data(), samples.data(), 1, 480, 480);
+      return capture;
+    };
+    const auto restore = qScopeGuard([] {
+      sendVolume = 100;
+      playbackVolume = 100;
+    });
+    sendVolume = playbackVolume = 0;
+    DualSender sender(undereferenceableClient(), &stream, &events, source, {}, source);
+    sender.receive("CAOF");
+    sender.receive("CMOF");
+    sender.receive("CMOF");
+    QVERIFY(events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)));
+    const auto audio = stream.takeWritten();
+    QCOMPARE(audio.size(), 1924 * kWindow);
+    QCOMPARE(receiver.receive(audio.left(1924)), "CAAK");
+    QCOMPARE(speakers, QByteArray(1920, 0));
+    QVERIFY(cable.isEmpty());
+    QVERIFY(events.dispatchEvent(Event(EventTypes::Timer, &events.secondAudioTimer)));
+    const auto mic = stream.takeWritten();
+    QCOMPARE(mic.size(), 1924 * kWindow);
+    QCOMPARE(receiver.receive(mic.left(1924)), "CMAK");
+    QCOMPARE(cable, QByteArray::fromHex("00400040").repeated(480));
+    sender.receive("CMAK");
+    sender.receive("CMST");
+    QVERIFY(!events.dispatchEvent(Event(EventTypes::Timer, &events.secondAudioTimer)));
+    QVERIFY(events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer)));
+    QVERIFY(receiver.receive("CMST").isEmpty());
+    QVERIFY(receiver.receive(data).isEmpty());
+    QCOMPARE(receiver.receive(audio.left(1924)), "CAAK");
+  }
+
+  void microphoneConsentAndFailure()
+  {
+    const auto data = QByteArray("DMIC") + QByteArray(1920, 'm');
+    int opens = 0;
+    auto failed = [&](uint32_t) {
+      ++opens;
+      return std::unique_ptr<Playback>{};
+    };
+    Receiver untrusted({}, failed, false);
+    untrusted.proxy.setOptions({});
+    QVERIFY(!untrusted.stream->takeWritten().contains("CMOF"));
+    QVERIFY(untrusted.receive(data).isEmpty());
+    QCOMPARE(opens, 0);
+    Receiver receiver({}, failed);
+    receiver.proxy.setOptions({});
+    const auto offer = receiver.stream->takeWritten();
+    QVERIFY(offer.endsWith("CMOF") && !offer.contains("CAOF"));
+    QCOMPARE(receiver.receive(data), "CMST");
+    QVERIFY(receiver.receive(data).isEmpty());
+    QCOMPARE(opens, 1);
+    QVERIFY(!receiver.stream->closed());
   }
 
   void disabledAndFailedPlayback()

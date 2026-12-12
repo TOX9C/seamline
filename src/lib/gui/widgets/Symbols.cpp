@@ -60,6 +60,13 @@ QPainterPath outline(Symbol kind)
     line(12, 17, 12, 21);
     line(8, 21, 16, 21);
     break;
+  case Symbol::Microphone:
+    path.addRoundedRect(QRectF(8.5, 2, 7, 12), 3.5, 3.5);
+    path.moveTo(5, 10);
+    path.cubicTo(5, 20, 19, 20, 19, 10);
+    line(12, 18, 12, 22);
+    line(9, 22, 15, 22);
+    break;
   case Symbol::Audio:
     path.moveTo(3, 9);
     path.lineTo(7, 9);

@@ -12,7 +12,13 @@
 #include "gui/config/ServerConfig.h"
 #include "gui/update/Updater.h"
 
+#ifdef Q_OS_MACOS
+#include "common/MacMicrophones.h"
+#endif
+
+#include <QAbstractItemView>
 #include <QApplication>
+#include <QComboBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHash>
@@ -24,6 +30,7 @@
 #include <QShowEvent>
 #include <QStyle>
 #include <QStyleHints>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -97,7 +104,7 @@ public:
     box->addWidget(m_value, 0, Qt::AlignRight | Qt::AlignVCenter);
     box->addWidget(m_arrow);
 
-    if (icon == Symbol::Clipboard || icon == Symbol::Audio) {
+    if (icon == Symbol::Clipboard || icon == Symbol::Audio || icon == Symbol::Microphone) {
       setCheckable(true);
       setChecked(icon == Symbol::Clipboard);
       m_arrow->hide();
@@ -215,7 +222,7 @@ void QuickPanel::refreshAppearance()
   m_settings->setIcon(QIcon(symbolPixmap(Symbol::Gear, 20, "@muted")));
   m_security->setIcon(QIcon(symbolPixmap(Symbol::Shield, 16, "@muted")));
   m_logs->setIcon(QIcon(symbolPixmap(Symbol::Logs, 16, "@muted")));
-  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_setup, m_update})
+  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_microphone, m_setup, m_update})
     row->refreshIcon();
 }
 
@@ -301,6 +308,34 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
     rows->addWidget(row);
   m_audioControls = new AudioControls(this);
   rows->addWidget(m_audioControls);
+  m_microphone = new PanelRow(
+      Symbol::Microphone, deskflow::platform::isWindows() ? tr("Receive microphone") : tr("Share microphone"), this
+  );
+  m_microphone->setObjectName("microphone");
+  rows->addWidget(m_microphone);
+  m_input = new QComboBox(this);
+  m_input->setObjectName("microphoneDevice");
+  m_input->setAccessibleName(tr("Microphone input"));
+  m_input->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+  auto *inputRow = new QHBoxLayout;
+  inputRow->setContentsMargins(52, 0, 12, 6);
+  inputRow->addWidget(m_input);
+  rows->addLayout(inputRow);
+  connect(m_microphone, &QPushButton::clicked, this, [this](bool enabled) {
+    Q_EMIT microphoneChanged(enabled, m_input->currentData().toString());
+  });
+  connect(m_input, &QComboBox::activated, this, [this] {
+    if (m_input->currentData().isValid())
+      Q_EMIT microphoneChanged(m_microphone->isChecked(), m_input->currentData().toString());
+  });
+#ifdef Q_OS_MACOS
+  auto *devices = new QTimer(this);
+  connect(devices, &QTimer::timeout, this, [this] {
+    if (m_input->isVisible() && !m_input->view()->isVisible())
+      refreshMicrophone();
+  });
+  devices->start(2000);
+#endif
   rows->addWidget(m_setup);
   connect(m_game, &QPushButton::clicked, this, &QuickPanel::gameRequested);
   connect(m_layout, &QPushButton::clicked, this, &QuickPanel::layoutRequested);
@@ -338,7 +373,8 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
 
 void QuickPanel::refresh(
     const ServerConfig &config, Settings::CoreMode mode, core::ProcessState process, core::ConnectionState connection,
-    const QStringList &clients, const CursorLockStatus &lock, bool secure, const QString &audioState
+    const QStringList &clients, const CursorLockStatus &lock, bool secure, const QString &audioState,
+    const QString &microphoneState
 )
 {
   using enum core::ProcessState;
@@ -407,12 +443,90 @@ void QuickPanel::refresh(
   m_clipboard->setChecked(Settings::value(Settings::Server::EnableClipboard).toBool());
   m_clipboard->setToolTip(tr("Changing clipboard sharing restarts the connection."));
   refreshAudio(client, server, connected, process == Starting || process == Stopping, audioState);
+  m_connected = connected;
+  m_busy = process == Starting || process == Stopping;
+  m_microphoneState = microphoneState;
+  m_microphone->setVisible((client && deskflow::platform::isMac()) || (server && deskflow::platform::isWindows()));
+  m_input->setVisible(client && deskflow::platform::isMac());
+  refreshMicrophone();
   m_security->setText(
       !connected                                                 ? tr("Security")
       : secure                                                   ? tr("Encrypted")
       : Settings::value(Settings::Security::TlsEnabled).toBool() ? tr("TLS enabled")
                                                                  : tr("Unencrypted")
   );
+}
+
+void QuickPanel::refreshMicrophone()
+{
+  if (m_microphone->isHidden())
+    return;
+  const bool writable = Settings::isWritable() && !m_busy;
+  const bool tls = Settings::value(Settings::Security::TlsEnabled).toBool();
+  QString note;
+#ifdef Q_OS_MACOS
+  const auto devices = audio::microphones();
+  const auto saved = Settings::value(Settings::Client::MicrophoneDevice).toString();
+  const auto target = Settings::audioTarget();
+  const bool send = !target.isEmpty() && Settings::value(Settings::Client::MicrophoneTarget).toString() == target;
+  // A missing saved device must never fall back to a different microphone.
+  m_input->clear();
+  for (const auto &device : devices)
+    m_input->addItem(device.name, device.id);
+  if (!saved.isEmpty() && m_input->findData(saved) < 0) {
+    m_input->insertItem(0, tr("Selected microphone unavailable"));
+    m_input->setCurrentIndex(0);
+  } else if (!saved.isEmpty())
+    m_input->setCurrentIndex(m_input->findData(saved));
+  else if (devices.isEmpty())
+    m_input->addItem(tr("No microphones available"));
+  const bool available = m_input->currentData().isValid();
+  m_input->setEnabled(writable && !devices.isEmpty());
+  m_microphone->setChecked(send);
+  m_microphone->setEnabled(writable && (send || (tls && !target.isEmpty() && available)));
+  if (!tls)
+    note = tr("Enable TLS in settings");
+  else if (target.isEmpty())
+    note = tr("Choose one main computer");
+  else if (!available)
+    note = tr("Choose a connected input");
+  else if (!send)
+    note = tr("Also stays available on Mac");
+  else if (!m_connected)
+    note = tr("Waiting for connection");
+  else if (m_microphoneState == "streaming")
+    note = tr("Live on %1").arg(Settings::value(Settings::Client::RemoteHost).toString());
+  else if (m_microphoneState == "starting")
+    note = tr("Starting microphone…");
+  else if (m_microphoneState == "captureFailed")
+    note = tr("Check input and permissions");
+  else if (m_microphoneState == "playbackFailed")
+    note = tr("Check VB-CABLE on PC");
+  else
+    note = tr("Waiting for receiver");
+  m_microphone->setToolTip(tr("Share this input with %1 while keeping it available to Mac apps. Changing the shared "
+                              "input restarts the connection.")
+                               .arg(Settings::value(Settings::Client::RemoteHost).toString()));
+#else
+  const bool trusted = tls && Settings::value(Settings::Security::CheckPeers).toBool();
+  const bool receive = Settings::value(Settings::Server::ReceiveMicrophone).toBool();
+  m_microphone->setChecked(receive);
+  m_microphone->setEnabled(writable && (receive || trusted));
+  if (!trusted)
+    note = tr("Enable TLS and peer checks");
+  else if (receive && m_microphoneState == "playbackFailed")
+    note = tr("Check VB-CABLE installation");
+  else if (receive && m_microphoneState == "streaming")
+    note = tr("Live on VB-CABLE");
+  else
+    note = receive ? tr("Waiting for microphone") : tr("Requires VB-CABLE");
+  m_microphone->setToolTip(
+      tr("Route microphones from approved Macs to VB-CABLE. Select Seamline Microphone or CABLE Output as the input in "
+         "your Windows app.")
+  );
+#endif
+  m_microphone->setNote(note);
+  m_microphone->setAccessibleDescription(note);
 }
 
 void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState)

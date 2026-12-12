@@ -96,6 +96,7 @@ Q_SIGNALS:
   void connectionRefused(deskflow::core::ConnectionRefusal reason);
   void retryIn(int seconds);
   void peerFingerprint(const QString &fingerprint);
+  void microphoneStateChanged(const QString &state);
   void audioStateChanged(const QString &state);
   void missingKeyboardLayouts(const QString &layouts);
 

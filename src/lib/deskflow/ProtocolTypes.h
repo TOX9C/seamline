@@ -45,7 +45,7 @@ static const int16_t kProtocolMajorVersion = 1;
  * @note When incrementing the minor version, the Deskflow application version should also increment
  * @since Protocol version 1.0
  */
-static const int16_t kProtocolMinorVersion = 11;
+static const int16_t kProtocolMinorVersion = 12;
 
 /**
  * @brief Default TCP port for Deskflow connections
@@ -1192,6 +1192,12 @@ extern const char *const kMsgCAudioStop;
 // Protocol 1.11. Opt in before DINF. Events contain a USB keyboard usage and down flag.
 extern const char *const kMsgCPhysicalKeyboard;
 extern const char *const kMsgDPhysicalKey;
+
+// Protocol 1.12. Independent consent and backpressure for the microphone.
+extern const char *const kMsgCMicOffer;
+extern const char *const kMsgDMic;
+extern const char *const kMsgCMicAck;
+extern const char *const kMsgCMicStop;
 
 /** @} */ // end of protocol_system group
 

@@ -41,6 +41,8 @@
 	<key>NSSupportsSuddenTermination</key>
 	<false/>
 
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Seamline shares the microphone you select with your main computer when you turn on microphone sharing.</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Seamline sends this Mac’s system audio to your main computer when you turn on audio sharing.</string>
 

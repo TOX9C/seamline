@@ -21,5 +21,6 @@ public:
 
 using PlaybackFactory = std::function<std::unique_ptr<Playback>(uint32_t)>;
 std::unique_ptr<Playback> openPlayback(uint32_t rate);
+std::unique_ptr<Playback> openMicrophone(uint32_t rate);
 
 } // namespace deskflow::audio

@@ -16,21 +16,37 @@ public:
   ServerProxy1_10(
       Client *client, deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture
   );
-  ~ServerProxy1_10() override;
 
 protected:
   ConnectionResult parseMessage(const uint8_t *code) override;
 
-private:
-  deskflow::audio::Volume m_volume;
-  void sendPackets();
-  void stopCapture();
+  class AudioSender
+  {
+  public:
+    AudioSender(
+        deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture, bool microphone
+    );
+    ~AudioSender();
+    bool handle(const uint8_t *code);
 
-  IEventQueue *m_events;
-  deskflow::audio::CaptureFactory m_startCapture;
-  EventQueueTimer *m_timer = nullptr;
-  std::unique_ptr<deskflow::audio::Capture> m_capture;
-  unsigned m_pending = 0;
-  std::chrono::steady_clock::time_point m_lastProgress;
-  bool m_streaming = false;
+  private:
+    deskflow::IStream *m_stream;
+    const bool m_microphone;
+    const QString m_state;
+    std::chrono::steady_clock::time_point m_lastInput;
+    deskflow::audio::Volume m_volume;
+    void sendPackets();
+    void stopCapture();
+
+    IEventQueue *m_events;
+    deskflow::audio::CaptureFactory m_startCapture;
+    EventQueueTimer *m_timer = nullptr;
+    std::unique_ptr<deskflow::audio::Capture> m_capture;
+    unsigned m_pending = 0;
+    std::chrono::steady_clock::time_point m_lastProgress;
+    bool m_streaming = false;
+  };
+
+private:
+  AudioSender m_audio;
 };

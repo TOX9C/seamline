@@ -1,6 +1,6 @@
 # Send Mac sound to the main computer
 
-Seamline can play the Mac client’s system sound through the main computer’s default output. The main computer is the Windows PC or Mac with the keyboard and mouse. While streaming, captured sound plays only on the main computer. Leave the Mac’s usual output selected. No BlackHole device or manual volume change is needed. Seamline does not open the microphone, capture the screen or save recordings.
+Seamline can play the Mac client’s system sound through the main computer’s default output. The main computer is the Windows PC or Mac with the keyboard and mouse. While streaming, captured sound plays only on the main computer. Leave the Mac’s usual output selected. No BlackHole device or manual volume change is needed. System audio sharing does not open the microphone. You can share a microphone separately, with or without system audio. Neither feature saves recordings.
 
 ## Setup
 
@@ -10,6 +10,18 @@ Seamline can play the Mac client’s system sound through the main computer’s 
 4. To stop, switch off either control. Changing either setting restarts the connection. **Pause** stops sharing and returns sound to the Mac’s selected output. Sound also returns when the connection closes or the receiver reports a playback failure. **Connect** restores sharing if both switches are still on.
 
 Both switches default to off. The Mac remembers the destination and resumes on reconnect, even when the pointer is on the main computer. Changing the host or switching roles in Connection clears permission to send. A list of fallback addresses cannot receive audio.
+
+## Share a Mac microphone with Windows
+
+1. Install Seamline with protocol 1.12 or later on both computers. Use macOS 14 or later. Choose one main computer in **Connection** and keep TLS and peer approval enabled.
+2. On Windows, install [VB-CABLE from VB-Audio](https://vb-audio.com/Cable/) separately and restart Windows as directed by the installer. Check that your regular speakers remain the default playback device. Leave the playback endpoint named **CABLE Input**. Seamline writes microphone audio only to that endpoint.
+3. Under **Settings → System → Sound → Input**, open **CABLE Output (VB-Audio Virtual Cable)**. You can rename this recording endpoint **Seamline Microphone**. Pick it as the input in your call or recording app. Leave **Listen to this device** off to avoid hearing yourself.
+4. In the Windows quick panel, enable **Receive microphone**. This accepts microphones from approved clients. On the Mac, choose the built-in, external or virtual input under **Share microphone**, switch sharing on and allow microphone access when macOS asks. Mac apps can keep using the same input.
+5. Check for **Live on** in both panels. Speak and check the input meters on both computers. Turn the system audio volume down to zero and confirm speech still reaches Windows. Pause sharing and verify that the Windows meter stops while the Mac input keeps working.
+
+Both microphone switches default to off. Enabling sharing remembers the device and destination and resumes on reconnect. Changing the shared device or either switch reconnects Seamline. Changing the destination or role clears permission to send. If a saved device is unplugged, select another input or plug it back in and reconnect. Seamline never automatically substitutes a different microphone.
+
+If the panel says **Waiting for receiver**, check the Windows switch and both builds. For **Check input and permissions**, check **System Settings → Privacy & Security → Microphone** on the Mac and reconnect. For **Check VB-CABLE**, check that **CABLE Input (VB-Audio Virtual Cable)** is enabled, then reconnect. Do not use the 16-channel endpoint. Any other apps playing to the same cable will also feed the virtual microphone.
 
 ## Adjust the volume
 
@@ -36,6 +48,8 @@ The mixer groups audio by Mac app, including its helper processes. It cannot sep
 3. Carry `DAUD` on the same encrypted connection. Each payload contains interleaved signed 16-bit little-endian stereo PCM. The outer packet size determines the rate. Only 1,764 bytes (44.1 kHz) or 1,920 bytes (48 kHz) are accepted. There is no additional port, codec or discovery service.
 4. The receiver opens the default output lazily using Windows waveOut or macOS Audio Queue Services. It primes three packets, acknowledges each handled packet with `CAAK` and sends `CAST` on output failure. Capture, unacknowledged data and playback each have a six-packet limit. Overload drops packets. TCP retransmissions can still delay delivery.
 5. The connection owns the tap, timer and output buffers. Disconnecting releases them. Test the proxies with synthetic PCM and injected audio devices, then check actual permissions, audible playback, pause, reconnect and pointer movement on two machines.
+
+Protocol 1.12 adds a separate microphone offer (`CMOF`), 10 ms packets (`DMIC`), acknowledgements (`CMAK`) and a stop signal (`CMST`). AVFoundation captures only the selected device, converts to 48 kHz mono and duplicates the samples into the stereo transport. A separate buffer and acknowledgement window keep the microphone independent of the app mixer and both system audio sliders. Windows uses shared-mode WASAPI to open the stereo VB-CABLE endpoint. If that endpoint fails, microphone sharing stops without redirecting speech to a default output. Both audio streams together use about 3.1 Mbit/s before transport overhead.
 
 ## Two-computer check
 

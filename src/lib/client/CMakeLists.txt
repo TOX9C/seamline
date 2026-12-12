@@ -18,14 +18,16 @@ add_library(client STATIC
   ServerProxy1_10.h
   ServerProxy1_11.cpp
   ServerProxy1_11.h
+  ServerProxy1_12.h
+  ServerProxy1_12.cpp
 )
 
 target_link_libraries(client PUBLIC common)
 
 if(APPLE)
-  target_sources(client PRIVATE MacAudioCapture.mm)
-  set_source_files_properties(MacAudioCapture.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-  target_link_libraries(client PRIVATE "-framework CoreAudio" "-framework Foundation")
+  target_sources(client PRIVATE MacAudioCapture.mm MacMicrophoneCapture.mm)
+  set_source_files_properties(MacAudioCapture.mm MacMicrophoneCapture.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_link_libraries(client PRIVATE "-framework AVFoundation" "-framework CoreMedia" "-framework AVFAudio" "-framework CoreAudio" "-framework Foundation")
 
   option(SEAMLINE_KANATA "Enable physical keyboard input through Kanata" ON)
   if(SEAMLINE_KANATA)

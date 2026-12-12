@@ -7,6 +7,7 @@
 
 #include "common/Audio.h"
 
+#include <QString>
 #include <functional>
 #include <memory>
 
@@ -21,5 +22,6 @@ public:
 
 using CaptureFactory = std::function<std::unique_ptr<Capture>()>;
 std::unique_ptr<Capture> startCapture();
+std::unique_ptr<Capture> startMicrophone(const QString &device);
 
 } // namespace deskflow::audio

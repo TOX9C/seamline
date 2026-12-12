@@ -44,7 +44,7 @@ target_include_directories(common
 )
 
 if(APPLE)
-  target_sources(common PRIVATE MacAudioApps.mm MacAudioApps.h)
-  set_source_files_properties(MacAudioApps.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-  target_link_libraries(common PRIVATE "-framework CoreAudio" "-framework Foundation")
+  target_sources(common PRIVATE MacAudioApps.mm MacAudioApps.h MacMicrophones.mm MacMicrophones.h)
+  set_source_files_properties(MacAudioApps.mm MacMicrophones.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  target_link_libraries(common PRIVATE "-framework AVFoundation" "-framework CoreAudio" "-framework Foundation")
 endif()

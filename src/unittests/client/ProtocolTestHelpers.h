@@ -170,9 +170,12 @@ public:
   }
 
   EventQueueTimer audioTimer;
+  EventQueueTimer secondAudioTimer;
   EventQueueTimer *newTimer(double seconds, void *) override
   {
-    return seconds == 0.01 ? &audioTimer : nullptr;
+    if (seconds != 0.01)
+      return nullptr;
+    return m_handlers.contains({EventTypes::Timer, &audioTimer}) ? &secondAudioTimer : &audioTimer;
   }
 
   EventQueueTimer *newOneShotTimer(double, void *) override

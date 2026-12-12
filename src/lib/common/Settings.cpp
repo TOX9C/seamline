@@ -455,7 +455,7 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Client::AudioVolume || key == Server::AudioVolume)
     return 100;
 
-  if (key == Client::AudioTarget)
+  if (key == Client::AudioTarget || key == Client::MicrophoneTarget || key == Client::MicrophoneDevice)
     return QString();
 
   if (key == Core::Port)

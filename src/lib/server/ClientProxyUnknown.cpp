@@ -17,7 +17,7 @@
 #include "io/IStream.h"
 #include "server/ClientProxy1_0.h"
 #include "server/ClientProxy1_1.h"
-#include "server/ClientProxy1_11.h"
+#include "server/ClientProxy1_12.h"
 #include "server/ClientProxy1_2.h"
 #include "server/ClientProxy1_3.h"
 #include "server/ClientProxy1_4.h"
@@ -188,13 +188,23 @@ void ClientProxyUnknown::initProxy(const std::string &name, int major, int minor
       break;
 
     case 10:
-    case 11: {
+    case 11:
+    case 12: {
       deskflow::audio::PlaybackFactory playback;
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
       if (m_authenticated && Settings::value(Settings::Server::PlayAudio).toBool())
         playback = deskflow::audio::openPlayback;
 #endif
-      if (minor == 11) {
+      if (minor == 12) {
+        deskflow::audio::PlaybackFactory microphone;
+#ifdef Q_OS_WIN
+        if (m_authenticated && Settings::value(Settings::Server::ReceiveMicrophone).toBool())
+          microphone = deskflow::audio::openMicrophone;
+#endif
+        m_proxy = new ClientProxy1_12(
+            name, m_stream, m_server, m_events, std::move(playback), m_authenticated, std::move(microphone)
+        );
+      } else if (minor == 11) {
         m_proxy = new ClientProxy1_11(name, m_stream, m_server, m_events, std::move(playback), m_authenticated);
       } else {
         m_proxy = new ClientProxy1_10(name, m_stream, m_server, m_events, std::move(playback));

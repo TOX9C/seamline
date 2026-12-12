@@ -168,6 +168,7 @@ private:
 
   bool m_secureSocket = false;
   QString m_audioState;
+  QString m_microphoneState;
   bool m_saveOnExit = true;
   bool m_clientErrorVisible = false;
   ServerConfig m_serverConfig;

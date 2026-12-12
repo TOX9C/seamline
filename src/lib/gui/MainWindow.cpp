@@ -59,7 +59,9 @@
 #include <memory>
 
 #if defined(Q_OS_MACOS)
+#include "common/MacMicrophones.h"
 #include <ApplicationServices/ApplicationServices.h>
+#include <QPointer>
 #endif
 
 using namespace deskflow::gui;
@@ -307,6 +309,10 @@ void MainWindow::connectSlots()
   connect(&m_coreProcess, &CoreProcess::unrecognisedClient, this, &MainWindow::handleUnrecognisedClient);
   connect(&m_coreProcess, &CoreProcess::connectionRefused, this, &MainWindow::handleConnectionRefused);
   connect(&m_coreProcess, &CoreProcess::peerFingerprint, this, &MainWindow::handlePeerFingerprint);
+  connect(&m_coreProcess, &CoreProcess::microphoneStateChanged, this, [this](const QString &state) {
+    m_microphoneState = state;
+    refreshPanel();
+  });
   connect(&m_coreProcess, &CoreProcess::audioStateChanged, this, [this](const QString &state) {
     m_audioState = state;
     refreshPanel();
@@ -901,8 +907,10 @@ void MainWindow::updateStatus()
 void MainWindow::coreProcessStateChanged(ProcessState state)
 {
   using enum ProcessState;
-  if (state != Started)
+  if (state != Started) {
     m_audioState.clear();
+    m_microphoneState.clear();
+  }
   updateStatus();
   if (state != Started) {
     if (state == Stopped || state == Stopping) {
@@ -942,8 +950,10 @@ void MainWindow::coreProcessStateChanged(ProcessState state)
 void MainWindow::coreConnectionStateChanged(ConnectionState state)
 {
   qDebug() << "core connection state changed:" << static_cast<int>(state);
-  if (state != ConnectionState::Connected)
+  if (state != ConnectionState::Connected) {
     m_audioState.clear();
+    m_microphoneState.clear();
+  }
 
   updateStatus();
 
@@ -1243,6 +1253,49 @@ void MainWindow::setupPanel()
     else
       m_updater.check(true);
   });
+  connect(m_panel, &QuickPanel::microphoneChanged, this, [this](bool enabled, const QString &device) {
+    const auto mode = coreMode();
+    const auto target = Settings::audioTarget();
+    auto apply = [this, mode, target, enabled, device] {
+      if (!Settings::isWritable() || mode != coreMode() || target != Settings::audioTarget()) {
+        refreshPanel();
+        return;
+      }
+      bool restart = true;
+      if (mode == CoreMode::Client) {
+        restart = enabled || !Settings::value(Settings::Client::MicrophoneTarget).toString().isEmpty();
+        if (!device.isEmpty())
+          Settings::setValue(Settings::Client::MicrophoneDevice, device);
+        Settings::setValue(Settings::Client::MicrophoneTarget, enabled ? target : QString());
+      } else if (mode == CoreMode::Server) {
+        Settings::setValue(Settings::Server::ReceiveMicrophone, enabled);
+      }
+      Settings::save(false);
+      m_microphoneState.clear();
+      refreshPanel();
+      if (restart && m_coreProcess.processState() != ProcessState::Stopped)
+        resetCore();
+    };
+#ifdef Q_OS_MACOS
+    if (enabled && mode == CoreMode::Client &&
+        Settings::value(Settings::Client::MicrophoneTarget).toString() != target) {
+      refreshPanel();
+      deskflow::audio::requestMicrophoneAccess([window = QPointer<MainWindow>(this), apply](bool granted) {
+        if (!window)
+          return;
+        if (granted)
+          apply();
+        else
+          QMessageBox::warning(
+              window, tr("Microphone access"),
+              tr("Allow Seamline in System Settings → Privacy & Security → Microphone, then turn sharing on again.")
+          );
+      });
+      return;
+    }
+#endif
+    apply();
+  });
   connect(m_panel, &QuickPanel::audioChanged, this, [this](bool enabled) {
     if (!Settings::isWritable()) {
       refreshPanel();
@@ -1288,7 +1341,7 @@ void MainWindow::refreshPanel()
     refreshSetup();
   m_panel->refresh(
       m_serverConfig, coreMode(), state, m_coreProcess.connectionState(), m_clients, m_cursorLock, m_secureSocket,
-      m_audioState
+      m_audioState, m_microphoneState
   );
 }
 
@@ -1365,8 +1418,10 @@ void MainWindow::openSetup()
     m_serverStartSuggestedIP = m_serverStartIPs.value(0);
   }
   if (mode != coreMode() ||
-      ui->cbHostname->currentText().trimmed() != Settings::value(Settings::Client::RemoteHost).toString())
+      ui->cbHostname->currentText().trimmed() != Settings::value(Settings::Client::RemoteHost).toString()) {
     Settings::setValue(Settings::Client::AudioTarget, QString());
+    Settings::setValue(Settings::Client::MicrophoneTarget, QString());
+  }
   Settings::setValue(Settings::Core::CoreMode, mode);
   if (mode == CoreMode::Client)
     Settings::setValue(Settings::Client::RemoteHost, ui->cbHostname->currentText().trimmed());

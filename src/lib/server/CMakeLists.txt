@@ -34,6 +34,8 @@ add_library(server STATIC
   ClientProxy1_10.h
   ClientProxy1_11.cpp
   ClientProxy1_11.h
+  ClientProxy1_12.h
+  ClientProxy1_12.cpp
   ClientProxyUnknown.cpp
   ClientProxyUnknown.h
   Config.cpp
@@ -58,8 +60,8 @@ if(UNIX)
 endif()
 
 if(WIN32)
-  target_sources(server PRIVATE WindowsAudioPlayback.cpp)
-  target_link_libraries(server PRIVATE winmm)
+  target_sources(server PRIVATE WindowsAudioPlayback.cpp WindowsMicrophone.cpp)
+  target_link_libraries(server PRIVATE winmm ole32)
 elseif(APPLE)
   target_sources(server PRIVATE MacAudioPlayback.cpp)
   target_link_libraries(server PRIVATE "-framework AudioToolbox")

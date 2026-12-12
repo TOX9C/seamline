@@ -7,6 +7,7 @@
 
 #include "base/IEventQueue.h"
 #include "deskflow/ProtocolTypes.h"
+#include "deskflow/ProtocolUtil.h"
 #include "deskflow/ipc/CoreIpc.h"
 #include "io/IStream.h"
 
@@ -16,17 +17,32 @@ ServerProxy1_10::ServerProxy1_10(
     Client *client, deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture
 )
     : ServerProxy1_9(client, stream, events),
+      m_audio(stream, events, std::move(capture), false)
+{
+}
+
+ServerProxy::ConnectionResult ServerProxy1_10::parseMessage(const uint8_t *code)
+{
+  return m_audio.handle(code) ? ConnectionResult::Okay : ServerProxy1_9::parseMessage(code);
+}
+
+ServerProxy1_10::AudioSender::AudioSender(
+    deskflow::IStream *stream, IEventQueue *events, CaptureFactory capture, bool microphone
+)
+    : m_stream(stream),
+      m_microphone(microphone),
+      m_state(microphone ? "microphoneState" : "audioState"),
       m_events(events),
       m_startCapture(std::move(capture))
 {
 }
 
-ServerProxy1_10::~ServerProxy1_10()
+ServerProxy1_10::AudioSender::~AudioSender()
 {
   stopCapture();
 }
 
-void ServerProxy1_10::stopCapture()
+void ServerProxy1_10::AudioSender::stopCapture()
 {
   if (m_timer) {
     m_events->removeHandler(EventTypes::Timer, m_timer);
@@ -36,49 +52,57 @@ void ServerProxy1_10::stopCapture()
   m_capture.reset();
 }
 
-ServerProxy::ConnectionResult ServerProxy1_10::parseMessage(const uint8_t *code)
+bool ServerProxy1_10::AudioSender::handle(const uint8_t *code)
 {
-  if (std::memcmp(code, kMsgCAudioOffer, 4) == 0) {
+  if (std::memcmp(code, m_microphone ? kMsgCMicOffer : kMsgCAudioOffer, 4) == 0) {
     if (m_startCapture) {
       // One offer per connection. Never let a peer repeatedly trigger a permission prompt.
       m_capture = m_startCapture();
       m_startCapture = {};
       if (m_capture) {
+        m_lastInput = std::chrono::steady_clock::now();
         m_timer = m_events->newTimer(0.01, nullptr);
         m_events->addHandler(EventTypes::Timer, m_timer, [this](const auto &) { sendPackets(); });
-        ipcSendToClient("audioState", "starting");
+        ipcSendToClient(m_state, "starting");
       } else {
-        ipcSendToClient("audioState", "captureFailed");
+        ipcSendToClient(m_state, "captureFailed");
       }
     }
-  } else if (std::memcmp(code, kMsgCAudioAck, 4) == 0) {
+  } else if (std::memcmp(code, m_microphone ? kMsgCMicAck : kMsgCAudioAck, 4) == 0) {
     if (m_capture && m_pending) {
       --m_pending;
       m_lastProgress = std::chrono::steady_clock::now();
       if (!m_streaming) {
         m_streaming = true;
-        ipcSendToClient("audioState", "streaming");
+        ipcSendToClient(m_state, "streaming");
       }
     }
-  } else if (std::memcmp(code, kMsgCAudioStop, 4) == 0) {
+  } else if (std::memcmp(code, m_microphone ? kMsgCMicStop : kMsgCAudioStop, 4) == 0) {
     if (m_capture) {
       stopCapture();
-      ipcSendToClient("audioState", "playbackFailed");
+      ipcSendToClient(m_state, "playbackFailed");
     }
   } else {
-    return ServerProxy1_9::parseMessage(code);
+    return false;
   }
-  return ConnectionResult::Okay;
+  return true;
 }
 
-void ServerProxy1_10::sendPackets()
+void ServerProxy1_10::AudioSender::sendPackets()
 {
-  // A live input connection can outlast a stalled audio receiver. Release
-  // the muted tap if outstanding audio stops getting acknowledged.
+  // Release the device even if only this stream has stalled.
   const auto now = std::chrono::steady_clock::now();
+  if (m_microphone && now - m_lastInput >= std::chrono::seconds(3)) {
+    stopCapture();
+    ProtocolUtil::writef(m_stream, kMsgCMicStop);
+    ipcSendToClient(m_state, "captureFailed");
+    return;
+  }
   if (m_pending && now - m_lastProgress >= std::chrono::seconds(2)) {
     stopCapture();
-    ipcSendToClient("audioState", "playbackFailed");
+    if (m_microphone)
+      ProtocolUtil::writef(m_stream, kMsgCMicStop);
+    ipcSendToClient(m_state, "playbackFailed");
     return;
   }
 
@@ -86,13 +110,15 @@ void ServerProxy1_10::sendPackets()
   // even while the peer is behind so a stall cannot grow the socket queue.
   Packet packet;
   for (unsigned i = 0; i < kWindow && m_capture->buffer.pop(packet); ++i) {
+    m_lastInput = now;
     if (m_pending >= kWindow)
       continue;
-    m_volume.apply(packet, sendVolume.load(std::memory_order_relaxed));
+    if (!m_microphone)
+      m_volume.apply(packet, sendVolume.load(std::memory_order_relaxed));
     std::array<uint8_t, 4 + kMaxFrames * kFrameBytes> message;
-    std::memcpy(message.data(), kMsgDAudio, 4);
+    std::memcpy(message.data(), m_microphone ? kMsgDMic : kMsgDAudio, 4);
     std::memcpy(message.data() + 4, packet.data.data(), packet.size);
-    getStream()->write(message.data(), packet.size + 4);
+    m_stream->write(message.data(), packet.size + 4);
     if (!m_pending)
       m_lastProgress = now;
     ++m_pending;

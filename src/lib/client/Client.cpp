@@ -12,7 +12,7 @@
 #include "base/IEventQueue.h"
 #include "base/Log.h"
 #include "client/ServerProxy.h"
-#include "client/ServerProxy1_11.h"
+#include "client/ServerProxy1_12.h"
 #include "client/ServerProxy1_7.h"
 #include "client/ServerProxy1_8.h"
 #include "client/ServerProxy1_9.h"
@@ -499,20 +499,35 @@ bool Client::setupComputer(int16_t protocolMinor)
     m_server = new ServerProxy1_9(this, m_stream, m_events);
     break;
   case 10:
-  case 11: {
+  case 11:
+  case 12: {
     deskflow::audio::CaptureFactory capture;
 #ifdef Q_OS_MACOS
     if (m_useSecureNetwork && !m_audioTarget.isEmpty() && m_audioTarget == Settings::audioTarget() &&
         m_audioTarget == Settings::value(Settings::Client::AudioTarget).toString())
       capture = deskflow::audio::startCapture;
 #endif
-    if (protocolMinor == 11) {
+    if (protocolMinor >= 11) {
       std::unique_ptr<deskflow::keyboard::PhysicalKeyboard> keyboard;
 #ifdef SEAMLINE_KANATA
       if (m_useSecureNetwork)
         keyboard = deskflow::keyboard::openKanata(m_events, m_computer->getPlatformComputer(), m_serverAddress);
 #endif
-      m_server = new ServerProxy1_11(this, m_stream, m_events, std::move(capture), std::move(keyboard));
+      if (protocolMinor == 12) {
+        deskflow::audio::CaptureFactory microphone;
+#ifdef Q_OS_MACOS
+        const auto device = Settings::value(Settings::Client::MicrophoneDevice).toString();
+        if (m_useSecureNetwork && !device.isEmpty() && !m_audioTarget.isEmpty() &&
+            m_audioTarget == Settings::audioTarget() &&
+            m_audioTarget == Settings::value(Settings::Client::MicrophoneTarget).toString())
+          microphone = [device] { return deskflow::audio::startMicrophone(device); };
+#endif
+        m_server = new ServerProxy1_12(
+            this, m_stream, m_events, std::move(capture), std::move(keyboard), std::move(microphone)
+        );
+      } else {
+        m_server = new ServerProxy1_11(this, m_stream, m_events, std::move(capture), std::move(keyboard));
+      }
     } else {
       m_server = new ServerProxy1_10(this, m_stream, m_events, std::move(capture));
     }

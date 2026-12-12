@@ -1075,6 +1075,14 @@ Also check that you can %1 the configuration file: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Microphone access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow Seamline in System Settings → Privacy &amp; Security → Microphone, then turn sharing on again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2388,6 +2396,18 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Receive microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Microphone input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Software update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2473,6 +2493,66 @@ Al habilitar esta opción, se deshabilitará la interfaz gráfica de usuario (GU
     </message>
     <message>
         <source>Not set up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected microphone unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No microphones available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a connected input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also stays available on Mac</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live on %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting microphone…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check input and permissions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check VB-CABLE on PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for receiver</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share this input with %1 while keeping it available to Mac apps. Changing the shared input restarts the connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check VB-CABLE installation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live on VB-CABLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Requires VB-CABLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Route microphones from approved Macs to VB-CABLE. Select Seamline Microphone or CABLE Output as the input in your Windows app.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

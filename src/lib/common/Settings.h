@@ -44,6 +44,8 @@ public:
     inline static const auto LanguageSync = QStringLiteral("client/languageSync");
     inline static const auto AudioVolume = QStringLiteral("client/audioVolume");
     inline static const auto AppVolumes = QStringLiteral("client/appVolumes");
+    inline static const auto MicrophoneTarget = QStringLiteral("client/microphoneTarget");
+    inline static const auto MicrophoneDevice = QStringLiteral("client/microphoneDevice");
     inline static const auto AudioTarget = QStringLiteral("client/audioTarget");
     inline static const auto RemoteHost = QStringLiteral("client/remoteHost");
     inline static const auto RecentRemoteHosts = QStringLiteral("client/recentRemoteHosts");
@@ -110,6 +112,7 @@ public:
     inline static const auto DefaultLockToComputerState = QStringLiteral("server/defaultLockToComputerState");
     inline static const auto DisableLockToComputer = QStringLiteral("server/disableLockToComputer");
     inline static const auto AudioVolume = QStringLiteral("server/audioVolume");
+    inline static const auto ReceiveMicrophone = QStringLiteral("server/receiveMicrophone");
     inline static const auto PlayAudio = QStringLiteral("server/playAudio");
     inline static const auto EnableClipboard = QStringLiteral("server/enableClipboard");
     inline static const auto EnableHeartbeat = QStringLiteral("server/enableHeartbeat");
@@ -293,6 +296,8 @@ private:
     , Client::AudioVolume
     , Client::AppVolumes
     , Client::AudioTarget
+    , Client::MicrophoneTarget
+    , Client::MicrophoneDevice
     , Client::RemoteHost
     , Client::RecentRemoteHosts
     , Client::YScrollScale
@@ -341,6 +346,7 @@ private:
     , Server::EnableClipboard
     , Server::AudioVolume
     , Server::PlayAudio
+    , Server::ReceiveMicrophone
     , Server::EnableHeartbeat
     , Server::EnableSwitchDelay
     , Server::EnableSwitchDoubleTap
@@ -379,6 +385,7 @@ private:
     , Server::DefaultLockToComputerState
     , Server::DisableLockToComputer
     , Server::PlayAudio
+    , Server::ReceiveMicrophone
     , Server::EnableHeartbeat
     , Server::EnableSwitchDelay
     , Server::EnableSwitchDoubleTap

@@ -157,6 +157,51 @@ private Q_SLOTS:
 #endif
   }
 
+  void microphoneControls()
+  {
+    ServerConfig config;
+    QuickPanel panel;
+    auto *toggle = panel.findChild<QPushButton *>("microphone");
+    auto *device = panel.findChild<QComboBox *>("microphoneDevice");
+    QVERIFY(toggle && device);
+    using Mode = Settings::CoreMode;
+    auto refresh = [&](Mode mode) {
+      panel.refresh(
+          config, mode, ProcessState::Started, ConnectionState::Connected, {"Mac"}, {}, true, {}, "streaming"
+      );
+    };
+    refresh(Mode::None);
+    QVERIFY(toggle->isHidden() && device->isHidden());
+    refresh(Mode::Server);
+    QVERIFY(device->isHidden());
+#ifdef Q_OS_WIN
+    QVERIFY(!toggle->isHidden() && !toggle->isChecked());
+    Settings::setValue(Settings::Security::CheckPeers, false);
+    refresh(Mode::Server);
+    QVERIFY(!toggle->isEnabled());
+    Settings::setValue(Settings::Security::CheckPeers, true);
+#else
+    QVERIFY(toggle->isHidden());
+#endif
+    refresh(Mode::Client);
+#ifdef Q_OS_MACOS
+    QVERIFY(!toggle->isHidden() && !toggle->isChecked() && !device->isHidden());
+    Settings::setValue(Settings::Client::MicrophoneDevice, "test-missing-device");
+    Settings::setValue(Settings::Client::MicrophoneTarget, Settings::audioTarget());
+    refresh(Mode::Client);
+    QVERIFY(toggle->isChecked() && toggle->isEnabled());
+    QVERIFY(!device->currentData().isValid());
+    Settings::setValue(Settings::Client::RemoteHost, "Other.local");
+    refresh(Mode::Client);
+    QVERIFY(!toggle->isChecked() && !toggle->isEnabled());
+    Settings::setValue(Settings::Client::RemoteHost, "Office.local");
+    Settings::setValue(Settings::Client::MicrophoneTarget);
+    Settings::setValue(Settings::Client::MicrophoneDevice);
+#else
+    QVERIFY(toggle->isHidden() && device->isHidden());
+#endif
+  }
+
   void audioLevels()
   {
     ServerConfig config;

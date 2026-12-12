@@ -20,6 +20,7 @@ enum class Symbol
   Display,
   Clipboard,
   Audio,
+  Microphone,
   Setup,
   Update,
   Shield,

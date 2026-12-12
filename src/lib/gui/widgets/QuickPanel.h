@@ -12,6 +12,7 @@
 
 #include <QWidget>
 
+class QComboBox;
 class QLabel;
 class QPushButton;
 class ServerConfig;
@@ -27,7 +28,8 @@ public:
   explicit QuickPanel(QWidget *parent = nullptr);
   void refresh(
       const ServerConfig &config, Settings::CoreMode mode, core::ProcessState process, core::ConnectionState connection,
-      const QStringList &clients, const CursorLockStatus &lock, bool secure, const QString &audioState = {}
+      const QStringList &clients, const CursorLockStatus &lock, bool secure, const QString &audioState = {},
+      const QString &microphoneState = {}
   );
   void setUpdate(const update::Machine &state);
   void setFingerprintAvailable(bool available);
@@ -40,6 +42,7 @@ Q_SIGNALS:
   void setupRequested();
   void layoutRequested();
   void gameRequested();
+  void microphoneChanged(bool enabled, const QString &device);
   void audioChanged(bool enabled);
   void clipboardChanged(bool enabled);
   void updateRequested();
@@ -51,6 +54,7 @@ protected:
   void showEvent(QShowEvent *event) override;
 
 private:
+  void refreshMicrophone();
   void refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState);
 
   QLabel *m_logo;
@@ -65,6 +69,11 @@ private:
   PanelRow *m_sendAudio;
   PanelRow *m_playAudio;
   AudioControls *m_audioControls;
+  PanelRow *m_microphone;
+  QComboBox *m_input;
+  bool m_connected = false;
+  bool m_busy = false;
+  QString m_microphoneState;
   PanelRow *m_setup;
   QPushButton *m_security;
   QPushButton *m_logs;
