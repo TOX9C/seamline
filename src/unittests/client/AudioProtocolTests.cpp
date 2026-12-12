@@ -8,6 +8,7 @@
 #include "client/ServerProxy1_12.h"
 #include "deskflow/ipc/CoreIpcServer.h"
 #include "server/ClientProxy1_12.h"
+#include "server/WindowsPlaybackQueue.h"
 
 #ifdef Q_OS_MACOS
 #include "client/MacAudioMix.h"
@@ -204,6 +205,60 @@ private Q_SLOTS:
     );
   }
 #endif
+
+  void windowsPlaybackJitter()
+  {
+    WindowsPlaybackQueue queue;
+    QCOMPARE(WindowsPlaybackQueue::kPrime, 6u);
+    for (unsigned i = 0; i < WindowsPlaybackQueue::kPrime; ++i) {
+      const auto packet = queue.reserve();
+      QVERIFY(packet);
+      QCOMPARE(packet->index, i);
+      QCOMPARE(packet->pauseBeforeWrite, i == 0);
+      QCOMPARE(packet->startAfterWrite, i + 1 == WindowsPlaybackQueue::kPrime);
+    }
+
+    // Four delayed packets arrive together. Playback still has two left.
+    // Repeat across slot wraparound without pausing or restarting.
+    for (unsigned i = 0; i < 100; ++i) {
+      for (unsigned j = 0; j < 4; ++j)
+        queue.complete((4 * i + j) % WindowsPlaybackQueue::kCapacity);
+      for (unsigned j = 0; j < 4; ++j) {
+        const auto packet = queue.reserve();
+        QVERIFY(packet);
+        QCOMPARE(packet->index, (WindowsPlaybackQueue::kPrime + 4 * i + j) % WindowsPlaybackQueue::kCapacity);
+        QVERIFY(!packet->pauseBeforeWrite);
+        QVERIFY(!packet->startAfterWrite);
+      }
+    }
+  }
+
+  void windowsPlaybackOverloadAndRecovery()
+  {
+    WindowsPlaybackQueue queue;
+    // The device can retain the initial buffers while a whole window arrives.
+    for (unsigned i = 0; i < WindowsPlaybackQueue::kPrime + kWindow; ++i)
+      QVERIFY(queue.reserve());
+    QVERIFY(!queue.reserve());
+    queue.complete(0);
+    const auto next = queue.reserve();
+    QVERIFY(next);
+    QCOMPARE(next->index, 0u);
+    QVERIFY(!next->pauseBeforeWrite);
+    QVERIFY(!next->startAfterWrite);
+    QVERIFY(!queue.reserve());
+
+    // A longer interruption drains every buffer, including the wrapped slot.
+    for (unsigned i = 1; i < WindowsPlaybackQueue::kCapacity; ++i)
+      queue.complete(i);
+    queue.complete(0);
+    for (unsigned i = 0; i < WindowsPlaybackQueue::kPrime; ++i) {
+      const auto packet = queue.reserve();
+      QVERIFY(packet);
+      QCOMPARE(packet->pauseBeforeWrite, i == 0);
+      QCOMPARE(packet->startAfterWrite, i + 1 == WindowsPlaybackQueue::kPrime);
+    }
+  }
 
   void boundedCapture()
   {

@@ -4,6 +4,7 @@
  */
 
 #include "server/AudioPlayback.h"
+#include "server/WindowsPlaybackQueue.h"
 
 #include <windows.h>
 
@@ -30,15 +31,17 @@ public:
   bool open(uint32_t rate)
   {
     const WAVEFORMATEX format{WAVE_FORMAT_PCM, 2, rate, rate * kFrameBytes, kFrameBytes, 16, 0};
-    if (waveOutOpen(&m_output, WAVE_MAPPER, &format, reinterpret_cast<DWORD_PTR>(&completed), 0, CALLBACK_FUNCTION) !=
-        MMSYSERR_NOERROR)
+    if (waveOutOpen(
+            &m_output, WAVE_MAPPER, &format, reinterpret_cast<DWORD_PTR>(&completed),
+            reinterpret_cast<DWORD_PTR>(&m_queue), CALLBACK_FUNCTION
+        ) != MMSYSERR_NOERROR)
       return false;
-    if (waveOutPause(m_output) != MMSYSERR_NOERROR)
-      return false;
-    for (auto &slot : m_slots) {
+    m_packetSize = rate / 100 * kFrameBytes;
+    for (unsigned i = 0; i < m_slots.size(); ++i) {
+      auto &slot = m_slots[i];
       slot.header.lpData = reinterpret_cast<LPSTR>(slot.packet.data.data());
-      slot.header.dwBufferLength = rate / 100 * kFrameBytes;
-      slot.header.dwUser = reinterpret_cast<DWORD_PTR>(&slot);
+      slot.header.dwBufferLength = m_packetSize;
+      slot.header.dwUser = i;
       if (waveOutPrepareHeader(m_output, &slot.header, sizeof(WAVEHDR)) != MMSYSERR_NOERROR)
         return false;
     }
@@ -47,20 +50,18 @@ public:
 
   bool play(const Packet &packet) override
   {
-    auto &slot = m_slots[m_index];
-    if (slot.busy.load(std::memory_order_acquire))
-      return true; // Drop late packets rather than blocking input.
-    if (slot.header.dwBufferLength != packet.size)
+    if (packet.size != m_packetSize)
       return false;
+    const auto submission = m_queue.reserve();
+    if (!submission)
+      return true; // Keep input responsive even if the audio device stalls.
+    if (submission->pauseBeforeWrite && waveOutPause(m_output) != MMSYSERR_NOERROR)
+      return false;
+    auto &slot = m_slots[submission->index];
     slot.packet = packet;
-    slot.busy.store(true, std::memory_order_release);
     if (waveOutWrite(m_output, &slot.header, sizeof(WAVEHDR)) != MMSYSERR_NOERROR)
       return false;
-    m_index = (m_index + 1) % m_slots.size();
-    // Prime three packets so normal LAN jitter doesn't immediately underrun.
-    if (m_priming > 0 && --m_priming == 0)
-      return waveOutRestart(m_output) == MMSYSERR_NOERROR;
-    return true;
+    return !submission->startAfterWrite || waveOutRestart(m_output) == MMSYSERR_NOERROR;
   }
 
 private:
@@ -68,21 +69,20 @@ private:
   {
     Packet packet{};
     WAVEHDR header{};
-    std::atomic<bool> busy{false};
   };
 
-  static void CALLBACK completed(HWAVEOUT, UINT message, DWORD_PTR, DWORD_PTR data, DWORD_PTR)
+  static void CALLBACK completed(HWAVEOUT, UINT message, DWORD_PTR queue, DWORD_PTR data, DWORD_PTR)
   {
     if (message == WOM_DONE) {
       auto *header = reinterpret_cast<WAVEHDR *>(data);
-      reinterpret_cast<Slot *>(header->dwUser)->busy.store(false, std::memory_order_release);
+      reinterpret_cast<WindowsPlaybackQueue *>(queue)->complete(static_cast<unsigned>(header->dwUser));
     }
   }
 
   HWAVEOUT m_output = nullptr;
-  std::array<Slot, kWindow> m_slots{};
-  size_t m_index = 0;
-  unsigned m_priming = 3;
+  uint32_t m_packetSize = 0;
+  WindowsPlaybackQueue m_queue;
+  std::array<Slot, WindowsPlaybackQueue::kCapacity> m_slots{};
 };
 
 } // namespace
