@@ -65,7 +65,11 @@ private Q_SLOTS:
     panel.refresh(config, Settings::CoreMode::Client, ProcessState::Started, ConnectionState::Connected, {}, {}, true);
     QVERIFY(clipboard->isHidden());
     QVERIFY(layout->isHidden());
-    QCOMPARE(panel.findChild<QLabel *>("detail")->text(), "Receiving from Office.local");
+    auto *detail = panel.findChild<QLabel *>("detail");
+    QVERIFY(detail);
+    const QString fullAddress = QStringLiteral("Receiving from Office.local");
+    QCOMPARE(detail->toolTip(), fullAddress);
+    QCOMPARE(detail->text(), detail->fontMetrics().elidedText(fullAddress, Qt::ElideMiddle, 240));
     panel.adjustSize();
     panel.refresh(
         config, Settings::CoreMode::Client, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
