@@ -1496,6 +1496,82 @@ Try again, or restart the %1 service in Windows Services. If you stopped it on p
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Back button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forward button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look Up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag ← →</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch desktops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back / Forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag ↑</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mission Control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag ↓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>App Exposé</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheel ↑</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show Apps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheel ↓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show Desktop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Display 1 is the leftmost one in %1’s own display settings. Saving restarts sharing.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1525,6 +1601,26 @@ Try again, or restart the %1 service in Windows Services. If you stopped it on p
     </message>
     <message>
         <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shared mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smooth scrolling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use side buttons for trackpad shortcuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving mouse changes briefly reconnects sharing.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
