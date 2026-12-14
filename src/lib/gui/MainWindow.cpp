@@ -473,9 +473,11 @@ void MainWindow::openAboutDialog()
 
 void MainWindow::openSettings()
 {
-  const auto advanced = showPreferences(this);
+  const auto result = showPreferences(this);
   m_panel->refreshAppearance();
-  if (!advanced)
+  if (result == PreferencesResult::RestartClient && coreMode() == CoreMode::Client && m_coreProcess.isStarted())
+    m_coreProcess.restart();
+  if (result != PreferencesResult::Advanced)
     return;
   auto dialog = SettingsDialog(this, m_serverConfig);
 

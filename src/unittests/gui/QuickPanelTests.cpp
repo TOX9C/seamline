@@ -15,6 +15,7 @@
 #include <QComboBox>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QLabel>
 #include <QOperatingSystemVersion>
 #include <QPushButton>
@@ -290,7 +291,7 @@ private Q_SLOTS:
         choice->setCurrentIndex(index);
         dialog->done(save ? QDialog::Accepted : QDialog::Rejected);
       });
-      QVERIFY(!showPreferences(nullptr));
+      QCOMPARE(showPreferences(nullptr), PreferencesResult::Close);
     };
     choose("dark", false);
     QCOMPARE(Settings::value(Settings::Gui::Appearance).toString(), "system");
@@ -305,6 +306,63 @@ private Q_SLOTS:
     Settings::setValue(Settings::Gui::Appearance, original);
     theme::apply();
   }
+
+#ifdef Q_OS_MACOS
+  void sharedMouse()
+  {
+    const auto mode = Settings::value(Settings::Core::CoreMode);
+    Settings::setValue(Settings::Core::CoreMode, Settings::CoreMode::Client);
+    Settings::setValue(Settings::Client::InvertYScroll, true);
+    Settings::setValue(Settings::Client::XScrollScale, 0.6);
+    auto change = [](int result) {
+      QTimer::singleShot(0, [result] {
+        auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        QVERIFY(dialog);
+        auto *speed = dialog->findChild<QDoubleSpinBox *>("scrollSpeed");
+        auto *slider = dialog->findChild<QSlider *>();
+        auto *smooth = dialog->findChild<QCheckBox *>("smoothScroll");
+        auto *gestures = dialog->findChild<QCheckBox *>("mouseGestures");
+        if (!speed || !slider || !smooth || !gestures) {
+          dialog->reject();
+          QFAIL("Missing scroll speed controls");
+        }
+        slider->setValue(45);
+        const auto viaSlider = speed->value();
+        speed->setValue(2.25);
+        smooth->click();
+        gestures->click();
+        dialog->done(result);
+        QCOMPARE(viaSlider, 4.5);
+      });
+      return showPreferences(nullptr);
+    };
+    QCOMPARE(change(QDialog::Rejected), PreferencesResult::Close);
+    QCOMPARE(change(2), PreferencesResult::Advanced);
+    QCOMPARE(Settings::value(Settings::Client::YScrollScale).toDouble(), 3.0);
+    QVERIFY(Settings::value(Settings::Client::SmoothScroll).toBool());
+    QVERIFY(!Settings::value(Settings::Client::MouseGestures).toBool());
+    QCOMPARE(change(QDialog::Accepted), PreferencesResult::RestartClient);
+    QCOMPARE(Settings::value(Settings::Client::YScrollScale).toDouble(), 2.25);
+    QVERIFY(!Settings::value(Settings::Client::SmoothScroll).toBool());
+    QVERIFY(Settings::value(Settings::Client::MouseGestures).toBool());
+    QVERIFY(Settings::value(Settings::Client::InvertYScroll).toBool());
+    QCOMPARE(Settings::value(Settings::Client::XScrollScale).toDouble(), 0.6);
+    QTimer::singleShot(0, [] { qobject_cast<QDialog *>(QApplication::activeModalWidget())->accept(); });
+    QCOMPARE(showPreferences(nullptr), PreferencesResult::Close);
+    Settings::setValue(Settings::Core::CoreMode, Settings::CoreMode::Server);
+    QTimer::singleShot(0, [] {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      dialog->accept();
+      QVERIFY(!dialog->findChild<QDoubleSpinBox *>());
+    });
+    QCOMPARE(showPreferences(nullptr), PreferencesResult::Close);
+    Settings::setValue(Settings::Core::CoreMode, mode);
+    for (const auto &key :
+         {Settings::Client::MouseGestures, Settings::Client::SmoothScroll, Settings::Client::YScrollScale,
+          Settings::Client::XScrollScale, Settings::Client::InvertYScroll})
+      Settings::setValue(key);
+  }
+#endif
 
   void splitPreview()
   {

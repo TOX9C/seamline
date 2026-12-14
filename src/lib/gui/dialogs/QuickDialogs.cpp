@@ -15,13 +15,17 @@
 #include <QCoreApplication>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QSignalBlocker>
+#include <QSlider>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -116,6 +120,60 @@ QPixmap drawScreens(const QList<Screen> &screens, const QFont &font)
   return pixmap;
 }
 
+#ifdef Q_OS_MACOS
+QWidget *mouseGestureGuide()
+{
+  auto *guide = new QWidget;
+  auto *grid = new QGridLayout(guide);
+  grid->setContentsMargins(0, 0, 0, 0);
+  grid->setHorizontalSpacing(14);
+  grid->setVerticalSpacing(6);
+  grid->setColumnStretch(1, 1);
+  grid->setColumnStretch(2, 1);
+  const auto heading = [grid](int column, const QString &text) {
+    auto *header = label(text);
+    theme::setRole(header, "section");
+    grid->addWidget(header, 0, column);
+  };
+  heading(1, QCoreApplication::translate("QuickDialogs", "Back button"));
+  heading(2, QCoreApplication::translate("QuickDialogs", "Forward button"));
+  const auto gesture = [grid](const QString &trigger, const QString &back, const QString &forward) {
+    const int row = grid->rowCount();
+    grid->addWidget(mutedLabel(trigger), row, 0);
+    grid->addWidget(label(back), row, 1);
+    grid->addWidget(label(forward), row, 2);
+  };
+  gesture(
+      QCoreApplication::translate("QuickDialogs", "Click"), QCoreApplication::translate("QuickDialogs", "Look Up"),
+      QCoreApplication::translate("QuickDialogs", "Zoom in")
+  );
+  gesture(
+      QCoreApplication::translate("QuickDialogs", "Drag ← →"),
+      QCoreApplication::translate("QuickDialogs", "Switch desktops"),
+      QCoreApplication::translate("QuickDialogs", "Back / Forward")
+  );
+  gesture(
+      QCoreApplication::translate("QuickDialogs", "Drag ↑"),
+      QCoreApplication::translate("QuickDialogs", "Mission Control"),
+      QCoreApplication::translate("QuickDialogs", "Scroll down")
+  );
+  gesture(
+      QCoreApplication::translate("QuickDialogs", "Drag ↓"), QCoreApplication::translate("QuickDialogs", "App Exposé"),
+      QCoreApplication::translate("QuickDialogs", "Scroll up")
+  );
+  gesture(
+      QCoreApplication::translate("QuickDialogs", "Wheel ↑"), QCoreApplication::translate("QuickDialogs", "Show Apps"),
+      QCoreApplication::translate("QuickDialogs", "Zoom in")
+  );
+  gesture(
+      QCoreApplication::translate("QuickDialogs", "Wheel ↓"),
+      QCoreApplication::translate("QuickDialogs", "Show Desktop"),
+      QCoreApplication::translate("QuickDialogs", "Zoom out")
+  );
+  return guide;
+}
+#endif
+
 QDialogButtonBox *actions(QDialog &dialog, bool edit)
 {
   auto *buttons = new QDialogButtonBox(&dialog);
@@ -196,7 +254,7 @@ LayoutResult chooseDisplayLayout(QWidget *parent, ServerConfig &config)
   return LayoutResult::Changed;
 }
 
-bool showPreferences(QWidget *parent)
+PreferencesResult showPreferences(QWidget *parent)
 {
   QDialog dialog(parent);
   auto *box = prepare(dialog, QCoreApplication::translate("QuickDialogs", "Preferences"));
@@ -213,38 +271,103 @@ bool showPreferences(QWidget *parent)
   row->addStretch();
   row->addWidget(theme);
   card->addLayout(row);
-  auto check = [card](const QString &key, const QString &text) {
+  auto check = [](QVBoxLayout *group, const QString &key, const QString &text) {
     auto *option = new QCheckBox(text);
     option->setChecked(Settings::value(key).toBool());
     option->setEnabled(Settings::isWritable());
-    card->addWidget(option);
+    group->addWidget(option);
     return option;
   };
   auto *background =
-      check(Settings::Gui::Autohide, QCoreApplication::translate("QuickDialogs", "Start in the background"));
+      check(card, Settings::Gui::Autohide, QCoreApplication::translate("QuickDialogs", "Start in the background"));
   auto *keep = check(
-      Settings::Gui::CloseToTray, QCoreApplication::translate("QuickDialogs", "Keep running when the window closes")
+      card, Settings::Gui::CloseToTray,
+      QCoreApplication::translate("QuickDialogs", "Keep running when the window closes")
   );
   auto *updates = check(
-      Settings::Gui::AutoUpdateCheck,
+      card, Settings::Gui::AutoUpdateCheck,
       QCoreApplication::translate("QuickDialogs", "Check for updates when Seamline starts")
   );
   updates->setVisible(update::Updater::supported());
+#ifdef Q_OS_MACOS
+  QDoubleSpinBox *speed = nullptr;
+  QCheckBox *smooth = nullptr;
+  QCheckBox *gestures = nullptr;
+  if (Settings::value(Settings::Core::CoreMode).value<Settings::CoreMode>() == Settings::CoreMode::Client) {
+    auto *mouse = addCard(box);
+    auto *title = label(QCoreApplication::translate("QuickDialogs", "Shared mouse"));
+    theme::setRole(title, "section");
+    mouse->addWidget(title);
+    auto *speedRow = new QHBoxLayout;
+    const auto name = QCoreApplication::translate("QuickDialogs", "Scroll speed");
+    speedRow->addWidget(label(name));
+    auto *slider = new QSlider(Qt::Horizontal);
+    slider->setAccessibleName(name);
+    slider->setRange(1, 100);
+    speed = new QDoubleSpinBox;
+    speed->setAccessibleName(name);
+    speed->setObjectName("scrollSpeed");
+    speed->setRange(0.1, 10.0);
+    speed->setSingleStep(0.1);
+    speed->setSuffix(QStringLiteral("×"));
+    speed->setValue(Settings::value(Settings::Client::YScrollScale).toDouble());
+    slider->setValue(qRound(speed->value() * 10));
+    slider->setEnabled(Settings::isWritable());
+    speed->setEnabled(Settings::isWritable());
+    QObject::connect(slider, &QSlider::valueChanged, speed, [speed](int value) { speed->setValue(value / 10.0); });
+    QObject::connect(speed, &QDoubleSpinBox::valueChanged, slider, [slider](double value) {
+      const QSignalBlocker block(slider);
+      slider->setValue(qRound(value * 10));
+    });
+    speedRow->addWidget(slider, 1);
+    speedRow->addWidget(speed);
+    mouse->addLayout(speedRow);
+    smooth =
+        check(mouse, Settings::Client::SmoothScroll, QCoreApplication::translate("QuickDialogs", "Smooth scrolling"));
+    gestures = check(
+        mouse, Settings::Client::MouseGestures,
+        QCoreApplication::translate("QuickDialogs", "Use side buttons for trackpad shortcuts")
+    );
+    smooth->setObjectName("smoothScroll");
+    gestures->setObjectName("mouseGestures");
+    auto *guide = mouseGestureGuide();
+    guide->setEnabled(gestures->isChecked());
+    QObject::connect(gestures, &QCheckBox::toggled, guide, &QWidget::setEnabled);
+    mouse->addWidget(guide);
+    mouse->addWidget(
+        mutedLabel(QCoreApplication::translate("QuickDialogs", "Saving mouse changes briefly reconnects sharing."))
+    );
+  }
+#endif
   auto *buttons = actions(dialog, true);
   buttons->button(QDialogButtonBox::Save)->setEnabled(Settings::isWritable());
   auto *advanced =
       buttons->addButton(QCoreApplication::translate("QuickDialogs", "Advanced…"), QDialogButtonBox::ActionRole);
   QObject::connect(advanced, &QPushButton::clicked, &dialog, [&] { dialog.done(2); });
-  int result = dialog.exec();
-  if (result == QDialog::Accepted && Settings::isWritable()) {
-    Settings::setValue(Settings::Gui::Appearance, theme->currentData());
-    Settings::setValue(Settings::Gui::Autohide, background->isChecked());
-    Settings::setValue(Settings::Gui::CloseToTray, keep->isChecked());
-    Settings::setValue(Settings::Gui::AutoUpdateCheck, updates->isChecked());
-    Settings::save(false);
-    theme::apply();
+  const int result = dialog.exec();
+  if (result == 2)
+    return PreferencesResult::Advanced;
+  if (result != QDialog::Accepted || !Settings::isWritable())
+    return PreferencesResult::Close;
+
+  auto saved = PreferencesResult::Close;
+#ifdef Q_OS_MACOS
+  if (speed && (speed->value() != Settings::value(Settings::Client::YScrollScale).toDouble() ||
+                smooth->isChecked() != Settings::value(Settings::Client::SmoothScroll).toBool() ||
+                gestures->isChecked() != Settings::value(Settings::Client::MouseGestures).toBool())) {
+    Settings::setValue(Settings::Client::YScrollScale, speed->value());
+    Settings::setValue(Settings::Client::SmoothScroll, smooth->isChecked());
+    Settings::setValue(Settings::Client::MouseGestures, gestures->isChecked());
+    saved = PreferencesResult::RestartClient;
   }
-  return result == 2;
+#endif
+  Settings::setValue(Settings::Gui::Appearance, theme->currentData());
+  Settings::setValue(Settings::Gui::Autohide, background->isChecked());
+  Settings::setValue(Settings::Gui::CloseToTray, keep->isChecked());
+  Settings::setValue(Settings::Gui::AutoUpdateCheck, updates->isChecked());
+  Settings::save(false);
+  theme::apply();
+  return saved;
 }
 
 bool editGameRules(QWidget *parent)
