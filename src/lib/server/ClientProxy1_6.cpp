@@ -8,10 +8,13 @@
 
 #include "base/Log.h"
 #include "deskflow/ClipboardChunk.h"
+#include "deskflow/OptionTypes.h"
 #include "deskflow/ProtocolUtil.h"
-#include "deskflow/StreamChunker.h"
 #include "io/IStream.h"
 #include "server/Server.h"
+
+#include <algorithm>
+#include <cstring>
 
 //
 // ClientProxy1_6
@@ -21,31 +24,100 @@ ClientProxy1_6::ClientProxy1_6(const std::string &name, deskflow::IStream *strea
     : ClientProxy1_5(name, stream, server, events),
       m_events(events)
 {
-  m_events->addHandler(EventTypes::ClipboardSending, this, [this](const auto &e) {
-    ClipboardChunk::send(getStream(), e.getDataObject());
-  });
-}
-
-ClientProxy1_6::~ClientProxy1_6()
-{
-  m_events->removeHandler(EventTypes::ClipboardSending, this);
 }
 
 void ClientProxy1_6::setClipboard(ClipboardID id, const IClipboard *clipboard)
 {
-  // ignore if this clipboard is already clean
-  if (m_clipboard[id].m_dirty) {
-    // this clipboard is now clean
-    m_clipboard[id].m_dirty = false;
-    Clipboard::copy(&m_clipboard[id].m_clipboard, clipboard);
+  if (m_clipboard[id].m_dirty)
+    setClipboardSnapshot(id, clipboard, std::make_shared<const std::string>(IClipboard::marshall(clipboard)));
+}
 
-    std::string data = m_clipboard[id].m_clipboard.marshall();
+void ClientProxy1_6::setClipboardSnapshot(ClipboardID id, const IClipboard *, std::shared_ptr<const std::string> data)
+{
+  if (!m_clipboard[id].m_dirty)
+    return;
 
-    size_t size = data.size();
-    LOG_DEBUG("sending clipboard %d to \"%s\"", id, getName().c_str());
+  m_clipboard[id].m_dirty = false;
+  m_outgoing.push_back({id, std::move(data)});
+  sendClipboardChunks();
+}
 
-    StreamChunker::sendClipboard(data, size, id, 0, m_events, this);
+void ClientProxy1_6::setClipboardDirty(ClipboardID id, bool dirty)
+{
+  ClientProxy1_5::setClipboardDirty(id, dirty);
+  // A new start replaces an unfinished transfer at the receiver.
+  std::erase_if(m_outgoing, [id](const Transfer &transfer) { return transfer.id == id; });
+}
+
+void ClientProxy1_6::keyDown(KeyID key, KeyModifierMask mask, KeyButton button, const std::string &language)
+{
+  finishClipboardBeforePaste(key, mask);
+  ClientProxy1_5::keyDown(key, mask, button, language);
+}
+
+void ClientProxy1_6::finishClipboardBeforePaste(KeyID key, KeyModifierMask mask)
+{
+  // A paste must follow the end frame, even when the user presses it immediately after switching.
+  if (((key == 'v' || key == 'V') && (mask & (KeyModifierControl | KeyModifierMeta | KeyModifierSuper))) ||
+      (key == kKeyInsert && (mask & KeyModifierShift)))
+    sendClipboardChunks(true);
+}
+
+void ClientProxy1_6::sendClipboardChunks(bool flush)
+{
+  // Both clipboard IDs share one assembly buffer on the client. Finish one before starting the next.
+  constexpr size_t chunkSize = 256 * 1024;
+  while (!m_outgoing.empty() && (flush || !m_waitingForEcho)) {
+    auto &transfer = m_outgoing.front();
+    if (transfer.offset == 0) {
+      const auto size = std::to_string(transfer.data->size());
+      ProtocolUtil::writef(getStream(), kMsgDClipboard, transfer.id, 0u, ChunkType::DataStart, &size);
+    }
+    const auto chunk = transfer.data->substr(transfer.offset, chunkSize);
+    ProtocolUtil::writef(getStream(), kMsgDClipboard, transfer.id, 0u, ChunkType::DataChunk, &chunk);
+    transfer.offset += chunk.size();
+    if (transfer.offset < transfer.data->size()) {
+      if (flush)
+        continue;
+      // The peer echoes CALV after consuming the preceding bytes, even with periodic heartbeats disabled.
+      // Socket flush alone only means the OS accepted the bytes.
+      m_waitingForEcho = true;
+      keepAlive();
+      return;
+    }
+    const std::string end;
+    ProtocolUtil::writef(getStream(), kMsgDClipboard, transfer.id, 0u, ChunkType::DataEnd, &end);
+    m_outgoing.pop_front();
   }
+}
+
+void ClientProxy1_6::setOptions(const OptionsList &options)
+{
+  ClientProxy1_5::setOptions(options);
+  for (size_t i = 0; i + 1 < options.size(); i += 2) {
+    const auto value = static_cast<OptionValue>(options[i + 1]);
+    const bool disabled = options[i] == kOptionClipboardSharing && value == 0;
+    if (!disabled && options[i] != kOptionClipboardSharingSize)
+      continue;
+    const auto limit = value > 0 ? static_cast<size_t>(value) * 1024 : 0;
+    std::erase_if(m_outgoing, [&](const Transfer &transfer) {
+      if (transfer.data->size() <= limit)
+        return false;
+      m_clipboard[transfer.id].m_dirty = true;
+      return true;
+    });
+  }
+}
+
+bool ClientProxy1_6::parseMessage(const uint8_t *code)
+{
+  if (!ClientProxy1_5::parseMessage(code))
+    return false;
+  if (m_waitingForEcho && std::memcmp(code, kMsgCKeepAlive, 4) == 0) {
+    m_waitingForEcho = false;
+    sendClipboardChunks();
+  }
+  return true;
 }
 
 bool ClientProxy1_6::recvClipboard()

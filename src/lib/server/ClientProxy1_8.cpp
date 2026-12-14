@@ -32,6 +32,7 @@ void ClientProxy1_8::synchronizeLanguages() const
 
 void ClientProxy1_8::keyDown(KeyID key, KeyModifierMask mask, KeyButton button, const std::string &language)
 {
+  finishClipboardBeforePaste(key, mask);
   LOG_VERBOSE(
       "send key down to \"%s\" id=%d, mask=0x%04x, button=0x%04x, layout=%s", getName().c_str(), key, mask, button,
       language.c_str()

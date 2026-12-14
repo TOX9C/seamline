@@ -48,6 +48,11 @@ bool ClientProxy1_11::leave()
 void ClientProxy1_11::physicalKey(KeyButton button, bool down)
 {
   const auto usage = deskflow::keyboard::hidUsage(button);
-  if (m_active && usage)
+  if (m_active && usage) {
+    // The Mac remaps modifiers locally. The Windows sender only knows the physical V key.
+    constexpr uint8_t hidV = 0x19;
+    if (down && usage == hidV)
+      sendClipboardChunks(true);
     ProtocolUtil::writef(getStream(), kMsgDPhysicalKey, usage, down ? 1 : 0);
+  }
 }

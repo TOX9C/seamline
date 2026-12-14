@@ -141,6 +141,10 @@ public:
   {
   }
 
+  std::optional<uint32_t> revision;
+  std::string bitmap;
+  mutable int reads = 0;
+  bool readable = true;
   bool canLeaveNow = true;
   ButtonID heldButton = kButtonNone;
   std::vector<Point> warps;
@@ -149,9 +153,20 @@ public:
   {
     return const_cast<FakeWindows *>(this);
   }
-  bool getClipboard(ClipboardID, IClipboard *) const override
+  std::optional<uint32_t> singleClipboardSequence() const override
   {
-    return false;
+    return revision;
+  }
+  bool getClipboard(ClipboardID id, IClipboard *dst) const override
+  {
+    ++reads;
+    if (!readable || bitmap.empty())
+      return false;
+    dst->open(0);
+    dst->empty();
+    dst->add(IClipboard::Format::Bitmap, !revision && id == kClipboardSelection ? "selection" : bitmap);
+    dst->close();
+    return true;
   }
   void getShape(int32_t &x, int32_t &y, int32_t &w, int32_t &h) const override
   {
@@ -284,7 +299,7 @@ private:
 class FakeMac : public BaseClientProxy
 {
 public:
-  FakeMac() : BaseClientProxy(kMac)
+  explicit FakeMac(const FakeWindows &windows) : BaseClientProxy(kMac), source(windows)
   {
   }
 
@@ -292,6 +307,15 @@ public:
   std::vector<DisplayRect> displays;
   Point cursor;
   std::vector<Point> enters;
+  std::vector<std::string> images;
+  std::vector<int> readsAtEntry;
+  const FakeWindows &source;
+  bool shared = true;
+  bool hasSingleClipboard() const override
+  {
+    return shared;
+  }
+  bool dirty[kClipboardEnd] = {true, true};
   std::vector<bool> leftButton;
   std::vector<uint32_t> hints;
   std::vector<std::pair<KeyButton, bool>> keys;
@@ -327,6 +351,7 @@ public:
   }
   void enter(int32_t x, int32_t y, uint32_t, KeyModifierMask, bool) override
   {
+    readsAtEntry.push_back(source.reads);
     enters.emplace_back(x, y);
     cursor = {x, y};
   }
@@ -334,14 +359,23 @@ public:
   {
     return true;
   }
-  void setClipboard(ClipboardID, const IClipboard *) override
+  void setClipboard(ClipboardID id, const IClipboard *clipboard) override
   {
+    if (!dirty[id])
+      return;
+    dirty[id] = false;
+    clipboard->open(0);
+    if (clipboard->has(IClipboard::Format::Bitmap))
+      images.push_back(clipboard->get(IClipboard::Format::Bitmap));
+    clipboard->close();
   }
-  void grabClipboard(ClipboardID) override
+  void grabClipboard(ClipboardID id) override
   {
+    dirty[id] = true;
   }
-  void setClipboardDirty(ClipboardID, bool) override
+  void setClipboardDirty(ClipboardID id, bool value) override
   {
+    dirty[id] = value;
   }
   void keyDown(KeyID, KeyModifierMask, KeyButton, const std::string &) override
   {
@@ -446,7 +480,7 @@ struct Desk
   FakeWindows *windows = new FakeWindows(&events); // owned by computer
   deskflow::Computer computer{windows, &events};
   PrimaryClient primary{kWindows, &computer};
-  FakeMac *mac = new FakeMac; // owned by the server once adopted
+  FakeMac *mac = new FakeMac(*windows); // owned by the server once adopted
   std::unique_ptr<Server> server;
 
   explicit Desk(Layout layout, std::vector<DisplayRect> macDisplays = {kBuiltIn, kExternal}, int switchDelayMs = 0)
@@ -544,6 +578,117 @@ void SplitDisplaySwitchTests::initTestCase()
   QVERIFY(m_settingsDir.isValid());
   qputenv("XDG_CONFIG_HOME", m_settingsDir.path().toUtf8());
   qputenv("XDG_STATE_HOME", m_settingsDir.path().toUtf8());
+}
+
+void SplitDisplaySwitchTests::screenshotFollowsEntryAndIsReadOnce()
+{
+  Desk desk(Layout::Split);
+  desk.windows->revision = 42;
+  desk.windows->bitmap = "image";
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.mac->readsAtEntry, std::vector<int>{0});
+  QCOMPARE(desk.mac->images, std::vector<std::string>{"image"});
+  desk.moveOnMac(100, 0);
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.windows->reads, 1);
+  QCOMPARE(desk.mac->images.size(), 1u);
+
+  desk.moveOnMac(100, 0);
+  desk.windows->revision = 43;
+  desk.windows->bitmap = "other";
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.mac->images, std::vector<std::string>({"image", "other"}));
+}
+
+void SplitDisplaySwitchTests::unknownClipboardSequenceAlwaysReads()
+{
+  Desk desk(Layout::Whole, {});
+  desk.windows->revision = 0;
+  desk.windows->bitmap = "one";
+  desk.moveOnWindows(0, 540);
+  desk.moveOnMac(100, 0);
+  desk.windows->bitmap = "two";
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.windows->reads, 2);
+  QCOMPARE(desk.mac->images, std::vector<std::string>({"one", "two"}));
+}
+
+void SplitDisplaySwitchTests::independentSelectionRemainsSeparate()
+{
+  Desk desk(Layout::Split);
+  desk.windows->bitmap = "clipboard";
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.windows->reads, 2);
+  QCOMPARE(desk.mac->images, std::vector<std::string>({"clipboard", "selection"}));
+}
+
+void SplitDisplaySwitchTests::legacyClientReceivesBothIdsFromOneRead()
+{
+  Desk desk(Layout::Split);
+  desk.mac->shared = false;
+  desk.windows->revision = 10;
+  desk.windows->bitmap = "one";
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.windows->reads, 1);
+  QCOMPARE(desk.mac->images, std::vector<std::string>({"one", "one"}));
+}
+
+void SplitDisplaySwitchTests::clipboardGrabAfterEntrySendsOneImage()
+{
+  Desk desk(Layout::Split);
+  desk.windows->revision = 10;
+  desk.moveOnWindows(0, 540);
+  desk.windows->bitmap = "late";
+  desk.windows->revision = 11;
+  for (ClipboardID id = 0; id < kClipboardEnd; ++id) {
+    IComputer::ClipboardInfo info{id, 1};
+    QVERIFY(desk.events.dispatchEvent(Event(
+        EventTypes::ClipboardGrabbed, desk.primary.getEventTarget(), static_cast<void *>(&info),
+        Event::EventFlags::DontFreeData
+    )));
+  }
+  QCOMPARE(desk.windows->reads, 2);
+  QCOMPARE(desk.mac->images, std::vector<std::string>{"late"});
+}
+
+void SplitDisplaySwitchTests::failedClipboardReadRetriesAndOversizeIsNotSent()
+{
+  Desk desk(Layout::Split);
+  desk.config.addOption("", kOptionClipboardSharingSize, 1);
+  QVERIFY(desk.server->setConfig(desk.config));
+  desk.windows->revision = 1;
+  desk.windows->bitmap = "first";
+  desk.windows->readable = false;
+  desk.moveOnWindows(0, 540);
+  QVERIFY(desk.mac->images.empty());
+  desk.moveOnMac(100, 0);
+  desk.windows->readable = true;
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.mac->images, std::vector<std::string>{"first"});
+  desk.moveOnMac(100, 0);
+  desk.windows->revision = 2;
+  desk.windows->bitmap.assign(1024, 'x');
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.mac->images.size(), 1u);
+  desk.moveOnMac(100, 0);
+  const int reads = desk.windows->reads;
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.windows->reads, reads);
+  QCOMPARE(desk.mac->images.size(), 1u);
+  desk.moveOnMac(100, 0);
+
+  Config larger(&desk.events);
+  writeLayout(larger, Layout::Split, 0);
+  larger.addOption("", kOptionClipboardSharingSize, 2);
+  desk.config = larger;
+  QVERIFY(desk.server->setConfig(desk.config));
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.mac->images, std::vector<std::string>({"first", desk.windows->bitmap}));
+  desk.moveOnMac(100, 0);
+  desk.windows->revision = 3;
+  desk.windows->bitmap = "first";
+  desk.moveOnWindows(0, 540);
+  QCOMPARE(desk.mac->images, std::vector<std::string>({"first", std::string(1024, 'x'), "first"}));
 }
 
 void SplitDisplaySwitchTests::dragAcrossWindows_keepsButtonAndFocusOnMac()

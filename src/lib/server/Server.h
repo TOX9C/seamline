@@ -21,6 +21,7 @@
 
 #include <climits>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <vector>
@@ -358,7 +359,8 @@ private:
   void handleLockCursorToComputerEvent(const Event &event);
 
   // event processing
-  void onClipboardChanged(const BaseClientProxy *sender, ClipboardID id, uint32_t seqNum);
+  void updateClipboard(const BaseClientProxy *sender, ClipboardID id, uint32_t seqNum);
+  void sendClipboard(ClipboardID id);
   void onScreensaver(bool activated);
   void onKeyDown(KeyID, KeyModifierMask, KeyButton, const std::string &, const char *computers);
   void onKeyUp(KeyID, KeyModifierMask, KeyButton, const char *computers);
@@ -399,10 +401,11 @@ private:
     ClipboardInfo() = default;
 
   public:
-    Clipboard m_clipboard;
-    std::string m_clipboardData;
+    std::shared_ptr<const Clipboard> m_clipboard;
+    std::shared_ptr<const std::string> m_clipboardData;
     std::string m_clipboardOwner;
     uint32_t m_clipboardSeqNum = 0;
+    uint32_t m_localRevision = 0;
   };
   // Order suggested by clang
 

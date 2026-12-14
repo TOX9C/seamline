@@ -965,7 +965,7 @@ extern const char *const kMsgDClipboard;
  * - `$2`: Top edge coordinate (2 bytes, signed)
  * - `$3`: Computer width in pixels (2 bytes, unsigned)
  * - `$4`: Computer height in pixels (2 bytes, unsigned)
- * - `$5`: Warp zone size (2 bytes, obsolete)
+ * - `$5`: Obsolete warp zone size. Seamline uses kSingleClipboardHint for a shared clipboard and selection.
  * - `$6`: Mouse X position (2 bytes, signed)
  * - `$7`: Mouse Y position (2 bytes, signed)
  *
@@ -991,6 +991,9 @@ extern const char *const kMsgDClipboard;
  * @since Protocol version 1.0
  */
 extern const char *const kMsgDInfo;
+
+// Negative to distinguish the hint from historical warp zone widths. Older servers ignore this field.
+inline constexpr int16_t kSingleClipboardHint = -1;
 
 /**
  * @brief Set client options
@@ -1400,13 +1403,7 @@ public:
   int32_t m_w; ///< Computer width in pixels
   int32_t m_h; ///< Computer height in pixels
 
-  /**
-   * @brief Obsolete jump zone size
-   *
-   * @deprecated This field is no longer used and should be set to 0
-   * @since Protocol version 1.0
-   */
-  int32_t obsolete1;
+  bool m_singleClipboard = false;
 
   /**
    * @brief Current mouse position

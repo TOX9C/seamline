@@ -16,6 +16,10 @@ class ClientProxyTests : public QObject
 
 private Q_SLOTS:
   void initTestCase();
+  void mouseMovesDuringClipboardTransfer();
+  void newClipboardReplacesIncompleteImage();
+  void disableSharingCancelsPendingImage();
+  void pasteFollowsImageEnd();
   void keyDown_data();
   void keyDown();
   void keyRepeat_data();

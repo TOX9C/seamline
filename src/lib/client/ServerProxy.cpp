@@ -384,10 +384,16 @@ void ServerProxy::flushCompressedMouse()
   }
 }
 
-void ServerProxy::sendInfo(const ClientInfo &info)
+void ServerProxy::sendInfo(bool singleClipboard)
 {
+  ClientInfo info;
+  m_client->getShape(info.m_x, info.m_y, info.m_w, info.m_h);
+  m_client->getCursorPos(info.m_mx, info.m_my);
   LOG_VERBOSE("sending info shape=%d,%d %dx%d", info.m_x, info.m_y, info.m_w, info.m_h);
-  ProtocolUtil::writef(m_stream, kMsgDInfo, info.m_x, info.m_y, info.m_w, info.m_h, 0, info.m_mx, info.m_my);
+  ProtocolUtil::writef(
+      m_stream, kMsgDInfo, info.m_x, info.m_y, info.m_w, info.m_h, singleClipboard ? kSingleClipboardHint : 0,
+      info.m_mx, info.m_my
+  );
 }
 
 KeyID ServerProxy::translateKey(KeyID id) const
@@ -798,10 +804,7 @@ void ServerProxy::setOptions()
 
 void ServerProxy::queryInfo()
 {
-  ClientInfo info;
-  m_client->getShape(info.m_x, info.m_y, info.m_w, info.m_h);
-  m_client->getCursorPos(info.m_mx, info.m_my);
-  sendInfo(info);
+  sendInfo(false);
 }
 
 void ServerProxy::infoAcknowledgment()

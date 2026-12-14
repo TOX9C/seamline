@@ -15,6 +15,8 @@
 #include "deskflow/ISecondaryComputer.h"
 #include "deskflow/OptionTypes.h"
 
+#include <optional>
+
 class IClipboard;
 
 //! Computer interface
@@ -76,6 +78,12 @@ public:
   Set the contents of the system clipboard indicated by \c id.
   */
   virtual bool setClipboard(ClipboardID id, const IClipboard *) = 0;
+
+  // A single system clipboard can back both protocol IDs. Zero means its revision is unknown.
+  virtual std::optional<uint32_t> singleClipboardSequence() const
+  {
+    return std::nullopt;
+  }
 
   //! Check clipboard owner
   /*!

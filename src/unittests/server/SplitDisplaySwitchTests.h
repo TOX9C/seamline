@@ -18,6 +18,12 @@ class SplitDisplaySwitchTests : public QObject
 
 private Q_SLOTS:
   void initTestCase();
+  void screenshotFollowsEntryAndIsReadOnce();
+  void unknownClipboardSequenceAlwaysReads();
+  void independentSelectionRemainsSeparate();
+  void legacyClientReceivesBothIdsFromOneRead();
+  void clipboardGrabAfterEntrySendsOneImage();
+  void failedClipboardReadRetriesAndOversizeIsNotSent();
   void dragAcrossWindows_keepsButtonAndFocusOnMac();
   void dragAwayOrRelease_cancelsTransfer();
   void dragWithMissingDisplay_doesNotTransfer();

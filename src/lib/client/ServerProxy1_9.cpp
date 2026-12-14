@@ -18,7 +18,12 @@ ServerProxy1_9::ServerProxy1_9(Client *client, deskflow::IStream *stream, IEvent
 
 void ServerProxy1_9::queryInfo()
 {
+#if defined(__APPLE__)
+  // Both clipboard IDs target one pasteboard. A grab alone leaves its contents intact on macOS.
+  sendInfo(true);
+#else
   ServerProxy1_8::queryInfo();
+#endif
   sendDisplays(getClient()->getDisplays());
 }
 

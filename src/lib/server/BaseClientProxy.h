@@ -9,6 +9,8 @@
 
 #include "deskflow/IClient.h"
 
+#include <memory>
+
 namespace deskflow {
 class IStream;
 }
@@ -63,6 +65,14 @@ public:
   void enter(int32_t xAbs, int32_t yAbs, uint32_t seqNum, KeyModifierMask mask, bool forScreensaver) override = 0;
   bool leave() override = 0;
   void setClipboard(ClipboardID, const IClipboard *) override = 0;
+  virtual bool hasSingleClipboard() const
+  {
+    return false;
+  }
+  virtual void setClipboardSnapshot(ClipboardID id, const IClipboard *clipboard, std::shared_ptr<const std::string>)
+  {
+    setClipboard(id, clipboard);
+  }
   void grabClipboard(ClipboardID) override = 0;
   void setClipboardDirty(ClipboardID, bool) override = 0;
   virtual bool usesPhysicalKeyboard() const
