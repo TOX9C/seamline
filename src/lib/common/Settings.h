@@ -39,6 +39,8 @@ public:
     inline static const auto DynamicConnectionRetry = QStringLiteral("client/dynamicConnectionInterval");
     inline static const auto InvertYScroll = QStringLiteral("client/invertYScroll");
     inline static const auto InvertXScroll = QStringLiteral("client/invertXScroll");
+    inline static const auto SmoothScroll = QStringLiteral("client/smoothScroll");
+    inline static const auto MouseGestures = QStringLiteral("client/mouseGestures");
     inline static const auto YScrollScale = QStringLiteral("client/yScrollScale");
     inline static const auto XScrollScale = QStringLiteral("client/xScrollScale");
     inline static const auto LanguageSync = QStringLiteral("client/languageSync");
@@ -300,6 +302,8 @@ private:
     , Client::MicrophoneDevice
     , Client::RemoteHost
     , Client::RecentRemoteHosts
+    , Client::SmoothScroll
+    , Client::MouseGestures
     , Client::YScrollScale
     , Client::XScrollScale
     , Core::CoreMode
@@ -379,6 +383,7 @@ private:
     , Client::InvertYScroll
     , Client::InvertXScroll
     , Client::LanguageSync
+    , Client::MouseGestures
     , Client::XdpClipboardRetried
     , Log::ToFile
     , Log::GuiDebug
@@ -397,6 +402,7 @@ private:
   // When checking the default values this list contains the ones that default to true.
   inline static const QStringList m_defaultTrueValues = {
       Core::UseHooks
+    , Client::SmoothScroll
     , Gui::AutoUpdateCheck
     , Gui::CloseToTray
     , Gui::CloseReminder

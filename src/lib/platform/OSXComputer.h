@@ -10,6 +10,7 @@
 
 #include "deskflow/PlatformComputer.h"
 #include "platform/OSXClipboard.h"
+#include "platform/OSXMouse.h"
 #include "platform/OSXPowerManager.h"
 
 #include <Carbon/Carbon.h>
@@ -110,6 +111,10 @@ private:
   bool updateComputerShape();
   bool updateComputerShape(const CGDirectDisplayID, const CGDisplayChangeSummaryFlags);
   void postMouseEvent(CGPoint &) const;
+  void moveGesture(int dx, int dy) const;
+  void scrollFrame() const;
+  void stopScrolling() const;
+  void stopScrollTimer() const;
 
   // convenience function to send events
   void sendEvent(EventTypes type, void * = nullptr) const;
@@ -239,6 +244,13 @@ private:
   // the display reconfiguration callback writes the list while the event loop reads it
   mutable std::mutex m_displaysMutex;
   std::vector<deskflow::DisplayRect> m_displays;
+
+  const bool m_smoothScroll = Settings::value(Settings::Client::SmoothScroll).toBool();
+  const bool m_mouseGestures = !m_isPrimary && Settings::value(Settings::Client::MouseGestures).toBool();
+  mutable deskflow::OSXMouseGesture m_gesture;
+  mutable deskflow::OSXScroll m_scroll;
+  mutable EventQueueTimer *m_scrollTimer = nullptr;
+  mutable CGEventFlags m_scrollFlags = 0;
 
   // mouse state
   mutable int32_t m_xCursor, m_yCursor;

@@ -472,6 +472,10 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Daemon::LogFile)
     return QStringLiteral("%1/%2-daemon.log").arg(Settings::settingsPath(), kAppId);
 
+#ifdef Q_OS_MACOS
+  if (key == Client::YScrollScale)
+    return 3.0;
+#endif
   if (key == Client::YScrollScale || key == Client::XScrollScale)
     return 1.0;
 

@@ -106,6 +106,8 @@ elseif(APPLE)
     OSXKeyState.h
     OSXMediaKeySupport.h
     OSXMediaKeySupport.m
+    OSXMouse.cpp
+    OSXMouse.h
     OSXPasteboardPeeker.h
     OSXPasteboardPeeker.m
     OSXPowerManager.cpp

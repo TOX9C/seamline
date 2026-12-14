@@ -35,7 +35,8 @@
 #include "platform/OSXPasteboardPeeker.h"
 #include "platform/OSXScreenSaver.h"
 
-#include <AppKit/NSEvent.h>
+#import <AppKit/NSEvent.h>
+#import <AppKit/NSWorkspace.h>
 #include <AvailabilityMacros.h>
 #include <IOKit/hidsystem/event_status_driver.h>
 #include <dispatch/dispatch.h>
@@ -514,8 +515,91 @@ void OSXComputer::postVirtualKey(uint16_t key, bool down)
   m_keyState->postVirtualKey(key, down);
 }
 
+namespace {
+using Action = deskflow::OSXMouseGesture::Action;
+
+void postScroll(QPoint points, CGEventFlags modifiers)
+{
+  if (points.isNull())
+    return;
+  auto event = CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitPixel, 2, points.y(), points.x());
+  if (!event)
+    return;
+  CGEventSetFlags(event, modifiers);
+  CGEventPost(kCGHIDEventTap, event);
+  CFRelease(event);
+}
+
+void shortcut(CGKeyCode key, CGEventFlags flags)
+{
+  const auto down = CGEventCreateKeyboardEvent(nullptr, key, true);
+  const auto up = CGEventCreateKeyboardEvent(nullptr, key, false);
+  if (down && up) {
+    for (auto event : {down, up}) {
+      CGEventSetFlags(event, flags);
+      CGEventPost(kCGHIDEventTap, event);
+    }
+  }
+  if (down)
+    CFRelease(down);
+  if (up)
+    CFRelease(up);
+}
+
+void performGesture(Action action)
+{
+  switch (action) {
+  case Action::LookUp:
+    return shortcut(kVK_ANSI_D, kCGEventFlagMaskCommand | kCGEventFlagMaskControl);
+  case Action::PreviousSpace:
+    return shortcut(kVK_LeftArrow, kCGEventFlagMaskControl);
+  case Action::NextSpace:
+    return shortcut(kVK_RightArrow, kCGEventFlagMaskControl);
+  case Action::MissionControl:
+    return shortcut(kVK_UpArrow, kCGEventFlagMaskControl);
+  case Action::AppExpose:
+    return shortcut(kVK_DownArrow, kCGEventFlagMaskControl);
+  case Action::Apps:
+    dispatch_async(dispatch_get_main_queue(), ^{
+      NSString *path = @"/System/Applications/Apps.app";
+      if (![NSFileManager.defaultManager fileExistsAtPath:path])
+        path = @"/System/Applications/Launchpad.app";
+      [NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:path]];
+    });
+    return;
+  case Action::ShowDesktop:
+    return shortcut(kVK_F11, kCGEventFlagMaskSecondaryFn);
+  case Action::Back:
+    return shortcut(kVK_ANSI_LeftBracket, kCGEventFlagMaskCommand);
+  case Action::Forward:
+    return shortcut(kVK_ANSI_RightBracket, kCGEventFlagMaskCommand);
+  case Action::ZoomIn:
+    return shortcut(kVK_ANSI_Equal, kCGEventFlagMaskCommand);
+  case Action::ZoomOut:
+    return shortcut(kVK_ANSI_Minus, kCGEventFlagMaskCommand);
+  case Action::Pan:
+  case Action::None:
+    return;
+  }
+}
+} // namespace
+
 void OSXComputer::fakeMouseButton(ButtonID id, bool press)
 {
+  if (press)
+    stopScrolling();
+  if (m_mouseGestures) {
+    if (id == kButtonExtra0 || id == kButtonExtra1) {
+      if (m_buttonState.any())
+        m_gesture = {};
+      else
+        performGesture(m_gesture.button(id, press));
+      return;
+    }
+    if (press)
+      m_gesture = {};
+  }
+
   // Buttons are indexed from one, but the button down array is indexed from zero
   uint32_t index = mapDeskflowButtonToMac(id) - kButtonLeft;
   if (index >= NumButtonIDs) {
@@ -599,6 +683,9 @@ void OSXComputer::fakeMouseButton(ButtonID id, bool press)
 
 void OSXComputer::fakeMouseMove(int32_t x, int32_t y)
 {
+  if (m_gesture.active() && m_cursorPosValid)
+    moveGesture(x - m_xCursor, y - m_yCursor);
+
   // synthesize event
   CGPoint pos;
   pos.x = x;
@@ -613,6 +700,9 @@ void OSXComputer::fakeMouseMove(int32_t x, int32_t y)
 
 void OSXComputer::fakeMouseRelativeMove(int32_t dx, int32_t dy) const
 {
+  if (m_gesture.active())
+    moveGesture(dx, dy);
+
   // OS X does not appear to have a fake relative mouse move function.
   // simulate it by getting the current mouse position and adding to
   // that.  this can yield the wrong answer but there's not much else
@@ -635,22 +725,61 @@ void OSXComputer::fakeMouseRelativeMove(int32_t dx, int32_t dy) const
   m_cursorPosValid = false;
 }
 
+void OSXComputer::moveGesture(int dx, int dy) const
+{
+  const auto result = m_gesture.move(dx, dy);
+  if (result.action == Action::Pan)
+    postScroll({0, result.points}, 0);
+  else
+    performGesture(result.action);
+}
+
 void OSXComputer::fakeMouseWheel(ScrollDelta delta) const
 {
-  if (delta.x != 0 || delta.y != 0) {
-    delta = applyScrollModifier(
-        {static_cast<int32_t>(delta.x / s_scrollDelta), static_cast<int32_t>(delta.y / s_scrollDelta)}
-    );
-    // create a scroll event, post it and release it.  not sure if kCGScrollEventUnitLine
-    // is the right choice here over kCGScrollEventUnitPixel
-    CGEventRef scrollEvent = CGEventCreateScrollWheelEvent(nullptr, kCGScrollEventUnitLine, 2, delta.y, delta.x);
+  if (!delta.x && !delta.y)
+    return;
+  if (m_gesture.active()) {
+    performGesture(m_gesture.wheel(delta.y, s_scrollDelta));
+    return;
+  }
 
-    // Fix for sticky keys
-    CGEventFlags modifiers = m_keyState->getModifierStateAsOSXFlags();
-    CGEventSetFlags(scrollEvent, modifiers);
+  const auto flags = m_keyState->getModifierStateAsOSXFlags();
+  if (m_scrollFlags != flags)
+    stopScrolling();
+  m_scrollFlags = flags;
+  constexpr double pointsPerLine = 16;
+  m_scroll.add(delta, m_scrollScale * (pointsPerLine / s_scrollDelta));
+  scrollFrame();
+  if (m_scroll.pending() && !m_scrollTimer) {
+    m_scrollTimer = m_events->newTimer(1.0 / 120, nullptr);
+    m_events->addHandler(EventTypes::Timer, m_scrollTimer, [this](const auto &) { scrollFrame(); });
+  }
+}
 
-    CGEventPost(kCGHIDEventTap, scrollEvent);
-    CFRelease(scrollEvent);
+void OSXComputer::scrollFrame() const
+{
+  if (m_scrollFlags != m_keyState->getModifierStateAsOSXFlags()) {
+    stopScrolling();
+    return;
+  }
+
+  postScroll(m_scroll.takeFrame(m_smoothScroll), m_scrollFlags);
+  if (!m_scroll.pending())
+    stopScrollTimer();
+}
+
+void OSXComputer::stopScrolling() const
+{
+  m_scroll = {};
+  stopScrollTimer();
+}
+
+void OSXComputer::stopScrollTimer() const
+{
+  if (m_scrollTimer) {
+    m_events->removeHandler(EventTypes::Timer, m_scrollTimer);
+    m_events->deleteTimer(m_scrollTimer);
+    m_scrollTimer = nullptr;
   }
 }
 
@@ -761,6 +890,8 @@ void OSXComputer::enable()
 
 void OSXComputer::disable()
 {
+  stopScrolling();
+  m_gesture = {};
   deskflow::showDisplayDrag();
   showCursor();
 
@@ -803,6 +934,8 @@ void OSXComputer::disable()
 
 void OSXComputer::enter()
 {
+  stopScrolling();
+  m_gesture = {};
   m_isOnComputer = true;
   showCursor();
 
@@ -832,6 +965,8 @@ bool OSXComputer::canLeave()
 
 void OSXComputer::leave()
 {
+  stopScrolling();
+  m_gesture = {};
   deskflow::showDisplayDrag();
   hideCursor();
 
