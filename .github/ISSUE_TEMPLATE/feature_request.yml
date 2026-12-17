@@ -1,27 +1,29 @@
 name: Feature request
-description: Had an idea how to improve Deskflow? Share it with us.
-type: "Triage [feature]"
+description: Suggest an improvement or new feature for Seamline.
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time to help us improve Deskflow.
+      value: Thanks for sharing an idea for **Seamline**!
 
   - type: textarea
-    id: request
+    id: problem
     attributes:
-      label: Feature Request
-      description: |
-        Please describe the feature you have in mind.
+      label: What problem would this solve?
+      description: Describe the workflow or frustration on your multi-computer desk.
     validations:
       required: true
 
-  - type: input
-    id: votes
+  - type: textarea
+    id: proposal
     attributes:
-      label: Voting Instructions
-      description: Do not modify these instructions
-      value: |
-        React with :+1: or :-1: to vote on this request
+      label: Proposed solution
+      description: How would you like Seamline to behave?
     validations:
       required: true
 
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Platforms involved, mockups, or references.

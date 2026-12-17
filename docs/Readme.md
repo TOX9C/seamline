@@ -1,11 +1,13 @@
 # Seamline
 
-Seamline is a free and open source keyboard and mouse sharing app. Use one computer's keyboard, mouse, or trackpad to control nearby computers.
+Seamline is a free and open-source software KVM for Windows and macOS, built on [Deskflow](https://github.com/deskflow/deskflow). Share one keyboard, mouse, clipboard, split-display layout, Mac system audio, microphone, and Kanata layout across your desk over one encrypted TLS connection.
 
-Based on [Deskflow](https://github.com/deskflow/deskflow).
+- [Project Home & Downloads](https://github.com/TOX9C/seamline)
+- [Split Displays & Game Lock](fork/split-displays-and-game-lock.md)
+- [Mac System Audio & Microphone Sharing](fork/system-audio.md)
+- [Mac Kanata Keyboard Routing](fork/kanata.md)
+- [Configuration Reference](Configuration.md)
 
-[Project home and support](https://github.com/TOX9C/seamline#support)
+## Reporting Security Issues
 
-## Reporting security issues
-
-Check [Security](Security.md) to find out how to report security issues.
+Check [Security](Security.md) to report security issues privately.

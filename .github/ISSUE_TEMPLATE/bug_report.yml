@@ -1,104 +1,92 @@
 name: Bug report
-description: If you find a bug in Deskflow, please let us know so we can fix it.
-type: "Triage [bug]"
+description: Report a bug or regression in Seamline.
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to help us improve Deskflow.
+        Thanks for helping improve **Seamline**!
 
-        <b>Sanity checks</b>
         > [!IMPORTANT]
-        > 1. Try the latest [continuous build](https://github.com/deskflow/deskflow/releases).
-        > 2. Wayland users, please review the [known issues](https://github.com/deskflow/deskflow/discussions/7499).
-        > 3. macOS users, if the app crashes, try [Apple's solution](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
-        > 4. Search for existing issues and avoid creating duplicates.
-        > 5. Provide descriptive title for this issue.
+        > 1. Try the latest [continuous build](https://github.com/TOX9C/seamline/releases).
+        > 2. On macOS, make sure Gatekeeper quarantine was cleared (`xattr -dr com.apple.quarantine /Applications/Seamline.app`) and required permissions (Accessibility, Local Network, Audio/Mic) are granted.
+        > 3. Search [existing issues](https://github.com/TOX9C/seamline/issues) before creating a duplicate.
 
   - type: checkboxes
-    id: sanity-checks
+    id: checks
     attributes:
-      label: Before reporting a bug, please complete the sanity checks above.
-      description: This helps us triage and resolve issues more efficiently.
+      label: Pre-flight checks
       options:
-        - label: I have done the sanity checks, and my issue persists.
+        - label: I tested the latest Seamline continuous build and the issue still reproduces.
           required: true
-
-  - type: checkboxes
-    id: similar-issues
-    attributes:
-      label: Before raising this issue, please check for existing issues
-      description: Please be sure you have checked for similar issues before reporting
-      options:
-        - label: I have checked for similar issues before reporting
+        - label: I searched existing issues for duplicates.
           required: true
 
   - type: textarea
     id: version
     attributes:
-      label: Deskflow version info
-      description: Please paste only the Deskflow version info, accessible via the **Help** menu in the **About** dialog using the **Copy version info** button.
+      label: Seamline version info
+      description: Paste the output from **Help → About → Copy version info** (for both computers if possible).
       placeholder: |
-        Deskflow: 1.2.3.4 (deadc0de)
-        Qt: 3.2.1
-        System: Hannah Montana Linux (Workstation Edition)
-        Session: Unity (Compiz)
+        Seamline: 1.x.x (abcdef0)
+        Qt: 6.x.x
+        System: Windows 11 / macOS 15
+        CI build: 34 (...)
     validations:
       required: true
 
   - type: dropdown
-    id: build
+    id: area
     attributes:
-      label: Build types
-      description: What kind of builds are you running for all servers and clients?
+      label: Affected area
       multiple: true
       options:
-        - Official release (installer/package from GitHub releases)
-        - Community package (apt, dnf, pacman/aur, brew, etc.)
-        - Local developer build (built it myself)
-        - Other (please specify)
+        - Input sharing / cursor / clipboard
+        - Split-display layout or cross-display window drag
+        - Game Lock (Windows)
+        - Mac system audio streaming / per-app mixer
+        - Mac microphone sharing / VB-CABLE
+        - Kanata physical keyboard routing
+        - Smooth scrolling / Mac side-button gestures
+        - UI / theme / tray icon
+        - Installer / auto-updater
+        - Other
     validations:
       required: true
 
   - type: textarea
-    id: config
+    id: setup
     attributes:
-      label: Deskflow configuration
-      description: |
-        Please provide a very brief description of your configuration.
-        There is no need to provide operating system details here, as they are included when you paste the version info in the **Deskflow version info** section above.
-        If you're using Linux, please provide the name of the distribution.
+      label: Desk setup
+      description: Briefly describe your computers, roles (server vs. client), and monitor arrangement.
       placeholder: |
-        - Windows 11 server, Ubuntu client, and macOS 15 client
-        - Each computer has a single monitor
-        - Windows is in the center, Ubuntu is on the left, and macOS is on the right
+        - Windows 11 x64 (Primary / Server) in the center
+        - macOS 15 Apple Silicon (Client) with built-in display on the left and external monitor on the right
+        - TLS + peer approval enabled
     validations:
       required: true
 
   - type: textarea
     id: repro-steps
     attributes:
-      label: What steps will reproduce the problem?
-      description: |
-        Please list the _numbered steps_ to reproduce the issue.
-        If you're not sure, please provide as much detail as possible.
+      label: Steps to reproduce
+      description: List the steps that trigger the issue, plus what you expected vs. what happened.
       placeholder: |
-        1. Start Deskflow
-        2. Click 'Configure Server'
-        3. Click 'Apply'
+        1. Connect Mac client to Windows server
+        2. Enable ...
+        3. Observe ...
+    validations:
+      required: true
 
   - type: textarea
     id: logs
     attributes:
       label: Log output
-      description: |
-        Please copy and paste any relevant log output.
-        This will be automatically formatted into code, so no need for backticks.
+      description: Relevant log lines (Debug log level helps most). Wrapped in a collapsible block automatically.
       value: |
-        <details><summary><h3> Show log </h3></summary>
+        <details><summary>Show log</summary>
 
-        <!-- Please paste your log into the code block below -->
-        ```ceylon
+        ```text
 
         ```
 
@@ -107,25 +95,5 @@ body:
   - type: textarea
     id: additional-info
     attributes:
-      label: Additional information
-      description: |
-        Please provide any additional information that may help us understand the issue.
-        This could include screenshots, error messages, or anything else you think is relevant.
-        - Any ideas about what maybe causing the problem?
-        - Any workarounds that you've discovered?
-        - What other apps are you running?
-        - Does the issue stop you using Deskflow entirely?
-        - Did restarting Deskflow or the computer help?
-        - Are the locales matching across all your systems?
-        - Anything else you can think of?
-
-
-  - type: input
-    id: votes
-    attributes:
-      label: Have this issue yourself
-      description: Do not modify these instructions
-      value: |
-        React with :+1: if you have this issue. Only comment if you have new information to provide about the issue.
-    validations:
-      required: true
+      label: Additional context
+      description: Screenshots, workarounds, or any other details that might help.

@@ -1,15 +1,11 @@
-## Description
-<!--- Describe what your changes do -->
+## Summary
+<!-- Describe what this pull request changes and why -->
 
-## AI tools used for this PR
-<!--- If any AI tools were used to create this PR you must tell us  -->
-<!--- Include the model version as well as what it was used for  -->
+## Related Issues
+<!-- Example: Fixes #12 -->
 
-## Fixed/related issues
-<!--- If fixing an issue you must add a `fixes` line for each issues fixed-->
-<!--- Example, if fixing Issues #1234 you would add -->
-<!--- fixes: #1234 -->
-
-## How has this been tested?
-<!--- Please describe how you tested your changes -->
-<!--- Include details of your testing environment -->
+## Testing
+<!-- Describe what platforms, unit tests, and two-computer checks you ran -->
+- [ ] Built cleanly with warnings as errors
+- [ ] Unit tests pass
+- [ ] REUSE headers / `REUSE.toml` updated for any new files
