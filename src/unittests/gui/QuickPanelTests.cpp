@@ -34,6 +34,15 @@ class QuickPanelTests : public QObject
 {
   Q_OBJECT
   QTemporaryDir m_dir;
+
+  static void
+  checkSummary(const QLabel *label, const QString &expected, Qt::TextElideMode mode, const QString &toolTip = {})
+  {
+    QVERIFY(label);
+    QCOMPARE(label->toolTip(), toolTip.isEmpty() ? expected : toolTip);
+    QCOMPARE(label->text(), label->fontMetrics().elidedText(expected, mode, 200));
+  }
+
 private Q_SLOTS:
   void initTestCase()
   {
@@ -56,8 +65,7 @@ private Q_SLOTS:
     panel.show();
     QCoreApplication::processEvents();
     auto *status = panel.findChild<QLabel *>("status");
-    QVERIFY(status);
-    QCOMPARE(status->text(), "Connected to MacBook Air");
+    checkSummary(status, "Connected to MacBook Air", Qt::ElideRight);
     auto *toggle = panel.findChild<QPushButton *>("toggle");
     QVERIFY(toggle);
     QSignalSpy spy(&panel, &QuickPanel::toggleSharing);
@@ -79,9 +87,8 @@ private Q_SLOTS:
     QVERIFY(connection);
     QCOMPARE(connection->accessibleName(), "Receiving from Office.local");
     auto *detail = panel.findChild<QLabel *>("detail");
-    QVERIFY(detail);
-    QCOMPARE(status->text(), "Connected to Office.local");
-    QCOMPARE(detail->text(), "Cross the screen edge to switch");
+    checkSummary(status, "Connected to Office.local", Qt::ElideRight);
+    checkSummary(detail, "Cross the screen edge to switch", Qt::ElideMiddle, "Receiving from Office.local");
     // the tools sit in one bar along the bottom, in a fixed order
     QStringList tools;
     for (const auto *tool : panel.findChild<QWidget *>("toolbar")->findChildren<QToolButton *>())
@@ -95,8 +102,8 @@ private Q_SLOTS:
     panel.refresh(
         config, Settings::CoreMode::Client, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
     );
-    QCOMPARE(status->text(), "Paused");
-    QCOMPARE(detail->text(), "Nothing is shared right now");
+    checkSummary(status, "Paused", Qt::ElideRight);
+    checkSummary(detail, "Nothing is shared right now", Qt::ElideMiddle);
     panel.refresh(
         config, Settings::CoreMode::None, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
     );
@@ -511,10 +518,10 @@ private Q_SLOTS:
     const auto *status = panel.findChild<QLabel *>("status");
     const auto *detail = panel.findChild<QLabel *>("detail");
     show({true, "game: valorant.exe"});
-    QCOMPARE(status->text(), "Cursor locked");
-    QCOMPARE(detail->text(), "Held by valorant");
+    checkSummary(status, "Cursor locked", Qt::ElideRight);
+    checkSummary(detail, "Held by valorant", Qt::ElideMiddle);
     show({});
-    QCOMPARE(status->text(), "Connected to Laptop");
+    checkSummary(status, "Connected to Laptop", Qt::ElideRight);
   }
 
   void advancedPreferencesOpenUnmodified()

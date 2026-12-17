@@ -344,6 +344,7 @@ void QuickPanel::refresh(
     detail = tr("Nothing is shared right now");
   else
     detail = client ? tr("Looking for %1").arg(host) : tr("Open Seamline on the other computer");
+  m_detail->ensurePolished();
   m_detail->setText(m_detail->fontMetrics().elidedText(detail, Qt::ElideMiddle, kSummaryWidth));
   m_detail->setToolTip(connected && !locked ? summary : detail);
   if (server) {
