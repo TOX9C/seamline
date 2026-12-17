@@ -9,6 +9,7 @@
 #include "gui/config/ServerConfig.h"
 #include "gui/dialogs/QuickDialogs.h"
 #include "gui/dialogs/SettingsDialog.h"
+#include "gui/update/Updater.h"
 #include "gui/widgets/QuickPanel.h"
 
 #include <QCheckBox>
@@ -24,6 +25,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 
 using namespace deskflow::gui;
 using namespace deskflow::core;
@@ -55,7 +57,7 @@ private Q_SLOTS:
     QCoreApplication::processEvents();
     auto *status = panel.findChild<QLabel *>("status");
     QVERIFY(status);
-    QCOMPARE(status->text(), "Connected");
+    QCOMPARE(status->text(), "Connected to MacBook Air");
     auto *toggle = panel.findChild<QPushButton *>("toggle");
     QVERIFY(toggle);
     QSignalSpy spy(&panel, &QuickPanel::toggleSharing);
@@ -73,14 +75,28 @@ private Q_SLOTS:
     panel.refresh(config, Settings::CoreMode::Client, ProcessState::Started, ConnectionState::Connected, {}, {}, true);
     QVERIFY(clipboard->isHidden());
     QVERIFY(layout->isHidden());
-    auto *seam = panel.findChild<QWidget *>("seam");
-    QVERIFY(seam);
-    QCOMPARE(seam->accessibleName(), "Receiving from Office.local");
+    auto *connection = panel.findChild<QWidget *>("connection");
+    QVERIFY(connection);
+    QCOMPARE(connection->accessibleName(), "Receiving from Office.local");
+    auto *detail = panel.findChild<QLabel *>("detail");
+    QVERIFY(detail);
+    QCOMPARE(status->text(), "Connected to Office.local");
+    QCOMPARE(detail->text(), "Cross the screen edge to switch");
+    // the tools sit in one bar along the bottom, in a fixed order
+    QStringList tools;
+    for (const auto *tool : panel.findChild<QWidget *>("toolbar")->findChildren<QToolButton *>())
+      if (tool->isVisibleTo(&panel))
+        tools << tool->accessibleName();
+    QStringList expected{"Connection", "Security", "Software update", "Logs", "Preferences"};
+    if (!update::Updater::supported())
+      expected.removeOne("Software update");
+    QCOMPARE(tools, expected);
     panel.adjustSize();
     panel.refresh(
         config, Settings::CoreMode::Client, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
     );
     QCOMPARE(status->text(), "Paused");
+    QCOMPARE(detail->text(), "Nothing is shared right now");
     panel.refresh(
         config, Settings::CoreMode::None, ProcessState::Stopped, ConnectionState::Disconnected, {}, {}, false
     );
@@ -303,6 +319,10 @@ private Q_SLOTS:
     panel.refreshAppearance();
     QVERIFY(panel.styleSheet() != dark);
     QCOMPARE(Settings::value(Settings::Gui::Appearance).toString(), "light");
+    // a token whose name begins with another's still becomes its own colour
+    QVERIFY(QColor::isValidColorName(theme::css("@buttonLine")));
+    QVERIFY(theme::color("@buttonLine") != theme::color("@button"));
+    QCOMPARE(theme::css("border:1px solid @buttonLine;"), "border:1px solid " + theme::css("@buttonLine") + ";");
     Settings::setValue(Settings::Gui::Appearance, original);
     theme::apply();
   }
@@ -494,7 +514,7 @@ private Q_SLOTS:
     QCOMPARE(status->text(), "Cursor locked");
     QCOMPARE(detail->text(), "Held by valorant");
     show({});
-    QCOMPARE(status->text(), "Connected");
+    QCOMPARE(status->text(), "Connected to Laptop");
   }
 
   void advancedPreferencesOpenUnmodified()

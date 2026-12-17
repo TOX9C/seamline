@@ -18,7 +18,6 @@ enum class Symbol
 {
   Game,
   Display,
-  Keyboard,
   Clipboard,
   Audio,
   Microphone,

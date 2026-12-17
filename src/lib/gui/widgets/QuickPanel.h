@@ -17,6 +17,7 @@
 #include <QWidget>
 
 class QComboBox;
+class QGridLayout;
 class QLabel;
 class QPushButton;
 class ServerConfig;
@@ -24,8 +25,9 @@ class ServerConfig;
 namespace deskflow::gui {
 
 class AudioControls;
-class PanelRow;
-class SeamView;
+class PanelTile;
+class PanelTool;
+class StatusDot;
 class QuickPanel : public QWidget
 {
   Q_OBJECT
@@ -61,27 +63,36 @@ protected:
   void showEvent(QShowEvent *event) override;
 
 private:
-  void refreshSeam(
+  //! Shows who is on the other side and returns it in words
+  QString refreshConnection(
       Settings::CoreMode mode, bool configured, bool running, bool connected, bool locked, const QStringList &clients
   );
+  //! Places the tiles that apply two to a row
+  void arrangeTiles();
   void refreshMicrophone();
   void refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState);
 
-  SeamView *m_seam;
+  QWidget *m_connection;
+  StatusDot *m_dot;
   QWidget *m_sharing;
-  QPushButton *m_settings;
+  PanelTool *m_settings;
   QLabel *m_status;
   QLabel *m_detail;
   QPushButton *m_toggle;
-  PanelRow *m_game;
-  PanelRow *m_layout;
-  PanelRow *m_clipboard;
-  PanelRow *m_sendAudio;
-  PanelRow *m_playAudio;
+  PanelTile *m_game;
+  PanelTile *m_layout;
+  PanelTile *m_clipboard;
+  PanelTile *m_sendAudio;
+  PanelTile *m_playAudio;
   AudioControls *m_audioControls;
-  PanelRow *m_microphone;
+  PanelTile *m_microphone;
   QComboBox *m_input;
   QWidget *m_inputRow;
+  QLabel *m_inputIcon;
+  QWidget *m_levels;
+  QWidget *m_volumeRow;
+  QLabel *m_volumeIcon;
+  QGridLayout *m_tiles;
   int m_contentHeight = 0;
 #ifdef Q_OS_MACOS
   QList<audio::Microphone> m_devices;
@@ -89,10 +100,10 @@ private:
   bool m_connected = false;
   bool m_busy = false;
   QString m_microphoneState;
-  PanelRow *m_setup;
-  QPushButton *m_security;
-  QPushButton *m_logs;
-  PanelRow *m_update;
+  PanelTool *m_setup;
+  PanelTool *m_security;
+  PanelTool *m_logs;
+  PanelTool *m_update;
 };
 
 } // namespace deskflow::gui

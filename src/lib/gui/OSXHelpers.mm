@@ -97,6 +97,11 @@ bool showOSXNotification(const QString &title, const QString &body)
   return true;
 }
 
+bool isOSXReduceMotion()
+{
+  return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+}
+
 bool isOSXInterfaceStyleDark()
 {
   // Implementation from http://stackoverflow.com/a/26472651

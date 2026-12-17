@@ -2481,18 +2481,6 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This Mac</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This PC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>This computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Display layout</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2561,10 +2549,6 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Connected</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Cursor locked</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2617,23 +2601,11 @@ Enabling this setting will disable the server config GUI.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Other computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Not connected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Keyboard and mouse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Not connected to %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 computers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2790,6 +2762,10 @@ Enabling this setting will disable the server config GUI.</source>
     </message>
     <message>
         <source>Open Seamline on the other computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connected to %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

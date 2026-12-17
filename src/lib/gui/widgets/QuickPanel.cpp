@@ -5,7 +5,7 @@
 
 #include "QuickPanel.h"
 #include "AudioControls.h"
-#include "SeamView.h"
+#include "PanelParts.h"
 #include "Symbols.h"
 #include "common/PlatformInfo.h"
 #include "gui/Theme.h"
@@ -15,12 +15,12 @@
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QComboBox>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHash>
 #include <QIcon>
 #include <QLabel>
 #include <QOperatingSystemVersion>
-#include <QPainter>
 #include <QPushButton>
 #include <QShowEvent>
 #include <QStyle>
@@ -33,27 +33,8 @@
 namespace deskflow::gui {
 namespace {
 
-constexpr int kDetailWidth = 240;
-//! Where the text of a row starts, which the controls below it line up with
-constexpr int kTextInset = 46;
-
-QPixmap switchPixmap(bool on, bool enabled)
-{
-  constexpr qreal kRatio = 3;
-  QPixmap pixmap(QSize(38, 22) * kRatio);
-  pixmap.setDevicePixelRatio(kRatio);
-  pixmap.fill(Qt::transparent);
-  QPainter painter(&pixmap);
-  painter.setRenderHint(QPainter::Antialiasing);
-  painter.setPen(Qt::NoPen);
-  painter.setOpacity(enabled ? 1 : .5);
-  painter.setBrush(theme::color(on ? "@primary" : "@control"));
-  painter.drawRoundedRect(QRectF(0, 0, 38, 22), 11, 11);
-  painter.setBrush(Qt::white);
-  painter.drawEllipse(QRectF(on ? 18 : 2, 2, 18, 18));
-  return pixmap;
-}
-
+//! How wide the headline and the line under it may grow before they are cut short
+constexpr int kSummaryWidth = 200;
 //! What holds the cursor, in words: the app without its path or ".exe"
 QString lockDetail(const QString &reason)
 {
@@ -64,147 +45,7 @@ QString lockDetail(const QString &reason)
                        : QuickPanel::tr("Held by %1").arg(QuickPanel::appName(app));
 }
 
-QString thisComputer()
-{
-  return deskflow::platform::isMac()       ? QuickPanel::tr("This Mac")
-         : deskflow::platform::isWindows() ? QuickPanel::tr("This PC")
-                                           : QuickPanel::tr("This computer");
-}
-
 } // namespace
-
-//! A rounded group that draws a hairline above each row but its first
-class PanelCard final : public QWidget
-{
-public:
-  using QWidget::QWidget;
-
-protected:
-  void paintEvent(QPaintEvent *) override
-  {
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(theme::color("@card"));
-    painter.drawRoundedRect(rect(), 13, 13);
-    int first = height();
-    const auto rows = findChildren<QPushButton *>(Qt::FindDirectChildrenOnly);
-    for (const auto *row : rows)
-      if (row->isVisible())
-        first = std::min(first, row->y());
-    for (const auto *row : rows)
-      if (row->isVisible() && row->y() > first)
-        painter.fillRect(QRect(kTextInset, row->y(), width() - kTextInset, 1), theme::color("@line"));
-  }
-};
-
-class PanelRow final : public QPushButton
-{
-public:
-  PanelRow(Symbol icon, const QString &title, QWidget *parent)
-      : QPushButton(parent),
-        m_icon(icon),
-        m_image{new QLabel(this)},
-        m_note{new QLabel(this)},
-        m_value{new QLabel(this)},
-        m_arrow{new QLabel(this)}
-  {
-    setObjectName("panelRow");
-    setProperty("role", "row");
-    setAccessibleName(title);
-    setFlat(true);
-    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    m_note->setObjectName("rowNote");
-    m_note->setTextFormat(Qt::PlainText);
-    m_note->hide();
-    m_value->setObjectName("rowValue");
-    m_value->setTextFormat(Qt::PlainText);
-
-    auto *text = new QVBoxLayout;
-    text->setSpacing(1);
-    text->addStretch();
-    text->addWidget(new QLabel(title, this));
-    text->addWidget(m_note);
-    text->addStretch();
-    auto *box = new QHBoxLayout(this);
-    box->setContentsMargins(13, 6, 13, 6);
-    box->setSpacing(12);
-    box->addWidget(m_image);
-    box->addLayout(text, 1);
-    box->addWidget(m_value, 0, Qt::AlignRight | Qt::AlignVCenter);
-    box->addWidget(m_arrow);
-
-    if (icon == Symbol::Clipboard || icon == Symbol::Audio || icon == Symbol::Microphone) {
-      setCheckable(true);
-      setChecked(icon == Symbol::Clipboard);
-      m_arrow->hide();
-      connect(this, &QPushButton::toggled, this, &PanelRow::refreshIcon);
-    }
-    for (auto *child : findChildren<QLabel *>())
-      child->setAttribute(Qt::WA_TransparentForMouseEvents);
-  }
-
-  void refreshIcon()
-  {
-    const bool on = isCheckable() && isChecked() && isEnabled();
-    m_image->setPixmap(symbolPixmap(m_icon, 20, on ? "@accent" : "@muted"));
-    m_arrow->setPixmap(symbolPixmap(Symbol::Chevron, 12, "@muted"));
-    if (isCheckable())
-      m_value->setPixmap(switchPixmap(isChecked(), isEnabled()));
-  }
-
-  QSize sizeHint() const override
-  {
-    return layout()->sizeHint().expandedTo(QSize(0, m_note->isHidden() ? 44 : 54));
-  }
-
-  //! \p role is "action" for a value that asks for a click, "warning" or "danger" to draw the eye
-  void setValue(const QString &value, const QString &role = {})
-  {
-    m_value->setText(value);
-    theme::setRole(m_value, role);
-    m_value->updateGeometry();
-    setAccessibleDescription(value);
-  }
-
-  //! A second line under the title, gone when \p note is empty
-  void setNote(const QString &note)
-  {
-    m_note->setText(m_note->fontMetrics().elidedText(note, Qt::ElideRight, 190));
-    m_note->setVisible(!note.isEmpty());
-    updateGeometry();
-  }
-
-  //! A busy row keeps its look but takes no clicks
-  void setBusy(bool busy)
-  {
-    setAttribute(Qt::WA_TransparentForMouseEvents, busy);
-    setFocusPolicy(busy ? Qt::NoFocus : Qt::StrongFocus);
-  }
-
-  //! Only a row that opens something points at it
-  void setOpens(bool opens)
-  {
-    m_arrow->setVisible(opens);
-  }
-
-protected:
-  void changeEvent(QEvent *event) override
-  {
-    QPushButton::changeEvent(event);
-    if (event->type() == QEvent::EnabledChange) {
-      setCursor(isEnabled() ? Qt::PointingHandCursor : Qt::ArrowCursor);
-      refreshIcon();
-    }
-  }
-
-private:
-  Symbol m_icon;
-  QLabel *m_image;
-  QLabel *m_note;
-  QLabel *m_value;
-  QLabel *m_arrow;
-};
 
 QString QuickPanel::appName(const QString &executable)
 {
@@ -227,38 +68,67 @@ void QuickPanel::refreshAppearance()
 {
   setStyleSheet(theme::css(QStringLiteral(R"(
    #quickPanel { background:@window; }
-   #quickPanel QLabel { font-size:14px; font-weight:500; }
-   #quickPanel QLabel#status { font-family:"Seamline Display"; font-size:25px; font-weight:400; }
-   #quickPanel QLabel#detail { font-size:13px; font-weight:400; color:@muted; }
-   #quickPanel QPushButton[role="row"] {
-     padding:0; margin:3px; border:1px solid transparent; border-radius:10px; background:transparent;
+   #quickPanel QLabel { font-size:13px; }
+   #quickPanel QWidget#connection, #quickPanel QWidget#levels, #quickPanel QWidget#toolbar {
+     background:@card; border-radius:12px;
    }
-   #quickPanel QPushButton[role="row"]:hover { background:@hover; }
-   #quickPanel QPushButton[role="row"]:focus { border-color:@accent; }
+   #quickPanel QLabel#status { font-size:15px; font-weight:600; }
+   #quickPanel QLabel#detail { font-size:12px; color:@muted; }
+   #quickPanel QPushButton[role="tile"] { background:@card; border:1px solid transparent; border-radius:14px; padding:0; }
+   #quickPanel QPushButton[role="tile"]:hover { background:@hover; }
+   #quickPanel QPushButton[role="tile"]:focus { border-color:@accent; }
+   #quickPanel QPushButton[role="tileOn"] { background:@primary; border:1px solid @primary; border-radius:14px; padding:0; }
+   #quickPanel QPushButton[role="tileOn"]:hover { background:@pressed; border-color:@pressed; }
+   #quickPanel QPushButton[role="tileOn"]:focus { border-color:white; }
+   #quickPanel QLabel#tileTitle { font-size:13px; font-weight:600; }
+   #quickPanel QLabel#tileDetail { font-size:12px; color:@muted; }
+   #quickPanel QLabel#tileDetail[role="warning"] { color:@warning; }
+   #quickPanel QLabel#tileDetail[role="danger"] { color:@danger; }
+   #quickPanel QPushButton[role="tileOn"] QLabel#tileTitle { color:white; }
+   #quickPanel QPushButton[role="tileOn"] QLabel#tileDetail { color:rgba(255, 255, 255, 215); }
+   #quickPanel QLabel#tileTitle:disabled, #quickPanel QLabel#tileDetail:disabled { color:@disabled; }
    #quickPanel QComboBox { background:@tint; border-color:transparent; font-size:13px; }
    #quickPanel QComboBox:hover { border-color:@field; }
    #quickPanel QComboBox:focus { border-color:@accent; }
-   #quickPanel QPushButton#appMixer { background:@tint; padding:4px 10px; font-size:12px; }
-   #quickPanel QPushButton#appMixer:hover { border-color:@field; }
-   #quickPanel QPushButton#footer { color:@muted; font-size:12px; padding:5px 7px; }
-   #quickPanel QPushButton#footer:hover { color:@ink; }
-   #quickPanel QPushButton#footer:disabled { color:@disabled; }
-   #quickPanel QPushButton#toggle { color:@ink; font-weight:600; padding:8px 18px; border-radius:10px; border-color:transparent; }
+   #quickPanel QPushButton#appMixer { color:@ink; background:@button; border-color:@buttonLine; padding:4px 10px; font-size:12px; }
+   #quickPanel QPushButton#appMixer:hover { background:@buttonHover; }
+   #quickPanel QPushButton#toggle { font-weight:600; padding:5px 14px; }
    #quickPanel QPushButton#toggle:focus { border-color:@accent; }
    #quickPanel QPushButton#toggle:disabled { color:@disabled; }
-   #quickPanel QPushButton#toggle[role="start"] { color:white; background:@primary; }
+   #quickPanel QPushButton#toggle[role="start"] { color:white; background:@primary; border-color:@primary; }
    #quickPanel QPushButton#toggle[role="start"]:hover { background:@pressed; }
-   #quickPanel QLabel#rowNote { color:@muted; font-size:12px; font-weight:400; }
-   #quickPanel QLabel#rowValue { color:@muted; font-size:13px; font-weight:400; }
-   #quickPanel QLabel#rowValue[role="action"] { color:white; background:@primary; border-radius:8px; padding:5px 12px; font-weight:600; }
-   #quickPanel QLabel#rowValue[role="warning"] { color:@warning; font-weight:500; }
-   #quickPanel QLabel#rowValue[role="danger"] { color:@danger; font-weight:500; }
+   #quickPanel QToolButton {
+     color:@muted; background:transparent; border:1px solid transparent; border-radius:9px;
+     font-size:11px; padding:6px 0 5px 0;
+   }
+   #quickPanel QToolButton:hover { color:@ink; background:@hover; }
+   #quickPanel QToolButton:focus { border-color:@accent; }
+   #quickPanel QToolButton:disabled { color:@disabled; }
+   #quickPanel QToolButton[tone="action"] { color:@accent; font-weight:600; }
+   #quickPanel QToolButton[tone="danger"] { color:@danger; }
   )")));
-  m_settings->setIcon(QIcon(symbolPixmap(Symbol::Gear, 16, "@muted")));
-  m_security->setIcon(QIcon(symbolPixmap(Symbol::Shield, 16, "@muted")));
-  m_logs->setIcon(QIcon(symbolPixmap(Symbol::Logs, 16, "@muted")));
-  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_microphone, m_setup, m_update})
-    row->refreshIcon();
+  m_volumeIcon->setPixmap(symbolPixmap(Symbol::Audio, 16, "@muted"));
+  m_inputIcon->setPixmap(symbolPixmap(Symbol::Microphone, 16, "@muted"));
+  for (auto *tile : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_microphone})
+    tile->refreshAppearance();
+  for (auto *tool : {m_setup, m_security, m_update, m_logs, m_settings})
+    tool->refreshAppearance();
+}
+
+void QuickPanel::arrangeTiles()
+{
+  QList<PanelTile *> shown;
+  for (auto *tile : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_microphone}) {
+    m_tiles->removeWidget(tile);
+    if (!tile->isHidden())
+      shown << tile;
+  }
+  for (qsizetype i = 0; i < shown.size(); ++i) {
+    // a tile left over at the end takes the whole row rather than leave a hole beside it
+    const bool alone = i == shown.size() - 1 && i % 2 == 0;
+    m_tiles->addWidget(shown.at(i), static_cast<int>(i / 2), static_cast<int>(i % 2), 1, alone ? 2 : 1);
+  }
+  m_sharing->setVisible(!shown.isEmpty());
 }
 
 bool QuickPanel::event(QEvent *event)
@@ -285,16 +155,23 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   setFocusPolicy(Qt::ClickFocus);
   setMinimumWidth(380);
   auto *body = new QVBoxLayout(this);
-  body->setContentsMargins(16, 6, 16, 10);
-  body->setSpacing(12);
-  m_seam = new SeamView(this);
-  body->addWidget(m_seam);
-  auto *summary = new QHBoxLayout;
+  body->setContentsMargins(14, 8, 14, 12);
+  body->setSpacing(10);
+  m_connection = new QWidget(this);
+  m_connection->setObjectName("connection");
+  m_connection->setAttribute(Qt::WA_StyledBackground);
+  body->addWidget(m_connection);
+  auto *summary = new QHBoxLayout(m_connection);
+  summary->setContentsMargins(14, 14, 12, 14);
   summary->setSpacing(10);
+  m_dot = new StatusDot(this);
+  summary->addWidget(m_dot, 0, Qt::AlignVCenter);
   auto *labels = new QVBoxLayout;
   labels->setSpacing(1);
   m_status = new QLabel(this);
   m_status->setObjectName("status");
+  m_status->setTextFormat(Qt::PlainText);
+  m_status->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
   m_detail = new QLabel(this);
   m_detail->setObjectName("detail");
   m_detail->setTextFormat(Qt::PlainText);
@@ -304,48 +181,58 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   summary->addLayout(labels, 1);
   m_toggle = new QPushButton(this);
   m_toggle->setObjectName("toggle");
-  summary->addWidget(m_toggle);
-  summary->setContentsMargins(3, 2, 0, 4);
-  body->addLayout(summary);
+  summary->addWidget(m_toggle, 0, Qt::AlignVCenter);
   connect(m_toggle, &QPushButton::clicked, this, &QuickPanel::toggleSharing);
-  auto card = [&] {
-    auto *box = new PanelCard(this);
-    auto *rows = new QVBoxLayout(box);
-    rows->setSpacing(0);
-    rows->setContentsMargins(0, 0, 0, 0);
-    body->addWidget(box);
-    return rows;
-  };
-  auto *rows = card();
-  m_sharing = rows->parentWidget();
-  m_game = new PanelRow(Symbol::Game, tr("Game Lock"), this);
-  m_layout = new PanelRow(Symbol::Display, tr("Display layout"), this);
+  m_sharing = new QWidget(this);
+  m_tiles = new QGridLayout(m_sharing);
+  m_tiles->setContentsMargins(0, 0, 0, 0);
+  m_tiles->setSpacing(8);
+  m_tiles->setColumnStretch(0, 1);
+  m_tiles->setColumnStretch(1, 1);
+  body->addWidget(m_sharing);
+  m_game = new PanelTile(Symbol::Game, tr("Game Lock"), false, m_sharing);
+  m_layout = new PanelTile(Symbol::Display, tr("Display layout"), false, m_sharing);
   m_layout->setObjectName("displayLayout");
-  m_clipboard = new PanelRow(Symbol::Clipboard, tr("Share clipboard"), this);
+  m_clipboard = new PanelTile(Symbol::Clipboard, tr("Share clipboard"), true, m_sharing);
   m_clipboard->setObjectName("clipboard");
-  m_sendAudio = new PanelRow(Symbol::Audio, tr("Send system audio"), this);
-  m_playAudio = new PanelRow(Symbol::Audio, tr("Play client audio"), this);
-  for (auto *row : {m_sendAudio, m_playAudio})
-    connect(row, &QPushButton::clicked, this, &QuickPanel::audioChanged);
-  m_setup = new PanelRow(Symbol::Setup, tr("Connection"), this);
-  for (auto *row : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio})
-    rows->addWidget(row);
-  m_audioControls = new AudioControls(this);
-  rows->addWidget(m_audioControls);
-  m_microphone = new PanelRow(
-      Symbol::Microphone, deskflow::platform::isWindows() ? tr("Receive microphone") : tr("Share microphone"), this
+  m_clipboard->setChecked(true);
+  m_sendAudio = new PanelTile(Symbol::Audio, tr("Send system audio"), true, m_sharing);
+  m_playAudio = new PanelTile(Symbol::Audio, tr("Play client audio"), true, m_sharing);
+  for (auto *tile : {m_sendAudio, m_playAudio})
+    connect(tile, &QPushButton::clicked, this, &QuickPanel::audioChanged);
+  m_microphone = new PanelTile(
+      Symbol::Microphone, deskflow::platform::isWindows() ? tr("Receive microphone") : tr("Share microphone"), true,
+      m_sharing
   );
   m_microphone->setObjectName("microphone");
-  rows->addWidget(m_microphone);
+  // each refresh shows the tiles that apply and places them; until then none is on screen
+  for (auto *tile : {m_game, m_layout, m_clipboard, m_sendAudio, m_playAudio, m_microphone})
+    tile->hide();
+  m_levels = new QWidget(this);
+  m_levels->setObjectName("levels");
+  m_levels->setAttribute(Qt::WA_StyledBackground);
+  auto *levels = new QVBoxLayout(m_levels);
+  levels->setContentsMargins(12, 10, 12, 10);
+  levels->setSpacing(10);
+  body->addWidget(m_levels);
+  const auto levelRow = [this, levels](QWidget *control, QLabel *&icon) {
+    auto *row = new QWidget(m_levels);
+    auto *line = new QHBoxLayout(row);
+    line->setContentsMargins(0, 0, 0, 0);
+    line->setSpacing(10);
+    icon = new QLabel(row);
+    line->addWidget(icon);
+    line->addWidget(control, 1);
+    levels->addWidget(row);
+    return row;
+  };
+  m_audioControls = new AudioControls(this);
+  m_volumeRow = levelRow(m_audioControls, m_volumeIcon);
   m_input = new QComboBox(this);
   m_input->setObjectName("microphoneDevice");
   m_input->setAccessibleName(tr("Microphone input"));
   m_input->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-  m_inputRow = new QWidget(this);
-  auto *inputRow = new QHBoxLayout(m_inputRow);
-  inputRow->setContentsMargins(kTextInset, 0, 14, 13);
-  inputRow->addWidget(m_input);
-  rows->addWidget(m_inputRow);
+  m_inputRow = levelRow(m_input, m_inputIcon);
   connect(m_microphone, &QPushButton::clicked, this, [this](bool enabled) {
     Q_EMIT microphoneChanged(enabled, m_input->currentData().toString());
   });
@@ -370,41 +257,35 @@ QuickPanel::QuickPanel(QWidget *parent) : QWidget(parent)
   connect(m_game, &QPushButton::clicked, this, &QuickPanel::gameRequested);
   connect(m_layout, &QPushButton::clicked, this, &QuickPanel::layoutRequested);
   connect(m_clipboard, &QPushButton::clicked, this, &QuickPanel::clipboardChanged);
-  connect(m_setup, &QPushButton::clicked, this, &QuickPanel::setupRequested);
-  m_update = new PanelRow(Symbol::Update, tr("Software update"), this);
-  auto *system = card();
-  system->addWidget(m_setup);
-  system->addWidget(m_update);
-  m_update->setVisible(update::Updater::supported());
-  m_update->setOpens(false);
-  connect(m_update, &QPushButton::clicked, this, &QuickPanel::updateRequested);
-  // spare height goes here, never into the rows
+  // spare height goes here, so the bar stays at the bottom
   body->addStretch(1);
-  auto *footer = new QHBoxLayout;
-  const auto footerButton = [this](const QString &text) {
-    auto *button = new QPushButton(text, this);
-    button->setObjectName("footer");
-    button->setFlat(true);
-    return button;
-  };
-  m_security = footerButton(tr("Security"));
-  connect(m_security, &QPushButton::clicked, this, &QuickPanel::fingerprintRequested);
-  footer->addWidget(m_security);
-  footer->addStretch();
-  m_logs = footerButton(tr("Logs"));
+  auto *bar = new QWidget(this);
+  bar->setObjectName("toolbar");
+  bar->setAttribute(Qt::WA_StyledBackground);
+  auto *tools = new QHBoxLayout(bar);
+  tools->setContentsMargins(4, 4, 4, 4);
+  tools->setSpacing(2);
+  m_setup = new PanelTool(Symbol::Setup, tr("Connection"), bar);
+  connect(m_setup, &QToolButton::clicked, this, &QuickPanel::setupRequested);
+  m_security = new PanelTool(Symbol::Shield, tr("Security"), bar);
+  connect(m_security, &QToolButton::clicked, this, &QuickPanel::fingerprintRequested);
+  m_update = new PanelTool(Symbol::Update, tr("Software update"), bar);
+  m_update->setVisible(update::Updater::supported());
+  connect(m_update, &QToolButton::clicked, this, &QuickPanel::updateRequested);
+  m_logs = new PanelTool(Symbol::Logs, tr("Logs"), bar);
   m_logs->setToolTip(tr("Show or hide the log"));
-  connect(m_logs, &QPushButton::clicked, this, &QuickPanel::logsRequested);
-  footer->addWidget(m_logs);
-  m_settings = footerButton(tr("Settings"));
+  connect(m_logs, &QToolButton::clicked, this, &QuickPanel::logsRequested);
+  m_settings = new PanelTool(Symbol::Gear, tr("Settings"), bar);
   m_settings->setAccessibleName(tr("Preferences"));
   m_settings->setToolTip(tr("Preferences"));
-  connect(m_settings, &QPushButton::clicked, this, &QuickPanel::settingsRequested);
-  footer->addWidget(m_settings);
+  connect(m_settings, &QToolButton::clicked, this, &QuickPanel::settingsRequested);
+  for (auto *tool : {m_setup, m_security, m_update, m_logs, m_settings})
+    tools->addWidget(tool);
+  body->addWidget(bar);
   refreshAppearance();
   connect(
       qApp->styleHints(), &QStyleHints::colorSchemeChanged, this, &QuickPanel::refreshAppearance, Qt::QueuedConnection
   );
-  body->addLayout(footer);
   for (auto *button : findChildren<QPushButton *>())
     button->setCursor(Qt::PointingHandCursor);
 }
@@ -435,43 +316,43 @@ void QuickPanel::refresh(
     status = tr("Starting…");
   else if (process == RetryPending)
     status = tr("Retrying…");
+  else if (connected && locked)
+    status = tr("Cursor locked");
   else if (connected)
-    status = locked ? tr("Cursor locked") : tr("Connected");
+    status = tr("Connected to %1")
+                 .arg(client ? Settings::value(Settings::Client::RemoteHost).toString() : clients.join(", "));
   else if (server)
     status = tr("Waiting for devices");
   else
     status = tr("Connecting…");
-  m_status->setText(status);
+  m_status->ensurePolished();
+  m_status->setText(m_status->fontMetrics().elidedText(status, Qt::ElideRight, kSummaryWidth));
+  m_status->setToolTip(status);
   m_toggle->setEnabled(process != Stopping && process != Starting);
   m_toggle->setText(!configured ? tr("Set up") : running ? tr("Pause") : server ? tr("Start") : tr("Connect"));
   theme::setRole(m_toggle, running ? QString() : QStringLiteral("start"));
   const auto host = Settings::value(Settings::Client::RemoteHost).toString();
+  const auto summary = refreshConnection(mode, configured, running, connected, locked, clients);
   QString detail;
   if (!configured)
     detail = tr("Choose which keyboard to use");
-  else if (client)
-    detail = connected ? tr("Cross the screen edge to switch")
-             : running ? tr("Looking for %1").arg(host)
-                       : tr("Nothing is shared right now");
   else if (locked)
     detail = lockDetail(lock.reason);
-  else if (!clients.isEmpty())
+  else if (connected)
     detail = tr("Cross the screen edge to switch");
-  else if (running)
-    detail = tr("Open Seamline on the other computer");
-  else
+  else if (!running)
     detail = tr("Nothing is shared right now");
-  m_detail->setText(m_detail->fontMetrics().elidedText(detail, Qt::ElideMiddle, kDetailWidth));
-  m_detail->setToolTip(detail);
-  refreshSeam(mode, configured, running, connected, locked, clients);
+  else
+    detail = client ? tr("Looking for %1").arg(host) : tr("Open Seamline on the other computer");
+  m_detail->setText(m_detail->fontMetrics().elidedText(detail, Qt::ElideMiddle, kSummaryWidth));
+  m_detail->setToolTip(connected && !locked ? summary : detail);
   if (server) {
     const auto count = std::ranges::count_if(config.computers(), [](const auto &pc) { return !pc.isNull(); });
-    m_layout->setValue(external ? tr("External file") : count == 1 ? tr("1 display") : tr("%1 displays").arg(count));
+    m_layout->setDetail(external ? tr("External file") : count == 1 ? tr("1 display") : tr("%1 displays").arg(count));
   }
-  m_sharing->setVisible(server || (client && deskflow::platform::isMac()));
-  m_setup->setValue(server ? tr("Sharing") : client ? tr("Receiving") : tr("Not set up"));
+  m_setup->setToolTip(server ? tr("Sharing") : client ? tr("Receiving") : tr("Not set up"));
   m_game->setVisible(server && deskflow::platform::isWindows());
-  m_game->setValue(locked ? tr("Locked") : tr("Automatic"), locked ? QStringLiteral("warning") : QString());
+  m_game->setDetail(locked ? tr("Locked") : tr("Automatic"), locked ? QStringLiteral("warning") : QString());
   m_game->setToolTip(locked ? lockDetail(lock.reason) : tr("Keep the cursor here in full-screen apps"));
   m_layout->setVisible(server);
   m_clipboard->setVisible(server && !external);
@@ -486,7 +367,10 @@ void QuickPanel::refresh(
   m_input->setVisible(client && deskflow::platform::isMac());
   m_inputRow->setVisible(client && deskflow::platform::isMac());
   refreshMicrophone();
-  m_security->setText(
+  m_volumeRow->setVisible(!m_audioControls->isHidden());
+  m_levels->setVisible(!m_volumeRow->isHidden() || !m_inputRow->isHidden());
+  arrangeTiles();
+  m_security->setLabel(
       !connected                                                 ? tr("Security")
       : secure                                                   ? tr("Encrypted")
       : Settings::value(Settings::Security::TlsEnabled).toBool() ? tr("TLS enabled")
@@ -494,36 +378,21 @@ void QuickPanel::refresh(
   );
 }
 
-void QuickPanel::refreshSeam(
+QString QuickPanel::refreshConnection(
     Settings::CoreMode mode, bool configured, bool running, bool connected, bool locked, const QStringList &clients
 )
 {
-  using State = SeamView::State;
-  SeamView::Side here{Symbol::Display, thisComputer(), tr("Not set up")};
-  SeamView::Side there{Symbol::Display, tr("Other computer"), tr("Not connected")};
+  using enum StatusDot::Tone;
   QString summary = tr("Not set up");
   if (configured && mode == Settings::CoreMode::Client) {
     const auto host = Settings::value(Settings::Client::RemoteHost).toString();
-    here.note = tr("Receiving");
-    there = {Symbol::Keyboard, host, tr("Keyboard and mouse")};
     summary = connected ? tr("Receiving from %1").arg(host) : tr("Not connected to %1").arg(host);
   } else if (configured) {
-    here.symbol = Symbol::Keyboard;
-    here.note = tr("Keyboard and mouse");
-    if (connected) {
-      there.name = clients.size() == 1 ? clients.first() : tr("%1 computers").arg(clients.size());
-      there.note = tr("Receiving");
-    }
     summary = connected ? tr("Sharing with %1").arg(clients.join(", ")) : tr("Not connected");
   }
-  m_seam->setSides(
-      here, there,
-      !connected ? (running ? State::Reaching : State::Apart)
-      : locked   ? State::Held
-                 : State::Joined
-  );
-  m_seam->setAccessibleName(summary);
-  m_seam->setToolTip(summary);
+  m_dot->setTone(!running ? Idle : !connected ? Seeking : locked ? Held : Live);
+  m_connection->setAccessibleName(summary);
+  return summary;
 }
 
 void QuickPanel::refreshMicrophone()
@@ -598,8 +467,7 @@ void QuickPanel::refreshMicrophone()
          "your Windows app.")
   );
 #endif
-  m_microphone->setNote(note);
-  m_microphone->setAccessibleDescription(note);
+  m_microphone->setDetail(note);
 }
 
 void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool busy, const QString &audioState)
@@ -621,7 +489,7 @@ void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool bus
   m_playAudio->setChecked(play);
   m_sendAudio->setEnabled(Settings::isWritable() && !busy && (send || (supported && tls && !target.isEmpty())));
   m_playAudio->setEnabled(Settings::isWritable() && !busy && (play || trusted));
-  m_playAudio->setNote(trusted ? tr("From trusted devices") : tr("Enable TLS and peer checks"));
+  m_playAudio->setDetail(trusted ? tr("From trusted devices") : tr("Enable TLS and peer checks"));
   m_playAudio->setToolTip(
       tr("Play audio from connected clients on your default output. Changing this restarts the connection.")
   );
@@ -648,8 +516,7 @@ void QuickPanel::refreshAudio(bool client, bool server, bool connected, bool bus
     note = tr("Check the other output");
   else
     note = tr("Waiting for playback");
-  m_sendAudio->setNote(note);
-  m_sendAudio->setAccessibleDescription(note);
+  m_sendAudio->setDetail(note);
   m_sendAudio->setToolTip(
       note + "\n" +
       (audioState == "captureFailed"
@@ -704,12 +571,10 @@ void QuickPanel::setUpdate(const update::Machine &state)
     toolTip = state.error();
     break;
   }
-  m_update->setToolTip(busy ? QString() : toolTip);
-  m_update->setNote(
-      phase == Available ? tr("Build %1 is ready").arg(state.release()->build.number)
-      : phase == Failed  ? state.error().section(QStringLiteral(": "), 0, 0)
-                         : QString()
-  );
-  m_update->setValue(text, role);
+  if (phase == Available)
+    toolTip = tr("Build %1 is ready").arg(state.release()->build.number) + QLatin1Char('\n') + toolTip;
+  // the bar has room for a word or two, so the whole of a long label is in the tooltip
+  m_update->setToolTip(busy ? text : toolTip);
+  m_update->setLabel(text, role);
 }
 } // namespace deskflow::gui

@@ -14,15 +14,16 @@
 
 #include <QApplication>
 #include <QEvent>
-#include <QFontDatabase>
 #include <QLabel>
 #include <QMainWindow>
 #include <QPalette>
 #include <QProxyStyle>
+#include <QRegularExpression>
 #include <QStyle>
 #include <QStyleHints>
 #include <QWidget>
 
+#include <algorithm>
 #include <array>
 
 #ifdef Q_OS_WIN
@@ -47,22 +48,32 @@ struct Token
 };
 
 constexpr std::array kTokens{
-    Token{"@window", "#131615", "#eff2f0"},  Token{"@card", "#1d2120", "#ffffff"},
-    Token{"@line", "#303634", "#dbe1de"},    Token{"@ink", "#eff3f1", "#15201b"},
-    Token{"@muted", "#9ea9a4", "#55625c"},   Token{"@accent", "#74e0ba", "#0b6b4f"},
-    Token{"@hover", "#282e2c", "#e6efea"},   Token{"@disabled", "#7c8783", "#75827c"},
-    Token{"@control", "#56605c", "#8d9993"}, Token{"@field", "#454e4a", "#b5c0ba"},
-    Token{"@primary", "#12805f", "#12805f"}, Token{"@pressed", "#0e6a4e", "#0e6a4e"},
-    Token{"@danger", "#ff9d94", "#b3261e"},  Token{"@warning", "#f0b65f", "#8a5300"},
-    Token{"@tint", "#282e2c", "#edf2ef"},    Token{"@seam", "#35d69b", "#1fb683"},
-    Token{"@thread", "#3f7df5", "#2f6be0"},  Token{"@mode", "dark", "light"},
+    Token{"@window", "#1e1e20", "#f2f2f5"},
+    Token{"@card", "#2a2a2d", "#ffffff"},
+    Token{"@line", "#38383c", "#e2e2e7"},
+    Token{"@ink", "#f2f2f4", "#1d1d1f"},
+    Token{"@muted", "#98989f", "#6e6e73"},
+    Token{"@accent", "#4ea1ff", "#0068d6"},
+    Token{"@hover", "#343437", "#ececf0"},
+    Token{"@disabled", "#6e6e73", "#a1a1a6"},
+    Token{"@control", "#4a4a4f", "#c7c7cc"},
+    Token{"@field", "#48484c", "#c9c9ce"},
+    Token{"@primary", "#0a84ff", "#007aff"},
+    Token{"@pressed", "#0070e0", "#0062cc"},
+    Token{"@danger", "#ff6961", "#d70015"},
+    Token{"@warning", "#ffb340", "#b25000"},
+    Token{"@tint", "#38383c", "#ededf0"},
+    Token{"@button", "#3a3a3e", "#ffffff"},
+    Token{"@buttonHover", "#46464a", "#f5f5f7"},
+    Token{"@buttonLine", "#3a3a3e", "#d2d2d7"},
+    Token{"@mode", "dark", "light"},
 };
 
 constexpr auto kStyleSheet = R"(
 QMainWindow, QDialog, QDockWidget { background:@window; color:@ink; }
 QMainWindow::separator { background:@line; height:1px; }
 QLabel, QCheckBox, QRadioButton, QGroupBox { color:@ink; background:transparent; }
-QLabel#heading { font-family:"Seamline Display"; font-size:22px; }
+QLabel#heading { font-size:17px; font-weight:600; }
 QLabel[role="muted"] { color:@muted; }
 QLabel[role="warning"] { color:@warning; }
 QLabel[role="danger"] { color:@danger; }
@@ -70,21 +81,21 @@ QLabel[role="section"] { font-weight:600; }
 QLabel:disabled, QCheckBox:disabled, QRadioButton:disabled, QGroupBox:disabled { color:@disabled; }
 QWidget[role="card"] { background:@card; border-radius:10px; }
 
-QPushButton { color:@accent; background:@card; border:1px solid @line; border-radius:8px; padding:6px 13px; font-weight:500; }
-QPushButton:hover { background:@hover; }
+QPushButton { color:@ink; background:@button; border:1px solid @buttonLine; border-radius:7px; padding:5px 13px; font-weight:500; }
+QPushButton:hover { background:@buttonHover; }
 QPushButton:focus { border-color:@accent; }
-QPushButton:pressed, QPushButton:checked { background:@hover; border-color:@accent; }
+QPushButton:pressed, QPushButton:checked { background:@buttonHover; border-color:@accent; }
 QPushButton:default { color:white; background:@primary; border-color:@primary; }
 QPushButton:default:hover, QPushButton:default:pressed { background:@pressed; }
 QPushButton:default:focus { border-color:@accent; }
 QPushButton[role="danger"] { color:@danger; }
-QPushButton:flat { background:transparent; border-color:transparent; padding:6px 8px; }
+QPushButton:flat { color:@accent; background:transparent; border-color:transparent; padding:5px 8px; }
 QPushButton:flat:hover, QPushButton:flat:checked { background:@hover; }
 QPushButton:flat:focus { border-color:@accent; }
 QPushButton[role="icon"] { padding:0; }
-QPushButton[role="link"] { padding:4px 0; }
+QPushButton[role="link"] { color:@accent; padding:4px 0; }
 QPushButton[role="link"]:hover { background:transparent; text-decoration:underline; }
-QPushButton:disabled { color:@disabled; background:@card; border-color:@line; }
+QPushButton:disabled { color:@disabled; background:@button; border-color:@buttonLine; }
 QPushButton:flat:disabled { background:transparent; border-color:transparent; }
 QDialogButtonBox { dialogbuttonbox-buttons-have-icons:0; }
 
@@ -139,7 +150,7 @@ QTabWidget::tab-bar { left:0; }
 QTabBar { background:transparent; }
 QTabBar::tab { color:@muted; padding:6px 11px; margin-right:3px; border-radius:7px; border:1px solid transparent; font-weight:500; }
 QTabBar::tab:hover { color:@ink; }
-QTabBar::tab:selected { color:@accent; background:@hover; }
+QTabBar::tab:selected { color:@ink; background:@button; }
 QTabBar::tab:focus { border-color:@accent; }
 QTabBar::tab:disabled { color:@disabled; }
 
@@ -149,10 +160,10 @@ QPlainTextEdit, QTextBrowser, QListView, QTableView {
 }
 QListView::item { padding:5px 6px; border-radius:5px; }
 QListView::item:selected { color:white; background:@primary; }
-QSlider::groove:horizontal { height:5px; background:@field; border-radius:2px; }
+QSlider::groove:horizontal { height:4px; background:@field; border-radius:2px; }
 QSlider::sub-page:horizontal { background:@primary; border-radius:2px; }
-QSlider::handle:horizontal { width:14px; margin:-5px 0; background:@ink; border:1px solid @line; border-radius:7px; }
-QSlider::handle:horizontal:hover, QSlider::handle:horizontal:focus { background:@accent; }
+QSlider::handle:horizontal { width:16px; margin:-6px 0; background:white; border:1px solid @buttonLine; border-radius:8px; }
+QSlider::handle:horizontal:focus { border-color:@accent; }
 QScrollArea { background:transparent; border:0; }
 QScrollBar { background:transparent; border:0; }
 QScrollBar:vertical { width:10px; }
@@ -285,8 +296,6 @@ void setUpOnce()
   done = true;
   static_cast<void>(isPlatformDark());
   initThemeResources();
-  if (QFontDatabase::addApplicationFont(QStringLiteral(":/theme/seamline-display.ttf")) < 0)
-    qWarning("could not load the display font, headings use the system font");
   // One base style everywhere, so a control looks and measures the same on each computer
   QApplication::setStyle(new BaseStyle);
   auto font = QApplication::font();
@@ -311,10 +320,22 @@ bool isDark()
 
 QString css(QString css)
 {
+  // whole names only, so "@button" never eats the start of "@buttonLine"
+  static const QRegularExpression kName(QStringLiteral("@[A-Za-z]+"));
   const bool dark = isDark();
-  for (const auto &token : kTokens)
-    css.replace(QLatin1String(token.name), QLatin1String(dark ? token.dark : token.light));
-  return css;
+  QString result;
+  qsizetype done = 0;
+  for (const auto &match : kName.globalMatch(css)) {
+    const auto name = match.capturedView();
+    const auto token = std::ranges::find_if(kTokens, [&name](const Token &t) { return name == QLatin1String(t.name); });
+    result += QStringView(css).sliced(done, match.capturedStart() - done);
+    if (token == kTokens.end())
+      result += name;
+    else
+      result += QLatin1String(dark ? token->dark : token->light);
+    done = match.capturedEnd();
+  }
+  return result + QStringView(css).sliced(done);
 }
 
 QColor color(const QString &token)
@@ -334,6 +355,18 @@ void apply()
   );
 #endif
   paint();
+}
+
+bool prefersReducedMotion()
+{
+#if defined(Q_OS_MACOS)
+  return isOSXReduceMotion();
+#elif defined(Q_OS_WIN)
+  BOOL animate = TRUE;
+  return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animate, 0) && !animate;
+#else
+  return false;
+#endif
 }
 
 void setRole(QWidget *widget, const QString &role)

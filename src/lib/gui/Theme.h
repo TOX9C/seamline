@@ -25,6 +25,9 @@ namespace deskflow::gui::theme {
 //! Styles the application for the Appearance setting. Call again after the setting changes.
 void apply();
 
+//! True when the system asks apps to keep still, so nothing should loop or pulse
+[[nodiscard]] bool prefersReducedMotion();
+
 //! Sets the "role" property the style sheet selects on and restyles \p widget
 void setRole(QWidget *widget, const QString &role);
 

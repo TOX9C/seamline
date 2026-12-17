@@ -134,8 +134,7 @@ void showMixer(QWidget *parent)
 AudioControls::AudioControls(QWidget *parent) : QWidget(parent)
 {
   auto *row = new QHBoxLayout(this);
-  // lines up with the text of the row above
-  row->setContentsMargins(46, 0, 14, 12);
+  row->setContentsMargins(0, 0, 0, 0);
   row->setSpacing(8);
   m_volume = addLevel(row, tr("Shared audio volume"), 100);
   m_volume->setObjectName("streamVolume");
