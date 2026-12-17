@@ -17,14 +17,35 @@ ClientProxy1_10::ClientProxy1_10(
     deskflow::audio::PlaybackFactory playback
 )
     : ClientProxy1_9(name, stream, server, events),
-      m_audio(std::move(playback), false)
+      m_audio(std::move(playback), false),
+      m_listener(events, this, [this](const auto &) { refreshAudio(); }, deskflow::EventTypes::AudioSettingsChanged)
 {
 }
 
 void ClientProxy1_10::setOptions(const OptionsList &options)
 {
   ClientProxy1_9::setOptions(options);
+  refreshAudio();
+}
+
+void ClientProxy1_10::refreshAudio()
+{
+  m_audio.setEnabled(deskflow::audio::AudioSettingsListener::current().playAudio, getStream());
   m_audio.offer(getStream());
+}
+
+void ClientProxy1_10::AudioReceiver::setEnabled(bool enabled, deskflow::IStream *stream)
+{
+  if (m_enabled == enabled)
+    return;
+  m_enabled = enabled;
+  if (!m_enabled) {
+    stop();
+    if (m_offered) {
+      ProtocolUtil::writef(stream, m_microphone ? kMsgCMicStop : kMsgCAudioStop);
+      m_offered = false;
+    }
+  }
 }
 
 void ClientProxy1_10::AudioReceiver::stop()
@@ -37,7 +58,7 @@ void ClientProxy1_10::AudioReceiver::stop()
 void ClientProxy1_10::AudioReceiver::offer(deskflow::IStream *stream)
 {
   // Server::adoptClient sends options only after checking the client's name.
-  if (m_openPlayback && !m_offered) {
+  if (m_openPlayback && m_enabled && !m_offered) {
     m_offered = true;
     ProtocolUtil::writef(stream, m_microphone ? kMsgCMicOffer : kMsgCAudioOffer);
   }
@@ -45,6 +66,10 @@ void ClientProxy1_10::AudioReceiver::offer(deskflow::IStream *stream)
 
 bool ClientProxy1_10::parseMessage(const uint8_t *code)
 {
+  if (std::memcmp(code, kMsgCAudioStop, 4) == 0) {
+    m_audio.stop();
+    return true;
+  }
   if (std::memcmp(code, kMsgDAudio, 4) != 0)
     return ClientProxy1_9::parseMessage(code);
 
@@ -56,7 +81,7 @@ bool ClientProxy1_10::AudioReceiver::receive(deskflow::IStream *stream, const st
   Packet packet;
   packet.size = stream->getSize();
   const auto rate = sampleRate(packet.size);
-  if (!rate || !m_offered || !m_openPlayback) {
+  if (!rate || !m_offered || !m_enabled || !m_openPlayback) {
     stream->read(nullptr, packet.size);
     return true;
   }

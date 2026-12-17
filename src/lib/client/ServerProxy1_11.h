@@ -12,7 +12,7 @@ class ServerProxy1_11 : public ServerProxy1_10
 public:
   ServerProxy1_11(
       Client *, deskflow::IStream *, IEventQueue *, deskflow::audio::CaptureFactory,
-      std::unique_ptr<deskflow::keyboard::PhysicalKeyboard>
+      std::unique_ptr<deskflow::keyboard::PhysicalKeyboard>, const QString &target = {}
   );
 
 protected:

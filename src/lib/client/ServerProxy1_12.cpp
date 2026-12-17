@@ -15,7 +15,7 @@ ServerProxy1_12::ServerProxy1_12(
     Client *client, deskflow::IStream *stream, IEventQueue *events, CaptureFactory capture,
     std::unique_ptr<deskflow::keyboard::PhysicalKeyboard> keyboard, MicrophoneFactory microphone, const QString &target
 )
-    : ServerProxy1_11(client, stream, events, std::move(capture), std::move(keyboard)),
+    : ServerProxy1_11(client, stream, events, std::move(capture), std::move(keyboard), target),
       m_microphone(stream, events, {}, true),
       m_openMicrophone(std::move(microphone)),
       m_target(target),

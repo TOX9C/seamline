@@ -109,7 +109,8 @@ CoreProcess::CoreProcess(const ServerConfig &serverConfig)
   connect(Settings::instance(), &Settings::settingsChanged, this, [this](const QString &key) {
     if ((key == Settings::Client::AudioVolume || key == Settings::Server::AudioVolume ||
          key == Settings::Client::AppVolumes || key == Settings::Client::MicrophoneTarget ||
-         key == Settings::Client::MicrophoneDevice || key == Settings::Server::ReceiveMicrophone) &&
+         key == Settings::Client::MicrophoneDevice || key == Settings::Client::AudioTarget ||
+         key == Settings::Server::ReceiveMicrophone || key == Settings::Server::PlayAudio) &&
         m_coreIpcClient && m_coreIpcClient->isConnected())
       m_coreIpcClient->notifyAudioLevelsChanged();
   });

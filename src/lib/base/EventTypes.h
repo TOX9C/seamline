@@ -48,6 +48,9 @@ enum class EventTypes : uint32_t
   /// Apply live microphone settings without interrupting shared input.
   MicrophoneChanged,
 
+  /// Apply live audio settings without interrupting shared input.
+  AudioSettingsChanged,
+
   /// A stream sends this event when \c read() will return with data.
   StreamInputReady,
 

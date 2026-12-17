@@ -10,7 +10,6 @@
 
 #include "base/IEventQueue.h"
 #include "base/Log.h"
-#include "common/Settings.h"
 #include "deskflow/DeskflowException.h"
 #include "deskflow/ProtocolTypes.h"
 #include "deskflow/ProtocolUtil.h"
@@ -192,7 +191,7 @@ void ClientProxyUnknown::initProxy(const std::string &name, int major, int minor
     case 12: {
       deskflow::audio::PlaybackFactory playback;
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
-      if (m_authenticated && Settings::value(Settings::Server::PlayAudio).toBool())
+      if (m_authenticated)
         playback = deskflow::audio::openPlayback;
 #endif
       if (minor == 12) {

@@ -14,10 +14,11 @@
 using namespace deskflow::audio;
 
 ServerProxy1_10::ServerProxy1_10(
-    Client *client, deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture
+    Client *client, deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture,
+    const QString &target
 )
     : ServerProxy1_9(client, stream, events),
-      m_audio(stream, events, std::move(capture), false)
+      m_audio(stream, events, std::move(capture), false, target)
 {
 }
 
@@ -27,13 +28,15 @@ ServerProxy::ConnectionResult ServerProxy1_10::parseMessage(const uint8_t *code)
 }
 
 ServerProxy1_10::AudioSender::AudioSender(
-    deskflow::IStream *stream, IEventQueue *events, CaptureFactory capture, bool microphone
+    deskflow::IStream *stream, IEventQueue *events, CaptureFactory capture, bool microphone, const QString &target
 )
     : m_stream(stream),
       m_microphone(microphone),
       m_state(microphone ? "microphoneState" : "audioState"),
       m_events(events),
-      m_startCapture(std::move(capture))
+      m_startCapture(std::move(capture)),
+      m_target(target),
+      m_listener(events, this, [this](const auto &) { refresh(); }, deskflow::EventTypes::AudioSettingsChanged)
 {
 }
 
@@ -71,13 +74,31 @@ void ServerProxy1_10::AudioSender::startCapture(std::shared_ptr<Capture> capture
   ipcSendToClient(m_state, "starting");
 }
 
+void ServerProxy1_10::AudioSender::refresh()
+{
+  if (!m_offered || m_microphone)
+    return;
+
+  const auto settings = deskflow::audio::AudioSettingsListener::current();
+  const bool enabled = m_target.isEmpty() || settings.audioTarget == m_target;
+  if (!enabled) {
+    if (m_capture) {
+      stopCapture();
+      ipcSendToClient(m_state, "stopped");
+    }
+    return;
+  }
+
+  if (!m_capture && m_startCapture)
+    startCapture(m_startCapture());
+}
+
 bool ServerProxy1_10::AudioSender::handle(const uint8_t *code)
 {
   if (!m_microphone && std::memcmp(code, kMsgCAudioOffer, 4) == 0) {
-    if (m_startCapture) {
-      // System audio accepts a single offer per connection.
-      startCapture(m_startCapture());
-      m_startCapture = {};
+    if (!m_offered) {
+      m_offered = true;
+      refresh();
     }
   } else if (std::memcmp(code, m_microphone ? kMsgCMicAck : kMsgCAudioAck, 4) == 0) {
     if (m_pending) {

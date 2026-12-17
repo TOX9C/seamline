@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include "deskflow/MicrophoneSettings.h"
 #include "server/AudioPlayback.h"
 #include "server/ClientProxy1_9.h"
 
@@ -28,6 +29,7 @@ protected:
           m_openPlayback(std::move(playback))
     {
     }
+    void setEnabled(bool enabled, deskflow::IStream *stream);
     void stop();
     void offer(deskflow::IStream *stream);
     bool receive(deskflow::IStream *stream, const std::string &name);
@@ -37,9 +39,13 @@ protected:
     deskflow::audio::Volume m_volume;
     deskflow::audio::PlaybackFactory m_openPlayback;
     bool m_offered = false;
+    bool m_enabled = true;
     std::unique_ptr<deskflow::audio::Playback> m_playback;
   };
 
 private:
+  void refreshAudio();
+
   AudioReceiver m_audio;
+  deskflow::audio::AudioSettingsListener m_listener;
 };

@@ -503,8 +503,7 @@ bool Client::setupComputer(int16_t protocolMinor)
   case 12: {
     deskflow::audio::CaptureFactory capture;
 #ifdef Q_OS_MACOS
-    if (m_useSecureNetwork && !m_audioTarget.isEmpty() && m_audioTarget == Settings::audioTarget() &&
-        m_audioTarget == Settings::value(Settings::Client::AudioTarget).toString())
+    if (m_useSecureNetwork && !m_audioTarget.isEmpty() && m_audioTarget == Settings::audioTarget())
       capture = deskflow::audio::startCapture;
 #endif
     if (protocolMinor >= 11) {
@@ -523,10 +522,11 @@ bool Client::setupComputer(int16_t protocolMinor)
             this, m_stream, m_events, std::move(capture), std::move(keyboard), std::move(microphone), m_audioTarget
         );
       } else {
-        m_server = new ServerProxy1_11(this, m_stream, m_events, std::move(capture), std::move(keyboard));
+        m_server =
+            new ServerProxy1_11(this, m_stream, m_events, std::move(capture), std::move(keyboard), m_audioTarget);
       }
     } else {
-      m_server = new ServerProxy1_10(this, m_stream, m_events, std::move(capture));
+      m_server = new ServerProxy1_10(this, m_stream, m_events, std::move(capture), m_audioTarget);
     }
     break;
   }

@@ -94,7 +94,7 @@ class AudioProtocolTests : public QObject
 private Q_SLOTS:
   void init()
   {
-    MicrophoneListener::update({"pc", "built-in", true});
+    MicrophoneListener::update({"pc", "built-in", true, "pc", true});
   }
 
   void stereoAcrossCallbacks()
@@ -515,6 +515,17 @@ private Q_SLOTS:
     QVERIFY(receiver.stream->takeWritten().endsWith("CAOFCMOF"));
     receiver.proxy.setOptions({});
     QVERIFY(!receiver.stream->takeWritten().contains("CMOF"));
+
+    auto setPlayback = [&](bool enabled) {
+      AudioSettingsListener::update({"pc", "built-in", true, "pc", enabled});
+      QVERIFY(receiver.events.dispatchEvent(Event(EventTypes::AudioSettingsChanged, &receiver.proxy)));
+    };
+    setPlayback(false);
+    QCOMPARE(receiver.stream->takeWritten(), "CAST");
+    QVERIFY(!receiver.stream->closed());
+    setPlayback(true);
+    QCOMPARE(receiver.stream->takeWritten(), "CAOF");
+
     QVERIFY(receiver.receive(data.chopped(1)).isEmpty());
     QVERIFY(cable.isEmpty());
 

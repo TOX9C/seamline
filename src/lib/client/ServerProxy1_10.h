@@ -7,6 +7,7 @@
 
 #include "client/AudioCapture.h"
 #include "client/ServerProxy1_9.h"
+#include "deskflow/MicrophoneSettings.h"
 
 #include <chrono>
 
@@ -14,7 +15,8 @@ class ServerProxy1_10 : public ServerProxy1_9
 {
 public:
   ServerProxy1_10(
-      Client *client, deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture
+      Client *client, deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture,
+      const QString &target = {}
   );
 
 protected:
@@ -24,10 +26,12 @@ protected:
   {
   public:
     AudioSender(
-        deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture, bool microphone
+        deskflow::IStream *stream, IEventQueue *events, deskflow::audio::CaptureFactory capture, bool microphone,
+        const QString &target = {}
     );
     ~AudioSender();
     bool handle(const uint8_t *code);
+    void refresh();
     void startCapture(std::shared_ptr<deskflow::audio::Capture> capture);
     void stopCapture(bool drainAcks = false);
 
@@ -41,6 +45,9 @@ protected:
 
     IEventQueue *m_events;
     deskflow::audio::CaptureFactory m_startCapture;
+    const QString m_target;
+    bool m_offered = false;
+    deskflow::audio::AudioSettingsListener m_listener;
     EventQueueTimer *m_timer = nullptr;
     std::shared_ptr<deskflow::audio::Capture> m_capture;
     unsigned m_pending = 0;

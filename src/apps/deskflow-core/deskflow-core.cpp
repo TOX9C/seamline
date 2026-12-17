@@ -127,10 +127,12 @@ int main(int argc, char **argv)
     QSettings levels(Settings::settingsFile(), QSettings::IniFormat);
     levels.sync();
     const auto target = levels.value(Settings::Client::MicrophoneTarget).toString();
-    deskflow::audio::MicrophoneListener::update(
+    deskflow::audio::AudioSettingsListener::update(
         {target == Settings::audioTarget() ? target : QString(),
          levels.value(Settings::Client::MicrophoneDevice).toString(),
-         levels.value(Settings::Server::ReceiveMicrophone, false).toBool()}
+         levels.value(Settings::Server::ReceiveMicrophone, false).toBool(),
+         levels.value(Settings::Client::AudioTarget).toString(),
+         levels.value(Settings::Server::PlayAudio, false).toBool()}
     );
     deskflow::audio::sendVolume = levels.value(Settings::Client::AudioVolume, 100).toInt();
     deskflow::audio::playbackVolume = levels.value(Settings::Server::AudioVolume, 100).toInt();

@@ -1315,8 +1315,6 @@ void MainWindow::setupPanel()
     Settings::save(false);
     m_audioState.clear();
     refreshPanel();
-    if (m_coreProcess.processState() != ProcessState::Stopped)
-      resetCore();
   });
   connect(m_panel, &QuickPanel::clipboardChanged, this, [this](bool enabled) {
     if (!Settings::isWritable() || m_serverConfig.useExternalConfig()) {

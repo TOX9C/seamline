@@ -11,63 +11,81 @@
 
 #include <map>
 #include <mutex>
+#include <utility>
 
 namespace deskflow::audio {
 
-struct MicrophoneSettings
+struct AudioSettings
 {
   QString target;
   QString device;
   bool receive = false;
-  bool operator==(const MicrophoneSettings &) const = default;
+  QString audioTarget;
+  bool playAudio = false;
+  bool operator==(const AudioSettings &) const = default;
 };
+
+using MicrophoneSettings = AudioSettings;
 
 // The Qt thread reads the settings file. Each connected peer applies the
 // latest snapshot on its own protocol queue, even when no audio timer exists.
-class MicrophoneListener
+class AudioSettingsListener
 {
 public:
-  MicrophoneListener(IEventQueue *events, void *target, const IEventQueue::EventHandler &handler)
+  AudioSettingsListener(
+      IEventQueue *events, void *target, const IEventQueue::EventHandler &handler,
+      EventTypes eventType = EventTypes::MicrophoneChanged
+  )
       : m_events(events),
-        m_target(target)
+        m_target(target),
+        m_eventType(eventType)
   {
-    m_events->addHandler(EventTypes::MicrophoneChanged, m_target, handler);
+    m_events->addHandler(m_eventType, m_target, handler);
     std::scoped_lock lock(s_mutex);
-    s_listeners.emplace(m_target, m_events);
+    s_listeners.emplace(std::make_pair(m_target, m_eventType), m_events);
   }
 
-  MicrophoneListener(const MicrophoneListener &) = delete;
-  MicrophoneListener &operator=(const MicrophoneListener &) = delete;
+  AudioSettingsListener(const AudioSettingsListener &) = delete;
+  AudioSettingsListener &operator=(const AudioSettingsListener &) = delete;
 
-  ~MicrophoneListener()
+  ~AudioSettingsListener()
   {
     std::scoped_lock lock(s_mutex);
-    s_listeners.erase(m_target);
-    m_events->removeHandler(EventTypes::MicrophoneChanged, m_target);
+    s_listeners.erase(std::make_pair(m_target, m_eventType));
+    m_events->removeHandler(m_eventType, m_target);
   }
 
-  static MicrophoneSettings current()
+  static AudioSettings current()
   {
     std::scoped_lock lock(s_mutex);
     return s_settings;
   }
 
-  static void update(const MicrophoneSettings &settings)
+  static void update(const AudioSettings &settings)
   {
     std::scoped_lock lock(s_mutex);
-    if (s_settings == settings)
+    const auto previous = s_settings;
+    if (previous == settings)
       return;
     s_settings = settings;
-    for (const auto &[target, events] : s_listeners)
-      events->addEvent(Event(EventTypes::MicrophoneChanged, target));
+    const bool microphoneChanged = previous.target != settings.target || previous.device != settings.device ||
+                                   previous.receive != settings.receive;
+    const bool audioChanged = previous.audioTarget != settings.audioTarget || previous.playAudio != settings.playAudio;
+    for (const auto &[listener, events] : s_listeners)
+      if ((listener.second == EventTypes::MicrophoneChanged && microphoneChanged) ||
+          (listener.second == EventTypes::AudioSettingsChanged && audioChanged))
+        events->addEvent(Event(listener.second, listener.first));
   }
 
 private:
   IEventQueue *m_events;
   void *m_target;
+  EventTypes m_eventType;
   inline static std::mutex s_mutex;
-  inline static MicrophoneSettings s_settings;
-  inline static std::map<void *, IEventQueue *> s_listeners;
+  inline static AudioSettings s_settings;
+  inline static std::map<std::pair<void *, EventTypes>, IEventQueue *> s_listeners;
 };
+
+using MicrophoneListener = AudioSettingsListener;
 
 } // namespace deskflow::audio
