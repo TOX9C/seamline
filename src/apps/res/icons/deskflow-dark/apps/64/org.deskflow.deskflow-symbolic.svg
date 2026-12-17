@@ -2,9 +2,8 @@
   <defs>
     <style type="text/css" id="current-color-scheme">.ColorScheme-Text { color: #fcfcfc; }</style>
   </defs>
-  <g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
-    <rect x="4.5" y="12.5" width="23" height="25" rx="4"/>
-    <rect x="36.5" y="12.5" width="23" height="25" rx="4"/>
+  <g transform="translate(-12.651,-12.651) scale(0.08721)">
+    <g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-width="46"><rect x="191.0" y="271.0" width="374" height="374" rx="73.0"/><rect x="459.0" y="379.0" width="374" height="374" rx="73.0"/></g>
+    <path class="ColorScheme-Text" fill="currentColor" d="M 436,452 A 96,96 0 0 1 532,356 L 588,356 L 588,572 A 96,96 0 0 1 492,668 L 436,668 Z"/>
   </g>
-  <path class="ColorScheme-Text" fill="currentColor" d="M 27.50,25.00 27.50,54.24 34.47,47.61 39.23,58.83 43.82,56.96 39.23,45.91 48.58,45.91 Z"/>
 </svg>
