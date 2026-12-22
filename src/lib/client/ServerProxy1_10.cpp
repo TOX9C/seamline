@@ -69,6 +69,7 @@ void ServerProxy1_10::AudioSender::startCapture(std::shared_ptr<Capture> capture
     return;
   }
   m_lastInput = m_lastProgress = std::chrono::steady_clock::now();
+  m_silentPackets = 0;
   m_timer = m_events->newTimer(0.01, nullptr);
   m_events->addHandler(EventTypes::Timer, m_timer, [this](const auto &) { sendPackets(); });
   ipcSendToClient(m_state, "starting");
@@ -149,6 +150,15 @@ void ServerProxy1_10::AudioSender::sendPackets()
       continue;
     if (!m_microphone)
       m_volume.apply(packet, sendVolume.load(std::memory_order_relaxed));
+    // An idle Mac still captures a constant stream of zeros. Stop sending once
+    // the receiver has played out the last sound. It refills its buffer when
+    // packets resume. Microphones keep sending, their silence means a fault.
+    if (m_microphone || !isSilent(packet))
+      m_silentPackets = 0;
+    else if (m_silentPackets >= kSilenceHold)
+      continue;
+    else
+      ++m_silentPackets;
     std::array<uint8_t, 4 + kMaxFrames * kFrameBytes> message;
     std::memcpy(message.data(), m_microphone ? kMsgDMic : kMsgDAudio, 4);
     std::memcpy(message.data() + 4, packet.data.data(), packet.size);

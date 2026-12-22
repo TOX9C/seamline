@@ -72,9 +72,13 @@ if(WIN32)
 
   set(QT_DEPENDS_DIR ${CMAKE_BINARY_DIR}/qt-depends)
 
+  # Qt translates its own dialogs only into the languages the app offers.
+  # The skipped plugins read image formats and input devices the app never uses.
   add_custom_command(
     TARGET ${target} POST_BUILD
     COMMAND ${DEPLOYQT}
+      --translations en,es,it,ja,ko,ru,zh_CN
+      --exclude-plugins qgif,qjpeg,qtuiotouchplugin,qcertonlybackend
       --no-compiler-runtime
       --no-system-d3d-compiler
       --no-opengl-sw

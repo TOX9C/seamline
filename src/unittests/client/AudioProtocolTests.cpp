@@ -370,6 +370,42 @@ private Q_SLOTS:
     QCOMPARE(tick(), 1924);
   }
 
+  void silencePausesSystemAudio()
+  {
+    LoopbackStream stream;
+    HandlerEventQueue events;
+    Capture *input = nullptr;
+    Sender sender(undereferenceableClient(), &stream, &events, [&] {
+      auto source = std::make_unique<Capture>();
+      input = source.get();
+      return source;
+    });
+    sender.receive("CAOF");
+    std::array<float, 480> samples{};
+    auto tick = [&] {
+      input->buffer.push(samples.data(), samples.data(), 1, 480, 480);
+      events.dispatchEvent(Event(EventTypes::Timer, &events.audioTimer));
+      const auto size = stream.takeWritten().size();
+      if (size)
+        sender.receive("CAAK");
+      return size;
+    };
+    for (unsigned i = 0; i < kSilenceHold; ++i)
+      QCOMPARE(tick(), 1924);
+    for (unsigned i = 0; i < 300; ++i)
+      QCOMPARE(tick(), 0);
+
+    // The first audible packet goes out at once, even with one quiet sample.
+    samples[479] = 1 / 32768.f;
+    QCOMPARE(tick(), 1924);
+
+    // A short gap in playback is sent in full.
+    samples[479] = 0;
+    for (unsigned i = 0; i < kSilenceHold; ++i)
+      QCOMPARE(tick(), 1924);
+    QCOMPARE(tick(), 0);
+  }
+
   void boundedCapture()
   {
     CaptureBuffer buffer;

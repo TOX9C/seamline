@@ -52,6 +52,7 @@ protected:
     std::shared_ptr<deskflow::audio::Capture> m_capture;
     unsigned m_pending = 0;
     unsigned m_previousPending = 0;
+    unsigned m_silentPackets = 0;
     std::chrono::steady_clock::time_point m_lastProgress;
     bool m_streaming = false;
   };

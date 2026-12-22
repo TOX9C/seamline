@@ -23,6 +23,8 @@ constexpr unsigned kWindow = 6;
 // acknowledgements well past the playback buffer while audio still arrives on
 // time, so allow 300 ms before treating the receiver as stalled.
 constexpr unsigned kSendWindow = 30;
+// Silent packets sent before system audio pauses, one second at 10 ms each.
+constexpr unsigned kSilenceHold = 100;
 
 inline uint32_t sampleRate(uint32_t bytes)
 {
@@ -34,6 +36,11 @@ struct Packet
   std::array<uint8_t, kMaxFrames * kFrameBytes> data{};
   uint32_t size = 0;
 };
+
+inline bool isSilent(const Packet &packet)
+{
+  return std::all_of(packet.data.begin(), packet.data.begin() + packet.size, [](uint8_t byte) { return byte == 0; });
+}
 
 // Updated on the Qt thread, sampled once per packet on the protocol thread.
 inline std::atomic<int> sendVolume{100};

@@ -175,6 +175,11 @@ if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
   add_definitions(-DNDEBUG)
 endif()
 
+# Leave out unused code, mostly from the static OpenSSL
+if(APPLE AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+  add_link_options("LINKER:-dead_strip")
+endif()
+
 # Set Output Folders
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/lib")
